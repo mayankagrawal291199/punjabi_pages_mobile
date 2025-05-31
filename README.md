@@ -1,79 +1,318 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# PunjabiPages - Business Directory App
 
-# Getting Started
+A beautiful, modern React Native business directory app with Punjabi cultural theming, dark/light mode support, and animated UI components.
 
->**Note**: Make sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/environment-setup) instructions till "Creating a new application" step, before proceeding.
+## 🎨 Features
 
-## Step 1: Start the Metro Server
+### 🌟 Core Features
 
-First, you will need to start **Metro**, the JavaScript _bundler_ that ships _with_ React Native.
+- **Business Directory**: Browse and discover local Punjabi businesses
+- **Categories**: Organized business categories with beautiful icons
+- **Favorites**: Save and manage favorite businesses
+- **Business Listings**: Add and manage business listings with premium plans
+- **User Accounts**: Complete user profile and account management
 
-To start Metro, run the following command from the _root_ of your React Native project:
+### 🎭 Theme System
 
-```bash
-# using npm
-npm start
+- **Dual Theme Support**: Light and Dark mode with smooth transitions
+- **Punjabi-Inspired Colors**: Saffron orange, deep green, and gold accents
+- **Cultural Design**: Colors and patterns inspired by Punjabi heritage
+- **Automatic Theme Detection**: Follows system theme preferences
+- **Manual Theme Toggle**: Easy switching between themes
 
-# OR using Yarn
-yarn start
+### ✨ UI/UX Enhancements
+
+- **Animated Bottom Navigation**: 3D-style animated tab bar with elevated center button
+- **Smooth Animations**: Spring animations, fade effects, and slide transitions
+- **Modern Design**: Card-based layouts with shadows and gradients
+- **Responsive Layout**: Optimized for different screen sizes
+- **Interactive Elements**: Haptic feedback and smooth touch responses
+
+### 🔒 Security Features
+
+- **Encrypted Storage**: All user data and preferences stored securely using encrypted storage
+- **Secure Theme Persistence**: Theme preferences encrypted and stored locally
+- **Data Protection**: User authentication tokens and sensitive data encrypted at rest
+
+### 🎯 Navigation
+
+- **Bottom Tab Navigation**: 5 main sections with animated transitions
+  - Home: Featured businesses and quick categories
+  - Categories: Grid view of all business categories
+  - Add Listing: Business registration with plan selection
+  - Favorites: Saved businesses with management options
+  - Account: User profile and app settings
+
+## 🛠️ Technical Stack
+
+- **React Native**: Cross-platform mobile development
+- **React Navigation**: Navigation system with bottom tabs
+- **TypeScript**: Type-safe development
+- **React Native Vector Icons**: Material Design icons
+- **Linear Gradient**: Beautiful gradient effects
+- **Encrypted Storage**: Secure data persistence with encryption
+- **Animated API**: Smooth animations and transitions
+
+## 🔒 Storage & Security
+
+The app uses `react-native-encrypted-storage` for secure data persistence:
+
+- **Encrypted Storage**: All sensitive data is encrypted before storage
+- **Secure Key Management**: Storage keys are centrally managed
+- **Type-Safe Operations**: TypeScript interfaces for storage operations
+- **Error Handling**: Comprehensive error handling for storage operations
+
+### Storage Utility Usage
+
+```typescript
+import { SecureStorage, STORAGE_KEYS } from '../utils/storage';
+
+// Store encrypted data
+await SecureStorage.setItem(STORAGE_KEYS.THEME, 'dark');
+
+// Retrieve encrypted data
+const theme = await SecureStorage.getItem(STORAGE_KEYS.THEME);
+
+// Store objects securely
+await SecureStorage.setObject(STORAGE_KEYS.USER_DATA, userObject);
+
+// Retrieve objects securely
+const userData = await SecureStorage.getObject(STORAGE_KEYS.USER_DATA);
 ```
 
-## Step 2: Start your Application
+## 🎨 Color Palette
 
-Let Metro Bundler run in its _own_ terminal. Open a _new_ terminal from the _root_ of your React Native project. Run the following command to start your _Android_ or _iOS_ app:
+### Light Theme
 
-### For Android
+- **Primary**: `#FF6B35` (Saffron Orange)
+- **Secondary**: `#2E8B57` (Deep Green)
+- **Accent**: `#FFD700` (Gold)
+- **Background**: `#FFFFFF` (White)
+- **Surface**: `#F8F9FA` (Light Gray)
 
-```bash
-# using npm
-npm run android
+### Dark Theme
 
-# OR using Yarn
-yarn android
+- **Primary**: `#FF8A5C` (Light Saffron)
+- **Secondary**: `#4CAF50` (Light Green)
+- **Accent**: `#FFC107` (Amber)
+- **Background**: `#121212` (Dark Gray)
+- **Surface**: `#1E1E1E` (Dark Surface)
+
+## 📱 App Icons
+
+Custom Punjabi-themed app icons have been generated for both platforms:
+
+### Android Icons
+
+- Multiple density support (mdpi, hdpi, xhdpi, xxhdpi, xxxhdpi)
+- Adaptive icon support with round variants
+- Gradient design with cultural elements
+
+### iOS Icons
+
+- Complete icon set for all iOS requirements
+- Retina display support (@2x, @3x)
+- App Store ready (1024x1024)
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js (v14 or higher)
+- React Native CLI
+- Xcode (for iOS development)
+- Android Studio (for Android development)
+
+### Installation
+
+1. **Clone the repository**
+
+   ```bash
+   git clone <repository-url>
+   cd PunjabiPages
+   ```
+
+2. **Install dependencies**
+
+   ```bash
+   npm install
+   ```
+
+3. **Install iOS dependencies**
+
+   ```bash
+   cd ios && pod install && cd ..
+   ```
+
+4. **Run the app**
+
+   For iOS:
+
+   ```bash
+   npm run ios
+   ```
+
+   For Android:
+
+   ```bash
+   npm run android
+   ```
+
+## 🎯 Project Structure
+
+```
+src/
+├── components/          # Reusable UI components
+├── constants/          # Theme and configuration constants
+├── contexts/           # React contexts (Theme, etc.)
+├── navigation/         # Navigation configuration
+├── screens/           # App screens
+└── utils/             # Utility functions and storage
+
+scripts/               # Build and utility scripts
+├── generate-icons.js  # Icon generation script
+└── convert-icons.js   # Icon conversion guide
 ```
 
-### For iOS
+## 🎨 Theme Usage
 
-```bash
-# using npm
-npm run ios
+The app uses a comprehensive theme system that can be easily customized:
 
-# OR using Yarn
-yarn ios
+```typescript
+import {useTheme} from '../contexts/ThemeContext';
+
+const MyComponent = () => {
+  const {theme, isDarkMode, toggleTheme} = useTheme();
+
+  return (
+    <View style={{backgroundColor: theme.colors.background}}>
+      <Text style={{color: theme.colors.text}}>Hello World</Text>
+    </View>
+  );
+};
 ```
 
-If everything is set up _correctly_, you should see your new app running in your _Android Emulator_ or _iOS Simulator_ shortly provided you have set up your emulator/simulator correctly.
+## 🔧 Customization
 
-This is one way to run your app — you can also run it directly from within Android Studio and Xcode respectively.
+### Adding New Colors
 
-## Step 3: Modifying your App
+Edit `src/constants/theme.ts` to add new colors to the theme system.
 
-Now that you have successfully run the app, let's modify it.
+### Creating New Animations
 
-1. Open `App.tsx` in your text editor of choice and edit some lines.
-2. For **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Developer Menu** (<kbd>Ctrl</kbd> + <kbd>M</kbd> (on Window and Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (on macOS)) to see your changes!
+Use the React Native Animated API with the existing animation patterns in the screens.
 
-   For **iOS**: Hit <kbd>Cmd ⌘</kbd> + <kbd>R</kbd> in your iOS Simulator to reload the app and see your changes!
+### Adding New Icons
 
-## Congratulations! :tada:
+Use the icon generation script to create new app icons:
 
-You've successfully run and modified your React Native App. :partying_face:
+```bash
+node scripts/generate-icons.js
+```
 
-### Now what?
+### Extending Secure Storage
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [Introduction to React Native](https://reactnative.dev/docs/getting-started).
+Add new storage keys to `src/utils/storage.ts`:
 
-# Troubleshooting
+```typescript
+export const STORAGE_KEYS = {
+  // ... existing keys
+  NEW_KEY: '@punjabi_pages_new_key',
+} as const;
+```
 
-If you can't get this to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+## 📱 Screens Overview
 
-# Learn More
+### Home Screen
 
-To learn more about React Native, take a look at the following resources:
+- Featured businesses with premium badges
+- Quick category navigation
+- Search functionality
+- Location-based content
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+### Categories Screen
+
+- Grid layout of business categories
+- Animated category cards
+- Search and filter options
+
+### Add Listing Screen
+
+- Two-step business registration
+- Plan selection (Free/Premium)
+- Form validation and file uploads
+
+### Favorites Screen
+
+- Saved business management
+- Remove favorites functionality
+- Empty state with call-to-action
+
+### Account Screen
+
+- User profile information
+- Theme toggle
+- Business management options
+- App settings and support
+
+## 🎭 Animation System
+
+The app features a comprehensive animation system:
+
+- **Spring Animations**: Natural feeling transitions
+- **Staggered Animations**: Sequential element appearances
+- **Gesture Animations**: Interactive touch responses
+- **Theme Transitions**: Smooth color changes
+
+## 🌍 Localization Ready
+
+The app structure supports easy localization for multiple languages including:
+
+- English
+- Punjabi (Gurmukhi)
+- Hindi
+- Urdu
+
+## 🔒 Privacy & Security
+
+- Secure user data handling
+- Privacy policy integration
+- Terms and conditions
+- Account deletion options
+
+## 📈 Performance Optimizations
+
+- Lazy loading of images
+- Optimized animations with native driver
+- Efficient state management
+- Memory leak prevention
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## 🙏 Acknowledgments
+
+- Punjabi community for cultural inspiration
+- React Native team for the amazing framework
+- Material Design for icon guidelines
+- Open source community for various packages
+
+## 📞 Support
+
+For support and questions:
+
+- Email: support@punjabiPages.com
+- GitHub Issues: [Create an issue](https://github.com/your-repo/issues)
+
+---
+
+**Made with ❤️ for the Punjabi community**

@@ -1,0 +1,40 @@
+
+<svg width="72" height="72" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="primaryGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF6B35;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FF8A5C;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="secondaryGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2E8B57;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#4CAF50;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="accentGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFD700;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFC107;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background circle -->
+  <circle cx="36" cy="36" r="34" fill="url(#primaryGradient)" />
+  
+  <!-- Inner design elements -->
+  <circle cx="36" cy="36" r="24" fill="url(#secondaryGradient)" opacity="0.8" />
+  
+  <!-- Punjabi-inspired geometric pattern -->
+  <g transform="translate(36, 36)">
+    <!-- Central star/flower pattern -->
+    <g fill="url(#accentGradient)">
+      <polygon points="0,-12 6,-6 12,0 6,6 0,12 -6,6 -12,0 -6,-6" />
+    </g>
+    
+    <!-- Decorative circles -->
+    <circle cx="0" cy="-18" r="3.6" fill="white" opacity="0.9" />
+    <circle cx="18" cy="0" r="3.6" fill="white" opacity="0.9" />
+    <circle cx="0" cy="18" r="3.6" fill="white" opacity="0.9" />
+    <circle cx="-18" cy="0" r="3.6" fill="white" opacity="0.9" />
+  </g>
+  
+  <!-- Letter 'P' for PunjabiPages -->
+  <text x="36" y="40.5" font-family="Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="white">P</text>
+</svg>
