@@ -1,40 +1,80 @@
-
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="primaryGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#FF6B35;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#FF8A5C;stop-opacity:1" />
-    </linearGradient>
-    <linearGradient id="secondaryGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#2E8B57;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#4CAF50;stop-opacity:1" />
-    </linearGradient>
-    <linearGradient id="accentGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#FFD700;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#FFC107;stop-opacity:1" />
-    </linearGradient>
-  </defs>
+  <!-- Outer blue circle -->
+  <circle cx="512" cy="512" r="486" fill="#2E5BBA" stroke="#ffffff" stroke-width="10"/>
   
-  <!-- Background circle -->
-  <circle cx="512" cy="512" r="510" fill="url(#primaryGradient)" />
+  <!-- Inner orange circle -->
+  <circle cx="512" cy="512" r="281" fill="#FF6B35" stroke="#ffffff" stroke-width="10"/>
   
-  <!-- Inner design elements -->
-  <circle cx="512" cy="512" r="341.3333333333333" fill="url(#secondaryGradient)" opacity="0.8" />
-  
-  <!-- Punjabi-inspired geometric pattern -->
-  <g transform="translate(512, 512)">
-    <!-- Central star/flower pattern -->
-    <g fill="url(#accentGradient)">
-      <polygon points="0,-170.66666666666666 85.33333333333333,-85.33333333333333 170.66666666666666,0 85.33333333333333,85.33333333333333 0,170.66666666666666 -85.33333333333333,85.33333333333333 -170.66666666666666,0 -85.33333333333333,-85.33333333333333" />
-    </g>
+  <!-- Punjab map shape with Australian flag pattern -->
+  <g transform="translate(512, 512) scale(5.12)">
+    <!-- Punjab outline (simplified) -->
+    <path 
+      d="M-25,-20 L-15,-25 L0,-30 L15,-25 L25,-20 L30,-10 L25,0 L20,10 L15,20 L5,25 L-5,25 L-15,20 L-25,10 L-30,0 L-25,-20 Z" 
+      fill="#012169" 
+      stroke="#ffffff" 
+      stroke-width="0.5"
+    />
     
-    <!-- Decorative circles -->
-    <circle cx="0" cy="-256" r="51.2" fill="white" opacity="0.9" />
-    <circle cx="256" cy="0" r="51.2" fill="white" opacity="0.9" />
-    <circle cx="0" cy="256" r="51.2" fill="white" opacity="0.9" />
-    <circle cx="-256" cy="0" r="51.2" fill="white" opacity="0.9" />
+    <!-- Australian flag elements -->
+    <!-- Union Jack corner -->
+    <rect x="-25" y="-30" width="20" height="15" fill="#012169"/>
+    
+    <!-- Red cross of St. George -->
+    <rect x="-25" y="-25" width="20" height="3" fill="#C8102E"/>
+    <rect x="-17" y="-30" width="3" height="15" fill="#C8102E"/>
+    
+    <!-- White cross of St. Andrew -->
+    <path d="M-25,-30 L-5,-15 M-5,-30 L-25,-15" stroke="#ffffff" stroke-width="1"/>
+    
+    <!-- Red cross of St. Patrick -->
+    <path d="M-25,-30 L-5,-15 M-5,-30 L-25,-15" stroke="#C8102E" stroke-width="0.5"/>
+    
+    <!-- Southern Cross stars -->
+    <circle cx="5" cy="-10" r="2" fill="#ffffff"/>
+    <circle cx="10" cy="0" r="1.5" fill="#ffffff"/>
+    <circle cx="8" cy="8" r="1.5" fill="#ffffff"/>
+    <circle cx="0" cy="12" r="1.5" fill="#ffffff"/>
+    <circle cx="-8" cy="5" r="1" fill="#ffffff"/>
+    
+    <!-- Commonwealth Star -->
+    <circle cx="-15" cy="5" r="2.5" fill="#ffffff"/>
   </g>
   
-  <!-- Letter 'P' for PunjabiPages -->
-  <text x="512" y="576" font-family="Arial, sans-serif" font-size="256" font-weight="bold" text-anchor="middle" fill="white">P</text>
+  <!-- Text around the circle -->
+  <defs>
+    <path id="circle-path" d="M 512, 512 m -435, 0 a 435,435 0 1,1 870,0 a 435,435 0 1,1 -870,0"/>
+  </defs>
+  
+  <!-- PUNJABI text (top) -->
+  <text 
+    font-family="Arial, sans-serif" 
+    font-size="92" 
+    font-weight="bold" 
+    fill="#ffffff" 
+    text-anchor="middle"
+  >
+    <textPath href="#circle-path" startOffset="25%">PUNJABI</textPath>
+  </text>
+  
+  <!-- PAGES text (bottom) -->
+  <text 
+    font-family="Arial, sans-serif" 
+    font-size="92" 
+    font-weight="bold" 
+    fill="#ffffff" 
+    text-anchor="middle"
+  >
+    <textPath href="#circle-path" startOffset="75%">PAGES</textPath>
+  </text>
+  
+  <!-- Small decorative elements -->
+  <g transform="translate(205, 512) scale(5.12)">
+    <path d="M0,-5 L3,-2 L6,-5 L6,-1 L3,2 L0,-1 Z" fill="#ffffff"/>
+    <path d="M0,1 L3,4 L6,1 L6,5 L3,8 L0,5 Z" fill="#ffffff"/>
+  </g>
+  
+  <g transform="translate(819, 512) scale(5.12)">
+    <path d="M0,-5 L3,-2 L6,-5 L6,-1 L3,2 L0,-1 Z" fill="#ffffff"/>
+    <path d="M0,1 L3,4 L6,1 L6,5 L3,8 L0,5 Z" fill="#ffffff"/>
+  </g>
 </svg>

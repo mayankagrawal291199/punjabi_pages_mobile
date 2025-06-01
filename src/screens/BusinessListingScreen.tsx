@@ -20,7 +20,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { COLORS, SIZES, SHADOWS, ANIMATIONS } from '../constants/theme';
+import { COLORS, SIZES, SHADOWS, ANIMATIONS, TYPESIZES } from '../constants/theme';
 import { categories, Category, SubCategory, getCategoryById, getSubcategoriesByCategoryId } from '../constants/categories';
 import { useTheme } from '../contexts/ThemeContext';
 import { businessListings, searchBusinesses, Business } from '../constants/businessData';
@@ -491,99 +491,95 @@ Thank you for joining Punjabi Pages community.`,
     </Modal>
   );
 
-  const renderBusinessCard = ({ item }: { item: Business }) => (
-    <TouchableOpacity
-      key={item.id}
-      style={[styles.businessCard, { backgroundColor: theme.colors.surface }]}
-      onPress={() => handleBusinessPress(item)}>
-      
-      <Image source={{ uri: item.image }} style={styles.businessImage} />
-      
-      <View style={styles.businessInfo}>
-        <View style={styles.businessHeader}>
-          <Text style={[styles.businessName, { color: theme.colors.text }]} numberOfLines={1}>
-            {item.name}
-          </Text>
-          <View style={styles.businessActions}>
-            <TouchableOpacity
-              style={[styles.actionButton, { backgroundColor: theme.colors.primary }]}
-              onPress={() => handleEditBusiness(item)}>
-              <Icon name="edit" size={16} color="#FFFFFF" />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.actionButton, { backgroundColor: theme.colors.error }]}
-              onPress={() => handleDeleteBusiness(item)}>
-              <Icon name="delete" size={16} color="#FFFFFF" />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        <Text style={[styles.businessCategory, { color: theme.colors.textSecondary }]}>
-          {item.category} • {item.subcategory}
-        </Text>
-
-        <View style={styles.businessLocation}>
-          <Icon name="location-on" size={14} color={theme.colors.textSecondary} />
-          <Text style={[styles.locationText, { color: theme.colors.textSecondary }]}>
-            {item.city}, {item.country}
-          </Text>
-        </View>
-
-        <View style={styles.businessMeta}>
-          <View style={styles.ratingContainer}>
-            <Icon name="star" size={16} color={theme.colors.warning} />
-            <Text style={[styles.rating, { color: theme.colors.text }]}>
-              {item.rating}
+  const renderBusinessCard = (item: Business, index: number) => (
+    <View key={index} style={[styles.businessCard, { backgroundColor: theme.colors.surface }]}>
+      <View style={styles.businessContent}>
+        <Image 
+          source={{ uri: item.images && item.images.length > 0 ? item.images[0] : item.image }} 
+          style={styles.businessImage} 
+        />
+        <View style={styles.businessInfo}>
+          <View style={styles.businessHeader}>
+            <Text style={[styles.businessName, { color: theme.colors.text }]} numberOfLines={1}>
+              {item.name}
             </Text>
-            <Text style={[styles.reviews, { color: theme.colors.textSecondary }]}>
-              ({item.reviewCount})
+            <View style={styles.businessActions}>
+              <TouchableOpacity
+                style={[styles.actionButton, { backgroundColor: theme.colors.primary }]}
+                onPress={() => handleEditBusiness(item)}
+              >
+                <Icon name="edit" size={16} color={theme.colors.textInverse} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.actionButton, { backgroundColor: theme.colors.error }]}
+                onPress={() => handleDeleteBusiness(item)}
+              >
+                <Icon name="delete" size={16} color={theme.colors.textInverse} />
+              </TouchableOpacity>
+            </View>
+          </View>
+          
+          <Text style={[styles.businessCategory, { color: theme.colors.textSecondary }]}>
+            {item.category} • {item.subcategory}
+          </Text>
+          
+          <View style={styles.businessLocation}>
+            <Icon name="location-on" size={14} color={theme.colors.textSecondary} />
+            <Text style={[styles.locationText, { color: theme.colors.textSecondary }]} numberOfLines={1}>
+              {item.address}
             </Text>
           </View>
-
-          <View style={styles.statusContainer}>
-            <View style={[
-              styles.statusBadge,
-              {
-                backgroundColor: item.status === 'active' 
-                  ? theme.colors.success 
-                  : item.status === 'pending'
-                  ? theme.colors.warning
-                  : theme.colors.error
-              }
-            ]}>
-              <Text style={styles.statusText}>
-                {item.status.toUpperCase()}
+          
+          <View style={styles.businessMeta}>
+            <View style={styles.ratingContainer}>
+              <Icon name="star" size={14} color={theme.colors.warning} />
+              <Text style={[styles.rating, { color: theme.colors.text }]}>
+                {item.rating}
+              </Text>
+              <Text style={[styles.reviews, { color: theme.colors.textSecondary }]}>
+                ({item.reviewCount})
               </Text>
             </View>
+            
+            <View style={styles.statusContainer}>
+              <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) }]}>
+                <Text style={[styles.statusText, { color: theme.colors.textInverse }]}>
+                  {item.status}
+                </Text>
+              </View>
+            </View>
+          </View>
+          
+          {item.description && (
+            <Text style={[styles.businessDescription, { color: theme.colors.textSecondary }]} numberOfLines={2}>
+              {item.description}
+            </Text>
+          )}
+          
+          <View style={styles.cardFooter}>
+            <Text style={[styles.dateAdded, { color: theme.colors.textTertiary }]}>
+              Added {new Date(item.createdAt || item.dateAdded).toLocaleDateString()}
+            </Text>
+            <View style={styles.businessBadges}>
+              {item.featured && (
+                <View style={[styles.badge, { backgroundColor: theme.colors.warning }]}>
+                  <Text style={[styles.badgeText, { color: theme.colors.textInverse }]}>
+                    Featured
+                  </Text>
+                </View>
+              )}
+              {item.verified && (
+                <View style={[styles.badge, { backgroundColor: theme.colors.success }]}>
+                  <Text style={[styles.badgeText, { color: theme.colors.textInverse }]}>
+                    Verified
+                  </Text>
+                </View>
+              )}
+            </View>
           </View>
         </View>
-
-        <View style={styles.businessBadges}>
-          {item.isFeatured && (
-            <View style={[styles.badge, { backgroundColor: theme.colors.accent }]}>
-              <Icon name="star" size={12} color="#FFFFFF" />
-              <Text style={styles.badgeText}>Featured</Text>
-            </View>
-          )}
-          {item.isVerified && (
-            <View style={[styles.badge, { backgroundColor: theme.colors.success }]}>
-              <Icon name="verified" size={12} color="#FFFFFF" />
-              <Text style={styles.badgeText}>Verified</Text>
-            </View>
-          )}
-          {item.isPremium && (
-            <View style={[styles.badge, { backgroundColor: theme.colors.warning }]}>
-              <Icon name="diamond" size={12} color="#FFFFFF" />
-              <Text style={styles.badgeText}>Premium</Text>
-            </View>
-          )}
-        </View>
-
-        <Text style={[styles.businessDescription, { color: theme.colors.textSecondary }]} numberOfLines={2}>
-          {item.description}
-        </Text>
       </View>
-    </TouchableOpacity>
+    </View>
   );
 
   const renderFilterModal = () => (
@@ -769,7 +765,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingTop: StatusBar.currentHeight ? StatusBar.currentHeight + SIZES.medium : SIZES.extraLarge,
+    paddingTop: StatusBar.currentHeight ? StatusBar.currentHeight + SIZES.medium : TYPESIZES.extraLarge,
     paddingBottom: SIZES.medium,
     paddingHorizontal: SIZES.medium,
   },
@@ -800,6 +796,163 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  
+  // Plan card styles
+  planCard: {
+    marginBottom: SIZES.medium,
+    borderRadius: SIZES.radiusLarge,
+    backgroundColor: COLORS.white,
+    ...SHADOWS.card,
+  },
+  selectedPlanCard: {
+    borderWidth: 2,
+    borderColor: COLORS.primary,
+  },
+  planBadge: {
+    position: 'absolute',
+    top: -8,
+    right: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 12,
+    zIndex: 1,
+  },
+  planBadgeText: {
+    color: COLORS.white,
+    fontSize: SIZES.caption,
+    fontWeight: 'bold',
+  },
+  planContent: {
+    overflow: 'hidden',
+    borderRadius: SIZES.radiusLarge,
+  },
+  planHeader: {
+    padding: SIZES.large,
+    alignItems: 'center',
+  },
+  planName: {
+    fontSize: SIZES.h4,
+    fontWeight: 'bold',
+    color: COLORS.white,
+    marginBottom: SIZES.small,
+  },
+  priceContainer: {
+    alignItems: 'center',
+  },
+  freeText: {
+    fontSize: SIZES.h2,
+    fontWeight: 'bold',
+    color: COLORS.white,
+  },
+  pricingInfo: {
+    alignItems: 'center',
+  },
+  originalPrice: {
+    fontSize: SIZES.body2,
+    color: COLORS.white,
+    textDecorationLine: 'line-through',
+    opacity: 0.8,
+  },
+  currentPriceRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+  },
+  currency: {
+    fontSize: SIZES.h4,
+    color: COLORS.white,
+    fontWeight: 'bold',
+  },
+  price: {
+    fontSize: SIZES.h1,
+    color: COLORS.white,
+    fontWeight: 'bold',
+  },
+  duration: {
+    fontSize: SIZES.body1,
+    color: COLORS.white,
+    marginLeft: 4,
+  },
+  savings: {
+    fontSize: SIZES.caption,
+    color: COLORS.white,
+    marginTop: 4,
+    opacity: 0.9,
+  },
+  featuresContainer: {
+    padding: SIZES.large,
+    backgroundColor: COLORS.white,
+  },
+  featureItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: SIZES.small,
+  },
+  featureText: {
+    fontSize: SIZES.body2,
+    color: COLORS.text,
+    marginLeft: SIZES.small,
+    flex: 1,
+  },
+  selectedFeatureText: {
+    color: COLORS.primary,
+    fontWeight: '500',
+  },
+  selectedIndicator: {
+    position: 'absolute',
+    top: SIZES.medium,
+    right: SIZES.medium,
+  },
+  
+  // Modal styles
+  categoryModalItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: SIZES.medium,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  categoryModalIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: SIZES.medium,
+  },
+  categoryModalInfo: {
+    flex: 1,
+  },
+  categoryModalName: {
+    fontSize: SIZES.body1,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  categoryModalDesc: {
+    fontSize: SIZES.caption,
+    color: COLORS.textSecondary,
+    marginTop: 2,
+  },
+  categoryModalList: {
+    maxHeight: 400,
+  },
+  subcategoryModalItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: SIZES.medium,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  subcategoryModalName: {
+    fontSize: SIZES.body1,
+    color: COLORS.text,
+  },
+  
+  // Business card styles
+  businessContent: {
+    flexDirection: 'row',
+  },
+  
   searchContainer: {
     flexDirection: 'row',
     padding: SIZES.medium,
@@ -1007,7 +1160,7 @@ const styles = StyleSheet.create({
   emptyContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: SIZES.extraLarge,
+    paddingVertical: TYPESIZES.extraLarge,
   },
   emptyText: {
     fontSize: SIZES.h4,
@@ -1054,7 +1207,7 @@ const styles = StyleSheet.create({
   },
   emptyStateSubtext: {
     fontSize: SIZES.body2,
-    color: theme.colors.textTertiary,
+    color: COLORS.textTertiary,
   },
 });
 

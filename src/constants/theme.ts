@@ -1,4 +1,4 @@
-import { Dimensions, Platform } from 'react-native';
+import { Dimensions, Platform, StatusBar } from 'react-native';
 
 const { width, height } = Dimensions.get('window');
 
@@ -112,7 +112,60 @@ export const DARK_COLORS = {
 };
 
 // Default to light theme
-export const COLORS = LIGHT_COLORS;
+export const COLORS = {
+  // Primary colors
+  primary: '#FF6B35',
+  primaryDark: '#E55A2B',
+  primaryLight: '#FF8A65',
+  
+  // Secondary colors
+  secondary: '#4A90E2',
+  secondaryDark: '#357ABD',
+  secondaryLight: '#6BA3E8',
+  
+  // Accent colors
+  accent: '#F39C12',
+  accentDark: '#E67E22',
+  accentLight: '#F5B041',
+  
+  // Background colors
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  card: '#FFFFFF',
+  
+  // Text colors
+  text: '#2C3E50',
+  textSecondary: '#7F8C8D',
+  textTertiary: '#BDC3C7',
+  textInverse: '#FFFFFF',
+  textLight: '#95A5A6',
+  
+  // Basic colors
+  white: '#FFFFFF',
+  black: '#000000',
+  gray: '#95A5A6',
+  lightGray: '#ECF0F1',
+  darkGray: '#34495E',
+  
+  // Status colors
+  success: '#27AE60',
+  warning: '#F39C12',
+  error: '#E74C3C',
+  info: '#3498DB',
+  
+  // Border colors
+  border: '#E1E8ED',
+  borderLight: '#F0F3F4',
+  
+  // Overlay colors
+  overlay: 'rgba(0, 0, 0, 0.5)',
+  overlayLight: 'rgba(0, 0, 0, 0.3)',
+  
+  // Gradient colors
+  gradientPrimary: ['#FF6B35', '#E55A2B'] as string[],
+  gradientSecondary: ['#4A90E2', '#357ABD'] as string[],
+  gradientAccent: ['#F39C12', '#E67E22'] as string[],
+} as const;
 
 // Typography
 export const FONTS = {
@@ -187,47 +240,74 @@ export const SHADOWS = {
     shadowRadius: 8,
     elevation: 8,
   },
+  card: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3.84,
+    elevation: 3,
+  },
+  fab: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4.65,
+    elevation: 8,
+  },
 };
 
 // Screen dimensions
 export const SIZES = {
+  // Screen dimensions
   width,
   height,
   
-  // Common sizes
+  // Component sizes
   headerHeight: 60,
   tabBarHeight: 80,
-  buttonHeight: 48,
-  inputHeight: 48,
+  statusBarHeight: Platform.OS === 'ios' ? 44 : StatusBar.currentHeight || 0,
+  buttonHeight: 50,
+  inputHeight: 50,
   
-  // Spacing scale
+  // Base size for calculations
+  base: 8,
+  
+  // Spacing
   xs: 4,
-  small: 8,
+  small: 12,
   medium: 16,
-  large: 24,
-  xl: 32,
-  xxl: 40,
-  extraLarge: 48,
+  large: 20,
+  extraLarge: 32,
+  
+  // Padding
+  paddingXS: 4,
+  paddingSmall: 8,
+  paddingMedium: 16,
+  paddingLarge: 24,
+  paddingXL: 32,
+  
+  // Margin
+  marginXS: 4,
+  marginSmall: 8,
+  marginMedium: 16,
+  marginLarge: 24,
+  marginXL: 32,
   
   // Icon sizes
   iconXS: 12,
-  iconSM: 16,
-  iconMD: 24,
-  iconLG: 32,
-  iconXL: 48,
-  
-  // Additional icon sizes used in screens
   iconSmall: 16,
-  iconMedium: 24,
-  iconLarge: 32,
+  iconMedium: 20,
+  iconLarge: 24,
+  iconXL: 32,
+  iconXXL: 40,
   
   // Logo sizes
   logoSmall: 32,
   logoMedium: 48,
   logoLarge: 64,
-  logoXL: 96,
+  logoXL: 80,
   
-  // Typography sizes
+  // Font sizes
   h1: 32,
   h2: 28,
   h3: 24,
@@ -237,15 +317,16 @@ export const SIZES = {
   body1: 16,
   body2: 14,
   caption: 12,
+  smallText: 10,
   
   // Border radius
-  base: 8,
-  radiusSmall: 4,
-  radiusMedium: 8,
-  radiusLarge: 12,
-  radiusXL: 16,
+  radiusXS: 4,
+  radiusSmall: 8,
+  radiusMedium: 12,
+  radiusLarge: 16,
+  radiusXL: 20,
   radiusXXL: 24,
-};
+} as const;
 
 // Animation durations
 export const ANIMATIONS = {
@@ -324,7 +405,7 @@ export const TYPESIZES = {
   body1: 16,
   body2: 14,
   caption: 12,
-  small: 10,
+  smallText: 10,
 
   // App dimensions
   width,

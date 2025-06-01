@@ -5,6 +5,7 @@ export interface Business {
   category: string;
   subcategory: string;
   image: string;
+  images?: string[];
   rating: number;
   reviewCount: number;
   phone: string;
@@ -30,8 +31,11 @@ export interface Business {
   isVerified: boolean;
   isPremium: boolean;
   isFeatured: boolean;
+  featured?: boolean;
+  verified?: boolean;
   status: 'active' | 'pending' | 'suspended';
   dateAdded: string;
+  createdAt?: string;
   owner: {
     name: string;
     phone: string;
@@ -42,6 +46,7 @@ export interface Business {
     instagram?: string;
     twitter?: string;
     youtube?: string;
+    linkedin?: string;
   };
   reviewsList: Review[];
 }

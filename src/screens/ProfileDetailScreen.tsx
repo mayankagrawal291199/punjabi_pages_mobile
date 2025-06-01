@@ -155,7 +155,7 @@ const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({ navigation })
       subtitle: `${userProfile.businessCount} active listings`,
       icon: 'business',
       color: theme.colors.primary,
-      onPress: () => navigation.navigate('BusinessListing'),
+      onPress: () => navigation.navigate('MyListings'),
     },
     {
       id: 'favorites',

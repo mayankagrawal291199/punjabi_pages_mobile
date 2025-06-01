@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { COLORS, SIZES, SHADOWS, ANIMATIONS } from '../constants/theme';
+import { COLORS, SIZES, SHADOWS, ANIMATIONS, TYPESIZES } from '../constants/theme';
 
 interface AddBusinessModalProps {
   visible: boolean;
@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: SIZES.large,
-    paddingHorizontal: SIZES.extraLarge,
+    paddingHorizontal: SIZES.large,
     borderTopLeftRadius: SIZES.radiusXL,
     borderTopRightRadius: SIZES.radiusXL,
   },
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
     padding: SIZES.base,
   },
   content: {
-    padding: SIZES.extraLarge,
+    padding: SIZES.large,
     maxHeight: '85%',
   },
   inputGroup: {

@@ -23,9 +23,9 @@ const { width: screenWidth } = Dimensions.get('window');
 
 interface HomeScreenProps {
   navigation: any;
-  onProfilePress: () => void;
-  onAddBusinessPress: () => void;
-  onBusinessListingPress: () => void;
+  onProfilePress?: () => void;
+  onAddBusinessPress?: () => void;
+  onBusinessListingPress?: () => void;
 }
 
 interface Business {
@@ -95,9 +95,9 @@ const mockBusinesses: Business[] = [
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   navigation,
-  onProfilePress,
-  onAddBusinessPress,
-  onBusinessListingPress,
+  onProfilePress = () => navigation.navigate('Account'),
+  onAddBusinessPress = () => navigation.navigate('AddListing'),
+  onBusinessListingPress = () => navigation.navigate('BusinessListing'),
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');

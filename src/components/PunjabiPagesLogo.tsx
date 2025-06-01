@@ -1,7 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import Svg, { Circle, Path, G } from 'react-native-svg';
-import LinearGradient from 'react-native-linear-gradient';
+import { View, StyleSheet } from 'react-native';
+import Svg, { Circle, G, Path, Rect, Text, TextPath, Defs } from 'react-native-svg';
 
 interface PunjabiPagesLogoProps {
   size?: number;
@@ -9,9 +8,11 @@ interface PunjabiPagesLogoProps {
 }
 
 const COLORS = {
-  primary: '#2E5C99',
+  primary: '#2E5BBA',
   secondary: '#FF6B35',
   white: '#FFFFFF',
+  flagBlue: '#012169',
+  flagRed: '#C8102E',
 };
 
 export const PunjabiPagesLogo: React.FC<PunjabiPagesLogoProps> = ({ 
@@ -19,35 +20,91 @@ export const PunjabiPagesLogo: React.FC<PunjabiPagesLogoProps> = ({
   showText = true 
 }) => {
   return (
-    <View style={[styles.container, { width: size + 40, height: size + (showText ? 30 : 0) }]}>
-      {/* Circular Logo with Gradient Background */}
-      <View style={[styles.logoCircle, { width: size, height: size, borderRadius: size / 2 }]}>
-        <LinearGradient
-          colors={[COLORS.primary, COLORS.secondary]}
-          style={[styles.gradientCircle, { width: size, height: size, borderRadius: size / 2 }]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-        >
-          <Svg width={size * 0.6} height={size * 0.6} viewBox="0 0 100 100">
-            {/* Australia Map Silhouette */}
-            <G fill={COLORS.white}>
-              <Path d="M85,30 C88,25 90,20 85,15 C80,12 70,10 60,12 C50,8 40,8 30,10 C20,12 15,18 10,25 C8,30 8,35 12,40 C15,45 20,50 25,55 C30,60 35,65 40,68 C45,70 50,70 55,68 C60,65 65,60 70,55 C75,50 80,45 83,40 C85,35 85,30 85,30 Z" />
-              {/* Punjab region highlighted */}
-              <Path d="M35,25 C40,22 45,22 48,25 C50,28 48,32 45,34 C42,36 38,36 35,34 C32,32 32,28 35,25 Z" fill={COLORS.secondary} />
-              {/* Book symbols on sides */}
-              <Path d="M20,40 L25,38 L25,45 L20,47 Z" />
-              <Path d="M75,40 L80,38 L80,45 L75,47 Z" />
+    <View style={[styles.container, { width: size, height: size }]}>
+      <Svg width={size} height={size} viewBox="0 0 200 200">
+        {/* Outer blue circle */}
+        <Circle cx="100" cy="100" r="95" fill={COLORS.primary} stroke={COLORS.white} strokeWidth="2"/>
+        
+        {/* Inner orange circle */}
+        <Circle cx="100" cy="100" r="55" fill={COLORS.secondary} stroke={COLORS.white} strokeWidth="2"/>
+        
+        {/* Punjab map shape with Australian flag pattern */}
+        <G transform="translate(100, 100)">
+          {/* Punjab outline (simplified) */}
+          <Path 
+            d="M-25,-20 L-15,-25 L0,-30 L15,-25 L25,-20 L30,-10 L25,0 L20,10 L15,20 L5,25 L-5,25 L-15,20 L-25,10 L-30,0 L-25,-20 Z" 
+            fill={COLORS.flagBlue} 
+            stroke={COLORS.white} 
+            strokeWidth="1"
+          />
+          
+          {/* Australian flag elements */}
+          {/* Union Jack corner */}
+          <Rect x="-25" y="-30" width="20" height="15" fill={COLORS.flagBlue}/>
+          
+          {/* Red cross of St. George */}
+          <Rect x="-25" y="-25" width="20" height="3" fill={COLORS.flagRed}/>
+          <Rect x="-17" y="-30" width="3" height="15" fill={COLORS.flagRed}/>
+          
+          {/* White cross of St. Andrew */}
+          <Path d="M-25,-30 L-5,-15 M-5,-30 L-25,-15" stroke={COLORS.white} strokeWidth="2"/>
+          
+          {/* Red cross of St. Patrick */}
+          <Path d="M-25,-30 L-5,-15 M-5,-30 L-25,-15" stroke={COLORS.flagRed} strokeWidth="1"/>
+          
+          {/* Southern Cross stars */}
+          <Circle cx="5" cy="-10" r="2" fill={COLORS.white}/>
+          <Circle cx="10" cy="0" r="1.5" fill={COLORS.white}/>
+          <Circle cx="8" cy="8" r="1.5" fill={COLORS.white}/>
+          <Circle cx="0" cy="12" r="1.5" fill={COLORS.white}/>
+          <Circle cx="-8" cy="5" r="1" fill={COLORS.white}/>
+          
+          {/* Commonwealth Star */}
+          <Circle cx="-15" cy="5" r="2.5" fill={COLORS.white}/>
+        </G>
+        
+        {showText && (
+          <>
+            {/* Text around the circle */}
+            <Defs>
+              <Path id="circle-path" d="M 100, 100 m -85, 0 a 85,85 0 1,1 170,0 a 85,85 0 1,1 -170,0"/>
+            </Defs>
+            
+            {/* PUNJABI text (top) */}
+            <Text 
+              fontFamily="Arial, sans-serif" 
+              fontSize="18" 
+              fontWeight="bold" 
+              fill={COLORS.white} 
+              textAnchor="middle"
+            >
+              <TextPath href="#circle-path" startOffset="25%">PUNJABI</TextPath>
+            </Text>
+            
+            {/* PAGES text (bottom) */}
+            <Text 
+              fontFamily="Arial, sans-serif" 
+              fontSize="18" 
+              fontWeight="bold" 
+              fill={COLORS.white} 
+              textAnchor="middle"
+            >
+              <TextPath href="#circle-path" startOffset="75%">PAGES</TextPath>
+            </Text>
+            
+            {/* Small decorative elements */}
+            <G transform="translate(40, 100)">
+              <Path d="M0,-5 L3,-2 L6,-5 L6,-1 L3,2 L0,-1 Z" fill={COLORS.white}/>
+              <Path d="M0,1 L3,4 L6,1 L6,5 L3,8 L0,5 Z" fill={COLORS.white}/>
             </G>
-          </Svg>
-        </LinearGradient>
-      </View>
-      
-      {showText && (
-        <View style={styles.textContainer}>
-          <Text style={[styles.logoText, { fontSize: size * 0.15 }]}>PUNJABI</Text>
-          <Text style={[styles.logoSubText, { fontSize: size * 0.1 }]}>PAGES</Text>
-        </View>
-      )}
+            
+            <G transform="translate(160, 100)">
+              <Path d="M0,-5 L3,-2 L6,-5 L6,-1 L3,2 L0,-1 Z" fill={COLORS.white}/>
+              <Path d="M0,1 L3,4 L6,1 L6,5 L3,8 L0,5 Z" fill={COLORS.white}/>
+            </G>
+          </>
+        )}
+      </Svg>
     </View>
   );
 };
@@ -56,32 +113,11 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  logoCircle: {
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 10,
-  },
-  gradientCircle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  textContainer: {
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  logoText: {
-    fontWeight: 'bold',
-    color: COLORS.primary,
-    letterSpacing: 2,
-  },
-  logoSubText: {
-    fontWeight: '600',
-    color: COLORS.secondary,
-    letterSpacing: 3,
-    marginTop: -2,
   },
 });
 

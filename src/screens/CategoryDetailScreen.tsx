@@ -19,23 +19,9 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../contexts/ThemeContext';
 import { SIZES } from '../constants/theme';
 import { businessListings, getBusinessesByCategory, searchBusinesses, Business } from '../constants/businessData';
+import { CategoryDetailScreenProps } from '../types/navigation';
 
 const { width } = Dimensions.get('window');
-
-interface CategoryDetailScreenProps {
-  route: {
-    params: {
-      category: {
-        id: string;
-        name: string;
-        icon: string;
-        color: string;
-        description?: string;
-      };
-    };
-  };
-  navigation: any;
-}
 
 const BusinessCard = ({business, index, navigation}: {business: Business; index: number; navigation: any}) => {
   const { theme } = useTheme();

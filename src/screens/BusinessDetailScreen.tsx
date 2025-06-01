@@ -15,19 +15,11 @@ import {
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../contexts/ThemeContext';
-import { SIZES } from '../constants/theme';
+import { COLORS, SIZES, SHADOWS, ANIMATIONS, TYPESIZES } from '../constants/theme';
 import { Business } from '../constants/businessData';
+import { BusinessDetailProps } from '../types/navigation';
 
 const { width, height } = Dimensions.get('window');
-
-interface BusinessDetailProps {
-  route: {
-    params: {
-      business: Business;
-    };
-  };
-  navigation: any;
-}
 
 const BusinessDetailScreen: React.FC<BusinessDetailProps> = ({ route, navigation }) => {
   const { theme } = useTheme();
@@ -356,7 +348,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: SIZES.medium,
-    paddingTop: StatusBar.currentHeight ? StatusBar.currentHeight + SIZES.small : SIZES.extraLarge,
+    paddingTop: StatusBar.currentHeight ? StatusBar.currentHeight + SIZES.small : TYPESIZES.extraLarge,
     paddingBottom: SIZES.medium,
     elevation: 4,
     shadowColor: '#000',
@@ -469,7 +461,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   contactSection: {
-    marginBottom: SIZES.extraLarge,
+    marginBottom: TYPESIZES.extraLarge,
   },
   contactItem: {
     flexDirection: 'row',

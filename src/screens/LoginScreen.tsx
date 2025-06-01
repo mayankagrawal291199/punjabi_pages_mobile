@@ -16,7 +16,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import PunjabiPagesLogo from '../components/PunjabiPagesLogo';
-import { SIZES, SHADOWS, ANIMATIONS } from '../constants/theme';
+import { COLORS, SIZES, SHADOWS, ANIMATIONS, TYPESIZES } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
 
 interface LoginScreenProps {
@@ -323,8 +323,8 @@ const styles = StyleSheet.create({
   },
   headerSection: {
     alignItems: 'center',
-    paddingTop: SIZES.extraLarge * 2,
-    paddingBottom: SIZES.extraLarge,
+    paddingTop: TYPESIZES.extraLarge * 2,
+    paddingBottom: TYPESIZES.extraLarge,
   },
   welcomeText: {
     fontSize: SIZES.h2,
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
   },
   formContainer: {
     borderRadius: SIZES.radiusXL,
-    padding: SIZES.extraLarge,
+    padding: TYPESIZES.extraLarge,
     marginHorizontal: SIZES.base,
     ...SHADOWS.heavy,
   },
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
   },
   footerSection: {
     alignItems: 'center',
-    paddingVertical: SIZES.extraLarge,
+    paddingVertical: TYPESIZES.extraLarge,
   },
   signupPromptText: {
     fontSize: SIZES.body1,

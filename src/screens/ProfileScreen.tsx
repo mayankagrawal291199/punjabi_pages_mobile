@@ -14,7 +14,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import PunjabiPagesLogo from '../components/PunjabiPagesLogo';
-import { COLORS, SIZES, SHADOWS, ANIMATIONS } from '../constants/theme';
+import { COLORS, SIZES, SHADOWS, ANIMATIONS, TYPESIZES } from '../constants/theme';
 
 interface ProfileScreenProps {
   onBack: () => void;

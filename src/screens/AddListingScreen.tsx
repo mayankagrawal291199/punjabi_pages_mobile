@@ -17,7 +17,7 @@ import {
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../contexts/ThemeContext';
-import { SIZES } from '../constants/theme';
+import { COLORS, SIZES, SHADOWS, ANIMATIONS, TYPESIZES } from '../constants/theme';
 import { categories, Category, SubCategory, getCategoryById, getSubcategoriesByCategoryId } from '../constants/categories';
 
 interface AddListingScreenProps {
@@ -286,7 +286,7 @@ Thank you for joining Punjabi Pages community.`,
               <View key={index} style={styles.featureItem}>
                 <Icon 
                   name="check-circle" 
-                  size={SIZES.iconMedium} 
+                  size={TYPESIZES.iconMedium} 
                   color={theme.colors.success} 
                 />
                 <Text style={[
@@ -303,7 +303,7 @@ Thank you for joining Punjabi Pages community.`,
         
         {isSelected && (
           <View style={styles.selectedIndicator}>
-            <Icon name="check-circle" size={SIZES.iconLarge} color={theme.colors.success} />
+            <Icon name="check-circle" size={TYPESIZES.iconLarge} color={theme.colors.success} />
           </View>
         )}
       </Animated.View>
@@ -322,7 +322,7 @@ Thank you for joining Punjabi Pages community.`,
           <View style={styles.modalHeader}>
             <Text style={[styles.modalTitle, { color: theme.colors.text }]}>Select Category</Text>
             <TouchableOpacity onPress={() => setShowCategoryModal(false)}>
-              <Icon name="close" size={SIZES.iconLarge} color={theme.colors.text} />
+              <Icon name="close" size={TYPESIZES.iconLarge} color={theme.colors.text} />
             </TouchableOpacity>
           </View>
           
@@ -336,7 +336,7 @@ Thank you for joining Punjabi Pages community.`,
                 onPress={() => handleCategorySelect(item)}
               >
                 <View style={[styles.categoryModalIcon, { backgroundColor: `${item.color}20` }]}>
-                  <Icon name={item.icon} size={SIZES.iconLarge} color={item.color} />
+                  <Icon name={item.icon} size={TYPESIZES.iconLarge} color={item.color} />
                 </View>
                 <View style={styles.categoryModalInfo}>
                   <Text style={[styles.categoryModalName, { color: theme.colors.text }]}>{item.name}</Text>
@@ -362,7 +362,7 @@ Thank you for joining Punjabi Pages community.`,
           <View style={styles.modalHeader}>
             <Text style={[styles.modalTitle, { color: theme.colors.text }]}>Select Subcategory</Text>
             <TouchableOpacity onPress={() => setShowSubcategoryModal(false)}>
-              <Icon name="close" size={SIZES.iconLarge} color={theme.colors.text} />
+              <Icon name="close" size={TYPESIZES.iconLarge} color={theme.colors.text} />
             </TouchableOpacity>
           </View>
           
@@ -375,7 +375,7 @@ Thank you for joining Punjabi Pages community.`,
                 onPress={() => handleSubcategorySelect(item)}
               >
                 <Text style={[styles.subcategoryModalName, { color: theme.colors.text }]}>{item.name}</Text>
-                <Icon name="chevron-right" size={SIZES.iconMedium} color={theme.colors.textSecondary} />
+                <Icon name="chevron-right" size={TYPESIZES.iconMedium} color={theme.colors.textSecondary} />
               </TouchableOpacity>
             )}
           />
@@ -403,7 +403,7 @@ Thank you for joining Punjabi Pages community.`,
           ]}
         >
           <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-            <Icon name="arrow-back" size={SIZES.iconLarge} color={theme.colors.textInverse} />
+            <Icon name="arrow-back" size={TYPESIZES.iconLarge} color={theme.colors.textInverse} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: theme.colors.textInverse }]}>List Your Business</Text>
           <View style={styles.headerSpacer} />
@@ -449,7 +449,7 @@ Thank you for joining Punjabi Pages community.`,
                 ]}>
                   {businessData.category || 'Select business category'}
                 </Text>
-                <Icon name="keyboard-arrow-down" size={SIZES.iconMedium} color={theme.colors.textSecondary} />
+                <Icon name="keyboard-arrow-down" size={TYPESIZES.iconMedium} color={theme.colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
@@ -467,7 +467,7 @@ Thank you for joining Punjabi Pages community.`,
                   ]}>
                     {businessData.subcategory || 'Select subcategory (optional)'}
                   </Text>
-                  <Icon name="keyboard-arrow-down" size={SIZES.iconMedium} color={theme.colors.textSecondary} />
+                  <Icon name="keyboard-arrow-down" size={TYPESIZES.iconMedium} color={theme.colors.textSecondary} />
                 </TouchableOpacity>
               </View>
             )}
@@ -488,7 +488,7 @@ Thank you for joining Punjabi Pages community.`,
 
             {/* Phone & Email Row */}
             <View style={styles.rowInputs}>
-              <View style={[styles.inputGroup, { flex: 1, marginRight: SIZES.small }]}>
+              <View style={[styles.inputGroup, { flex: 1, marginRight: TYPESIZES.small }]}>
                 <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Phone Number</Text>
                 <TextInput
                   style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
@@ -500,7 +500,7 @@ Thank you for joining Punjabi Pages community.`,
                 />
               </View>
               
-              <View style={[styles.inputGroup, { flex: 1, marginLeft: SIZES.small }]}>
+              <View style={[styles.inputGroup, { flex: 1, marginLeft: TYPESIZES.small }]}>
                 <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Email</Text>
                 <TextInput
                   style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
@@ -547,7 +547,7 @@ Thank you for joining Punjabi Pages community.`,
                 style={[styles.imageUploadButton, { borderColor: theme.colors.primary }]} 
                 onPress={handleImageUpload}
               >
-                <Icon name="add-a-photo" size={SIZES.iconLarge} color={theme.colors.primary} />
+                <Icon name="add-a-photo" size={TYPESIZES.iconLarge} color={theme.colors.primary} />
                 <Text style={[styles.imageUploadText, { color: theme.colors.primary }]}>Add Photos</Text>
                 <Text style={[styles.imageUploadSubtext, { color: theme.colors.textSecondary }]}>
                   Upload business photos to attract more customers
@@ -593,7 +593,7 @@ Thank you for joining Punjabi Pages community.`,
             >
               <Icon
                 name={agreeToTerms ? "check-box" : "check-box-outline-blank"}
-                size={SIZES.iconMedium}
+                size={TYPESIZES.iconMedium}
                 color={agreeToTerms ? theme.colors.primary : theme.colors.textSecondary}
               />
               <Text style={[styles.termsText, { color: theme.colors.text }]}>
@@ -623,7 +623,7 @@ Thank you for joining Punjabi Pages community.`,
                 <>
                   <Icon 
                     name={selectedPlan === 'basic' ? "check" : "payment"} 
-                    size={SIZES.iconMedium} 
+                    size={TYPESIZES.iconMedium} 
                     color={theme.colors.textInverse} 
                   />
                   <Text style={[styles.paymentButtonText, { color: theme.colors.textInverse }]}>
@@ -648,9 +648,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingTop: StatusBar.currentHeight ? StatusBar.currentHeight + SIZES.medium : SIZES.extraLarge,
-    paddingBottom: SIZES.large,
-    paddingHorizontal: SIZES.large,
+    paddingTop: StatusBar.currentHeight ? StatusBar.currentHeight + TYPESIZES.medium : TYPESIZES.extraLarge,
+    paddingBottom: TYPESIZES.large,
+    paddingHorizontal: TYPESIZES.large,
   },
   headerContent: {
     flexDirection: 'row',
@@ -658,37 +658,37 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   backButton: {
-    padding: SIZES.small,
+    padding: TYPESIZES.small,
   },
   headerTitle: {
-    fontSize: SIZES.h2,
+    fontSize: TYPESIZES.h2,
     fontWeight: 'bold',
     flex: 1,
     textAlign: 'center',
   },
   headerSpacer: {
-    width: SIZES.iconLarge + SIZES.small * 2,
+    width: TYPESIZES.iconLarge + TYPESIZES.small * 2,
   },
   content: {
     flex: 1,
   },
   section: {
-    marginBottom: SIZES.extraLarge,
-    paddingHorizontal: SIZES.large,
+    marginBottom: TYPESIZES.extraLarge,
+    paddingHorizontal: TYPESIZES.large,
   },
   sectionTitle: {
-    fontSize: SIZES.h3,
+    fontSize: TYPESIZES.h3,
     fontWeight: 'bold',
-    marginBottom: SIZES.small,
+    marginBottom: TYPESIZES.small,
   },
   sectionSubtitle: {
-    fontSize: SIZES.body1,
+    fontSize: TYPESIZES.body1,
     lineHeight: 24,
-    marginBottom: SIZES.large,
+    marginBottom: TYPESIZES.large,
   },
   formContainer: {
-    borderRadius: SIZES.radiusLarge,
-    padding: SIZES.large,
+    borderRadius: TYPESIZES.radiusLarge,
+    padding: TYPESIZES.large,
     elevation: 3,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -696,18 +696,18 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
   },
   inputGroup: {
-    marginBottom: SIZES.large,
+    marginBottom: TYPESIZES.large,
   },
   inputLabel: {
-    fontSize: SIZES.body1,
+    fontSize: TYPESIZES.body1,
     fontWeight: '600',
-    marginBottom: SIZES.small,
+    marginBottom: TYPESIZES.small,
   },
   textInput: {
-    borderRadius: SIZES.radiusMedium,
-    paddingHorizontal: SIZES.medium,
-    paddingVertical: SIZES.medium,
-    fontSize: SIZES.body1,
+    borderRadius: TYPESIZES.radiusMedium,
+    paddingHorizontal: TYPESIZES.medium,
+    paddingVertical: TYPESIZES.medium,
+    fontSize: TYPESIZES.body1,
     minHeight: 48,
   },
   textAreaInput: {
@@ -715,16 +715,16 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   selectInput: {
-    borderRadius: SIZES.radiusMedium,
-    paddingHorizontal: SIZES.medium,
-    paddingVertical: SIZES.medium,
+    borderRadius: TYPESIZES.radiusMedium,
+    paddingHorizontal: TYPESIZES.medium,
+    paddingVertical: TYPESIZES.medium,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: 48,
   },
   selectText: {
-    fontSize: SIZES.body1,
+    fontSize: TYPESIZES.body1,
     flex: 1,
   },
   rowInputs: {
@@ -732,28 +732,28 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   imageUploadButton: {
-    borderRadius: SIZES.radiusMedium,
-    padding: SIZES.large,
+    borderRadius: TYPESIZES.radiusMedium,
+    padding: TYPESIZES.large,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
     borderStyle: 'dashed',
   },
   imageUploadText: {
-    fontSize: SIZES.body1,
+    fontSize: TYPESIZES.body1,
     fontWeight: '600',
-    marginTop: SIZES.small,
+    marginTop: TYPESIZES.small,
   },
   imageUploadSubtext: {
-    fontSize: SIZES.body2,
+    fontSize: TYPESIZES.body2,
     textAlign: 'center',
-    marginTop: SIZES.xs,
+    marginTop: TYPESIZES.xs,
   },
   plansContainer: {
-    gap: SIZES.medium,
+    gap: TYPESIZES.medium,
   },
   planCard: {
-    borderRadius: SIZES.radiusLarge,
+    borderRadius: TYPESIZES.radiusLarge,
     overflow: 'hidden',
     elevation: 3,
     shadowColor: '#000',
@@ -773,13 +773,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     right: 0,
-    paddingHorizontal: SIZES.medium,
-    paddingVertical: SIZES.xs,
-    borderBottomLeftRadius: SIZES.radiusMedium,
+    paddingHorizontal: TYPESIZES.medium,
+    paddingVertical: TYPESIZES.xs,
+    borderBottomLeftRadius: TYPESIZES.radiusMedium,
     zIndex: 1,
   },
   planBadgeText: {
-    fontSize: SIZES.caption,
+    fontSize: TYPESIZES.caption,
     fontWeight: 'bold',
     color: '#FFFFFF',
   },
@@ -787,14 +787,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   planHeader: {
-    padding: SIZES.large,
+    padding: TYPESIZES.large,
     alignItems: 'center',
   },
   planName: {
-    fontSize: SIZES.h4,
+    fontSize: TYPESIZES.h4,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginBottom: SIZES.medium,
+    marginBottom: TYPESIZES.medium,
     textAlign: 'center',
   },
   priceContainer: {
@@ -804,7 +804,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   originalPrice: {
-    fontSize: SIZES.body1,
+    fontSize: TYPESIZES.body1,
     color: '#FFFFFF',
     textDecorationLine: 'line-through',
     opacity: 0.7,
@@ -814,45 +814,45 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
   },
   freeText: {
-    fontSize: SIZES.h2,
+    fontSize: TYPESIZES.h2,
     fontWeight: 'bold',
     color: '#FFFFFF',
   },
   currency: {
-    fontSize: SIZES.h5,
+    fontSize: TYPESIZES.h5,
     color: '#FFFFFF',
   },
   price: {
-    fontSize: SIZES.h2,
+    fontSize: TYPESIZES.h2,
     fontWeight: 'bold',
     color: '#FFFFFF',
   },
   duration: {
-    fontSize: SIZES.body2,
+    fontSize: TYPESIZES.body2,
     color: '#FFFFFF',
     opacity: 0.9,
   },
   savings: {
-    fontSize: SIZES.body2,
+    fontSize: TYPESIZES.body2,
     color: '#FFFFFF',
     fontWeight: 'bold',
-    marginTop: SIZES.xs,
+    marginTop: TYPESIZES.xs,
     backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: SIZES.small,
-    paddingVertical: SIZES.xs,
-    borderRadius: SIZES.radiusSmall,
+    paddingHorizontal: TYPESIZES.small,
+    paddingVertical: TYPESIZES.xs,
+    borderRadius: TYPESIZES.radiusSmall,
   },
   featuresContainer: {
-    padding: SIZES.large,
-    gap: SIZES.medium,
+    padding: TYPESIZES.large,
+    gap: TYPESIZES.medium,
   },
   featureItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SIZES.medium,
+    gap: TYPESIZES.medium,
   },
   featureText: {
-    fontSize: SIZES.body1,
+    fontSize: TYPESIZES.body1,
     flex: 1,
   },
   selectedFeatureText: {
@@ -860,8 +860,8 @@ const styles = StyleSheet.create({
   },
   selectedIndicator: {
     position: 'absolute',
-    top: SIZES.medium,
-    left: SIZES.medium,
+    top: TYPESIZES.medium,
+    left: TYPESIZES.medium,
     zIndex: 2,
   },
   modalOverlay: {
@@ -870,20 +870,20 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    borderTopLeftRadius: SIZES.radiusXL,
-    borderTopRightRadius: SIZES.radiusXL,
+    borderTopLeftRadius: TYPESIZES.radiusXL,
+    borderTopRightRadius: TYPESIZES.radiusXL,
     maxHeight: '80%',
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: SIZES.large,
+    padding: TYPESIZES.large,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(0,0,0,0.1)',
   },
   modalTitle: {
-    fontSize: SIZES.h4,
+    fontSize: TYPESIZES.h4,
     fontWeight: 'bold',
   },
   categoryModalList: {
@@ -892,50 +892,50 @@ const styles = StyleSheet.create({
   categoryModalItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: SIZES.large,
+    padding: TYPESIZES.large,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(0,0,0,0.1)',
   },
   categoryModalIcon: {
-    width: SIZES.iconXL,
-    height: SIZES.iconXL,
-    borderRadius: SIZES.iconXL / 2,
+    width: TYPESIZES.iconXL,
+    height: TYPESIZES.iconXL,
+    borderRadius: TYPESIZES.iconXL / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: SIZES.medium,
+    marginRight: TYPESIZES.medium,
   },
   categoryModalInfo: {
     flex: 1,
   },
   categoryModalName: {
-    fontSize: SIZES.body1,
+    fontSize: TYPESIZES.body1,
     fontWeight: '600',
   },
   categoryModalDesc: {
-    fontSize: SIZES.body2,
-    marginTop: SIZES.xs,
+    fontSize: TYPESIZES.body2,
+    marginTop: TYPESIZES.xs,
   },
   subcategoryModalItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: SIZES.large,
+    padding: TYPESIZES.large,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(0,0,0,0.1)',
   },
   subcategoryModalName: {
-    fontSize: SIZES.body1,
+    fontSize: TYPESIZES.body1,
   },
   termsContainer: {
-    marginBottom: SIZES.large,
+    marginBottom: TYPESIZES.large,
   },
   termsRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: SIZES.medium,
+    gap: TYPESIZES.medium,
   },
   termsText: {
-    fontSize: SIZES.body2,
+    fontSize: TYPESIZES.body2,
     flex: 1,
     lineHeight: 20,
   },
@@ -943,7 +943,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   paymentButton: {
-    borderRadius: SIZES.radiusMedium,
+    borderRadius: TYPESIZES.radiusMedium,
     overflow: 'hidden',
     elevation: 3,
     shadowColor: '#000',
@@ -958,12 +958,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: SIZES.medium,
-    gap: SIZES.small,
+    paddingVertical: TYPESIZES.medium,
+    gap: TYPESIZES.small,
     height: 56,
   },
   paymentButtonText: {
-    fontSize: SIZES.h5,
+    fontSize: TYPESIZES.h5,
     fontWeight: 'bold',
   },
   loadingContainer: {
@@ -971,13 +971,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingSpinner: {
-    width: SIZES.iconMedium,
-    height: SIZES.iconMedium,
-    borderRadius: SIZES.iconMedium / 2,
+    width: TYPESIZES.iconMedium,
+    height: TYPESIZES.iconMedium,
+    borderRadius: TYPESIZES.iconMedium / 2,
     borderWidth: 2,
     borderColor: '#FFFFFF',
     borderTopColor: 'transparent',
-    marginRight: SIZES.small,
+    marginRight: TYPESIZES.small,
   },
 });
 

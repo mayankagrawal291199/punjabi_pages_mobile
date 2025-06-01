@@ -15,7 +15,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import PunjabiPagesLogo from '../components/PunjabiPagesLogo';
-import { COLORS, SIZES, SHADOWS, ANIMATIONS } from '../constants/theme';
+import { COLORS, SIZES, SHADOWS, ANIMATIONS, TYPESIZES } from '../constants/theme';
 
 interface ForgotPasswordScreenProps {
   onBack: () => void;
@@ -232,8 +232,8 @@ const styles = StyleSheet.create({
   },
   logoSection: {
     alignItems: 'center',
-    paddingHorizontal: SIZES.extraLarge,
-    paddingVertical: SIZES.extraLarge,
+    paddingHorizontal: TYPESIZES.extraLarge,
+    paddingVertical: TYPESIZES.extraLarge,
   },
   title: {
     fontSize: SIZES.h2,
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: COLORS.white,
     borderRadius: SIZES.radiusXL,
-    padding: SIZES.extraLarge,
+    padding: TYPESIZES.extraLarge,
     ...SHADOWS.heavy,
   },
   inputGroup: {
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
   },
   helpSection: {
     paddingHorizontal: SIZES.large,
-    paddingBottom: SIZES.extraLarge,
+    paddingBottom: TYPESIZES.extraLarge,
   },
   helpCard: {
     flexDirection: 'row',

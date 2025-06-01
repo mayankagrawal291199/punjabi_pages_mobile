@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { COLORS, SIZES, SHADOWS } from '../constants/theme';
+import { COLORS, SIZES, SHADOWS, TYPESIZES } from '../constants/theme';
 
 interface FloatingActionButtonProps {
   onPress: () => void;
@@ -23,7 +23,7 @@ export const FloatingActionButton: React.FC<FloatingActionButtonProps> = ({
   icon = 'add',
   colors = COLORS.gradientSecondary,
   size = SIZES.iconXL * 1.5,
-  bottom = SIZES.extraLarge + SIZES.large,
+  bottom = TYPESIZES.extraLarge + SIZES.large,
   right = SIZES.large,
 }) => {
   const scaleAnim = useRef(new Animated.Value(1)).current;

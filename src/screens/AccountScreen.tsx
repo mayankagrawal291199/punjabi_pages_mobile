@@ -13,6 +13,11 @@ import {
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../contexts/ThemeContext';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { RootStackParamList } from '../types/navigation';
+
+type AccountScreenNavigationProp = StackNavigationProp<RootStackParamList>;
 
 interface MenuItem {
   id: string;
@@ -70,6 +75,7 @@ const AccountScreen = () => {
   const [userEmail] = useState('user@punjabiPages.com');
   const headerAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
+  const navigation = useNavigation<AccountScreenNavigationProp>();
 
   useEffect(() => {
     Animated.parallel([
@@ -93,37 +99,37 @@ const AccountScreen = () => {
         toggleTheme();
         break;
       case 'list-business':
-        Alert.alert('List My Business', 'Navigate to business listing form');
+        navigation.navigate('ListMyBusiness');
         break;
       case 'personal-details':
-        Alert.alert('Personal Details', 'Navigate to personal details form');
+        navigation.navigate('PersonalDetails');
         break;
       case 'location':
-        Alert.alert('My Location', 'Navigate to location settings');
+        navigation.navigate('MyLocation');
         break;
       case 'listings':
-        Alert.alert('My Listings', 'Navigate to user listings');
+        navigation.navigate('MyListings');
         break;
       case 'subscriptions':
-        Alert.alert('My Subscriptions', 'Navigate to subscription management');
+        navigation.navigate('MySubscriptions');
         break;
       case 'leads':
-        Alert.alert('My Leads', 'Navigate to leads dashboard');
+        navigation.navigate('MyLeads');
         break;
       case 'favourites':
-        Alert.alert('My Favourites', 'Navigate to favourites');
+        navigation.navigate('Favourites');
         break;
       case 'support':
-        Alert.alert('Support', 'Navigate to support page');
+        navigation.navigate('Support');
         break;
       case 'share':
         Alert.alert('Share', 'Share the app with friends');
         break;
       case 'privacy':
-        Alert.alert('Privacy Policy', 'Navigate to privacy policy');
+        navigation.navigate('PrivacyPolicy');
         break;
       case 'terms':
-        Alert.alert('Terms & Conditions', 'Navigate to terms and conditions');
+        navigation.navigate('TermsConditions');
         break;
       case 'delete':
         Alert.alert(

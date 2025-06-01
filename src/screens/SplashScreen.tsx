@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import PunjabiPagesLogo from '../components/PunjabiPagesLogo';
-import { SIZES, ANIMATIONS } from '../constants/theme';
+import { SIZES, ANIMATIONS, TYPESIZES } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
 
 interface SplashScreenProps {
@@ -271,11 +271,11 @@ const styles = StyleSheet.create({
   content: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: SIZES.extraLarge,
+    marginBottom: TYPESIZES.extraLarge,
   },
   titleContainer: {
     alignItems: 'center',
-    marginTop: SIZES.extraLarge,
+    marginTop: TYPESIZES.extraLarge,
     marginBottom: SIZES.medium,
   },
   appName: {
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
   subtitleContainer: {
     alignItems: 'center',
     marginTop: SIZES.medium,
-    paddingHorizontal: SIZES.extraLarge,
+    paddingHorizontal: TYPESIZES.extraLarge,
   },
   tagline: {
     fontSize: SIZES.h5,
@@ -315,9 +315,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: SIZES.extraLarge * 2,
+    marginTop: TYPESIZES.extraLarge * 2,
     position: 'absolute',
-    bottom: SIZES.extraLarge * 3,
+    bottom: TYPESIZES.extraLarge * 3,
   },
   dot: {
     width: 10,
@@ -330,12 +330,12 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: SIZES.extraLarge * 2,
+    height: TYPESIZES.extraLarge * 2,
   },
   waveGradient: {
     flex: 1,
-    borderTopLeftRadius: SIZES.extraLarge,
-    borderTopRightRadius: SIZES.extraLarge,
+    borderTopLeftRadius: TYPESIZES.extraLarge,
+    borderTopRightRadius: TYPESIZES.extraLarge,
   },
 });
 
