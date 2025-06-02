@@ -19,10 +19,10 @@ const isEncryptedStorageAvailable = () => {
 export class SecureStorage {
   /**
    * Store a value securely
-   * @param key - Storage key
-   * @param value - Value to store
+   * @param {string} key - Storage key
+   * @param {string} value - Value to store
    */
-  static async setItem(key: string, value: string): Promise<void> {
+  static async setItem(key, value) {
     try {
       if (isEncryptedStorageAvailable()) {
         await EncryptedStorage.setItem(key, value);
@@ -37,10 +37,10 @@ export class SecureStorage {
 
   /**
    * Retrieve a value securely
-   * @param key - Storage key
-   * @returns The stored value or null if not found
+   * @param {string} key - Storage key
+   * @returns {Promise<string|null>} The stored value or null if not found
    */
-  static async getItem(key: string): Promise<string | null> {
+  static async getItem(key) {
     try {
       if (isEncryptedStorageAvailable()) {
         return await EncryptedStorage.getItem(key);
@@ -55,9 +55,9 @@ export class SecureStorage {
 
   /**
    * Remove a value securely
-   * @param key - Storage key
+   * @param {string} key - Storage key
    */
-  static async removeItem(key: string): Promise<void> {
+  static async removeItem(key) {
     try {
       if (isEncryptedStorageAvailable()) {
         await EncryptedStorage.removeItem(key);
@@ -73,7 +73,7 @@ export class SecureStorage {
   /**
    * Clear all stored values
    */
-  static async clear(): Promise<void> {
+  static async clear() {
     try {
       if (isEncryptedStorageAvailable()) {
         await EncryptedStorage.clear();
@@ -88,10 +88,10 @@ export class SecureStorage {
 
   /**
    * Store an object as JSON
-   * @param key - Storage key
-   * @param value - Object to store
+   * @param {string} key - Storage key
+   * @param {any} value - Object to store
    */
-  static async setObject(key: string, value: any): Promise<void> {
+  static async setObject(key, value) {
     try {
       const jsonValue = JSON.stringify(value);
       await this.setItem(key, jsonValue);
@@ -103,10 +103,10 @@ export class SecureStorage {
 
   /**
    * Retrieve an object from JSON
-   * @param key - Storage key
-   * @returns The parsed object or null if not found
+   * @param {string} key - Storage key
+   * @returns {Promise<any|null>} The parsed object or null if not found
    */
-  static async getObject(key: string): Promise<any | null> {
+  static async getObject(key) {
     try {
       const jsonValue = await this.getItem(key);
       return jsonValue ? JSON.parse(jsonValue) : null;
@@ -125,6 +125,6 @@ export const STORAGE_KEYS = {
   USER_DATA: '@punjabi_pages_user_data',
   FAVORITES: '@punjabi_pages_favorites',
   SEARCH_HISTORY: '@punjabi_pages_search_history',
-} as const;
+};
 
-export default SecureStorage; 
+export default SecureStorage;

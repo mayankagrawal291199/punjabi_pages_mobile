@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, {useState, useRef, useEffect} from 'react';
 import {
   View,
   Text,
@@ -14,11 +14,11 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
-import { useTheme } from '../contexts/ThemeContext';
-import { useNavigation } from '@react-navigation/native';
+import {useTheme} from '../contexts/ThemeContext';
+import {useNavigation} from '@react-navigation/native';
 
 const SupportScreen = () => {
-  const { theme, isDarkMode } = useTheme();
+  const {theme, isDarkMode} = useTheme();
   const navigation = useNavigation();
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
@@ -27,21 +27,23 @@ const SupportScreen = () => {
   const [email, setEmail] = useState('user@punjabiPages.com');
 
   const supportCategories = [
-    { id: 'technical', title: 'Technical Issues', icon: 'bug-report' },
-    { id: 'billing', title: 'Billing & Payments', icon: 'payment' },
-    { id: 'account', title: 'Account Management', icon: 'account-circle' },
-    { id: 'listing', title: 'Business Listing', icon: 'business' },
-    { id: 'general', title: 'General Inquiry', icon: 'help' },
+    {id: 'technical', title: 'Technical Issues', icon: 'bug-report'},
+    {id: 'billing', title: 'Billing & Payments', icon: 'payment'},
+    {id: 'account', title: 'Account Management', icon: 'account-circle'},
+    {id: 'listing', title: 'Business Listing', icon: 'business'},
+    {id: 'general', title: 'General Inquiry', icon: 'help'},
   ];
 
   const faqItems = [
     {
       question: 'How do I list my business?',
-      answer: 'Go to the "List My Business" section in your account menu and fill out the required information.',
+      answer:
+        'Go to the "List My Business" section in your account menu and fill out the required information.',
     },
     {
       question: 'How can I update my business information?',
-      answer: 'Navigate to "My Listings" and select the business you want to edit.',
+      answer:
+        'Navigate to "My Listings" and select the business you want to edit.',
     },
     {
       question: 'What payment methods do you accept?',
@@ -49,7 +51,8 @@ const SupportScreen = () => {
     },
     {
       question: 'How do I cancel my subscription?',
-      answer: 'Go to "My Subscriptions" and select the subscription you want to cancel.',
+      answer:
+        'Go to "My Subscriptions" and select the subscription you want to cancel.',
     },
   ];
 
@@ -66,12 +69,15 @@ const SupportScreen = () => {
       Alert.alert('Error', 'Please select a category and enter your message.');
       return;
     }
-    Alert.alert('Success', 'Your support ticket has been submitted. We\'ll get back to you within 24 hours.');
+    Alert.alert(
+      'Success',
+      "Your support ticket has been submitted. We'll get back to you within 24 hours.",
+    );
     setSelectedCategory('');
     setMessage('');
   };
 
-  const handleContactMethod = (method: string) => {
+  const handleContactMethod = method => {
     switch (method) {
       case 'phone':
         Linking.openURL('tel:+1-800-PUNJABI');
@@ -86,66 +92,102 @@ const SupportScreen = () => {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <StatusBar 
-        backgroundColor={theme.colors.primary} 
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'} 
+    <SafeAreaView
+      style={[styles.container, {backgroundColor: theme.colors.background}]}>
+      <StatusBar
+        backgroundColor={theme.colors.primary}
+        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
       />
-      
+
       {/* Header */}
-      <LinearGradient colors={theme.colors.gradientPrimary} style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+      <LinearGradient
+        colors={theme.colors.gradientPrimary}
+        style={styles.header}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.backButton}>
           <Icon name="arrow-back" size={24} color={theme.colors.textInverse} />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: theme.colors.textInverse }]}>
+        <Text style={[styles.headerTitle, {color: theme.colors.textInverse}]}>
           Support
         </Text>
       </LinearGradient>
 
-      <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
+      <Animated.View style={[styles.content, {opacity: fadeAnim}]}>
         <ScrollView showsVerticalScrollIndicator={false}>
           {/* Quick Contact */}
-          <View style={[styles.section, { backgroundColor: theme.colors.surface }]}>
-            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+          <View
+            style={[styles.section, {backgroundColor: theme.colors.surface}]}>
+            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
               Quick Contact
             </Text>
-            
+
             <View style={styles.contactMethods}>
-              <TouchableOpacity 
+              <TouchableOpacity
                 onPress={() => handleContactMethod('phone')}
-                style={[styles.contactMethod, { backgroundColor: theme.colors.background }]}
-              >
+                style={[
+                  styles.contactMethod,
+                  {backgroundColor: theme.colors.background},
+                ]}>
                 <Icon name="phone" size={24} color={theme.colors.primary} />
-                <Text style={[styles.contactMethodText, { color: theme.colors.text }]}>
+                <Text
+                  style={[
+                    styles.contactMethodText,
+                    {color: theme.colors.text},
+                  ]}>
                   Call Us
                 </Text>
-                <Text style={[styles.contactMethodDetail, { color: theme.colors.textSecondary }]}>
+                <Text
+                  style={[
+                    styles.contactMethodDetail,
+                    {color: theme.colors.textSecondary},
+                  ]}>
                   +1-800-PUNJABI
                 </Text>
               </TouchableOpacity>
 
-              <TouchableOpacity 
+              <TouchableOpacity
                 onPress={() => handleContactMethod('email')}
-                style={[styles.contactMethod, { backgroundColor: theme.colors.background }]}
-              >
+                style={[
+                  styles.contactMethod,
+                  {backgroundColor: theme.colors.background},
+                ]}>
                 <Icon name="email" size={24} color={theme.colors.primary} />
-                <Text style={[styles.contactMethodText, { color: theme.colors.text }]}>
+                <Text
+                  style={[
+                    styles.contactMethodText,
+                    {color: theme.colors.text},
+                  ]}>
                   Email Us
                 </Text>
-                <Text style={[styles.contactMethodDetail, { color: theme.colors.textSecondary }]}>
+                <Text
+                  style={[
+                    styles.contactMethodDetail,
+                    {color: theme.colors.textSecondary},
+                  ]}>
                   support@punjabiPages.com
                 </Text>
               </TouchableOpacity>
 
-              <TouchableOpacity 
+              <TouchableOpacity
                 onPress={() => handleContactMethod('chat')}
-                style={[styles.contactMethod, { backgroundColor: theme.colors.background }]}
-              >
+                style={[
+                  styles.contactMethod,
+                  {backgroundColor: theme.colors.background},
+                ]}>
                 <Icon name="chat" size={24} color={theme.colors.primary} />
-                <Text style={[styles.contactMethodText, { color: theme.colors.text }]}>
+                <Text
+                  style={[
+                    styles.contactMethodText,
+                    {color: theme.colors.text},
+                  ]}>
                   Live Chat
                 </Text>
-                <Text style={[styles.contactMethodDetail, { color: theme.colors.textSecondary }]}>
+                <Text
+                  style={[
+                    styles.contactMethodDetail,
+                    {color: theme.colors.textSecondary},
+                  ]}>
                   Available 24/7
                 </Text>
               </TouchableOpacity>
@@ -153,21 +195,25 @@ const SupportScreen = () => {
           </View>
 
           {/* Submit Ticket */}
-          <View style={[styles.section, { backgroundColor: theme.colors.surface }]}>
-            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+          <View
+            style={[styles.section, {backgroundColor: theme.colors.surface}]}>
+            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
               Submit Support Ticket
             </Text>
 
             <View style={styles.inputGroup}>
-              <Text style={[styles.label, { color: theme.colors.text }]}>
+              <Text style={[styles.label, {color: theme.colors.text}]}>
                 Email Address
               </Text>
               <TextInput
-                style={[styles.input, { 
-                  backgroundColor: theme.colors.background,
-                  color: theme.colors.text,
-                  borderColor: theme.colors.border 
-                }]}
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: theme.colors.background,
+                    color: theme.colors.text,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
@@ -176,29 +222,40 @@ const SupportScreen = () => {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={[styles.label, { color: theme.colors.text }]}>
+              <Text style={[styles.label, {color: theme.colors.text}]}>
                 Category
               </Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 <View style={styles.categoryContainer}>
-                  {supportCategories.map((category) => (
+                  {supportCategories.map(category => (
                     <TouchableOpacity
                       key={category.id}
                       onPress={() => setSelectedCategory(category.id)}
                       style={[
                         styles.categoryChip,
-                        selectedCategory === category.id && { backgroundColor: theme.colors.primary },
-                      ]}
-                    >
-                      <Icon 
-                        name={category.icon} 
-                        size={16} 
-                        color={selectedCategory === category.id ? theme.colors.textInverse : theme.colors.text} 
-                      />
-                      <Text style={[
-                        styles.categoryText,
-                        { color: selectedCategory === category.id ? theme.colors.textInverse : theme.colors.text }
+                        selectedCategory === category.id && {
+                          backgroundColor: theme.colors.primary,
+                        },
                       ]}>
+                      <Icon
+                        name={category.icon}
+                        size={16}
+                        color={
+                          selectedCategory === category.id
+                            ? theme.colors.textInverse
+                            : theme.colors.text
+                        }
+                      />
+                      <Text
+                        style={[
+                          styles.categoryText,
+                          {
+                            color:
+                              selectedCategory === category.id
+                                ? theme.colors.textInverse
+                                : theme.colors.text,
+                          },
+                        ]}>
                         {category.title}
                       </Text>
                     </TouchableOpacity>
@@ -208,15 +265,18 @@ const SupportScreen = () => {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={[styles.label, { color: theme.colors.text }]}>
+              <Text style={[styles.label, {color: theme.colors.text}]}>
                 Message
               </Text>
               <TextInput
-                style={[styles.textArea, { 
-                  backgroundColor: theme.colors.background,
-                  color: theme.colors.text,
-                  borderColor: theme.colors.border 
-                }]}
+                style={[
+                  styles.textArea,
+                  {
+                    backgroundColor: theme.colors.background,
+                    color: theme.colors.text,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
                 value={message}
                 onChangeText={setMessage}
                 placeholder="Describe your issue or question..."
@@ -228,8 +288,14 @@ const SupportScreen = () => {
             </View>
 
             <TouchableOpacity onPress={handleSubmitTicket} activeOpacity={0.8}>
-              <LinearGradient colors={theme.colors.gradientPrimary} style={styles.submitButton}>
-                <Text style={[styles.submitButtonText, { color: theme.colors.textInverse }]}>
+              <LinearGradient
+                colors={theme.colors.gradientPrimary}
+                style={styles.submitButton}>
+                <Text
+                  style={[
+                    styles.submitButtonText,
+                    {color: theme.colors.textInverse},
+                  ]}>
                   Submit Ticket
                 </Text>
               </LinearGradient>
@@ -237,73 +303,115 @@ const SupportScreen = () => {
           </View>
 
           {/* FAQ */}
-          <View style={[styles.section, { backgroundColor: theme.colors.surface }]}>
-            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+          <View
+            style={[styles.section, {backgroundColor: theme.colors.surface}]}>
+            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
               Frequently Asked Questions
             </Text>
 
             {faqItems.map((item, index) => (
               <View key={index} style={styles.faqItem}>
-                <Text style={[styles.faqQuestion, { color: theme.colors.text }]}>
+                <Text style={[styles.faqQuestion, {color: theme.colors.text}]}>
                   {item.question}
                 </Text>
-                <Text style={[styles.faqAnswer, { color: theme.colors.textSecondary }]}>
+                <Text
+                  style={[
+                    styles.faqAnswer,
+                    {color: theme.colors.textSecondary},
+                  ]}>
                   {item.answer}
                 </Text>
               </View>
             ))}
 
             <TouchableOpacity style={styles.viewAllFaq}>
-              <Text style={[styles.viewAllFaqText, { color: theme.colors.primary }]}>
+              <Text
+                style={[styles.viewAllFaqText, {color: theme.colors.primary}]}>
                 View All FAQs
               </Text>
-              <Icon name="chevron-right" size={20} color={theme.colors.primary} />
+              <Icon
+                name="chevron-right"
+                size={20}
+                color={theme.colors.primary}
+              />
             </TouchableOpacity>
           </View>
 
           {/* Resources */}
-          <View style={[styles.section, { backgroundColor: theme.colors.surface }]}>
-            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+          <View
+            style={[styles.section, {backgroundColor: theme.colors.surface}]}>
+            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
               Helpful Resources
             </Text>
 
             <TouchableOpacity style={styles.resourceItem}>
               <Icon name="book" size={24} color={theme.colors.primary} />
               <View style={styles.resourceInfo}>
-                <Text style={[styles.resourceTitle, { color: theme.colors.text }]}>
+                <Text
+                  style={[styles.resourceTitle, {color: theme.colors.text}]}>
                   User Guide
                 </Text>
-                <Text style={[styles.resourceDescription, { color: theme.colors.textSecondary }]}>
+                <Text
+                  style={[
+                    styles.resourceDescription,
+                    {color: theme.colors.textSecondary},
+                  ]}>
                   Complete guide to using PunjabiPages
                 </Text>
               </View>
-              <Icon name="chevron-right" size={24} color={theme.colors.textSecondary} />
+              <Icon
+                name="chevron-right"
+                size={24}
+                color={theme.colors.textSecondary}
+              />
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.resourceItem}>
-              <Icon name="video-library" size={24} color={theme.colors.primary} />
+              <Icon
+                name="video-library"
+                size={24}
+                color={theme.colors.primary}
+              />
               <View style={styles.resourceInfo}>
-                <Text style={[styles.resourceTitle, { color: theme.colors.text }]}>
+                <Text
+                  style={[styles.resourceTitle, {color: theme.colors.text}]}>
                   Video Tutorials
                 </Text>
-                <Text style={[styles.resourceDescription, { color: theme.colors.textSecondary }]}>
+                <Text
+                  style={[
+                    styles.resourceDescription,
+                    {color: theme.colors.textSecondary},
+                  ]}>
                   Step-by-step video guides
                 </Text>
               </View>
-              <Icon name="chevron-right" size={24} color={theme.colors.textSecondary} />
+              <Icon
+                name="chevron-right"
+                size={24}
+                color={theme.colors.textSecondary}
+              />
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.resourceItem}>
               <Icon name="forum" size={24} color={theme.colors.primary} />
               <View style={styles.resourceInfo}>
-                <Text style={[styles.resourceTitle, { color: theme.colors.text }]}>
+                <Text
+                  style={[styles.resourceTitle, {color: theme.colors.text}]}>
                   Community Forum
                 </Text>
-                <Text style={[styles.resourceDescription, { color: theme.colors.textSecondary }]}>
+                <Text
+                  style={[
+                    styles.resourceDescription,
+                    {color: theme.colors.textSecondary},
+                  ]}>
                   Connect with other users
                 </Text>
               </View>
-              <Icon name="chevron-right" size={24} color={theme.colors.textSecondary} />
+              <Icon
+                name="chevron-right"
+                size={24}
+                color={theme.colors.textSecondary}
+              />
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -461,4 +569,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default SupportScreen; 
+export default SupportScreen;

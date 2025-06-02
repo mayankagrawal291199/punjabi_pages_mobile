@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, {useState, useEffect} from 'react';
 import {
   View,
   Text,
@@ -14,18 +14,22 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
-import { useTheme } from '../contexts/ThemeContext';
-import { COLORS, SIZES, SHADOWS, ANIMATIONS, TYPESIZES } from '../constants/theme';
-import { Business } from '../constants/businessData';
-import { BusinessDetailProps } from '../types/navigation';
+import {useTheme} from '../contexts/ThemeContext';
+import {
+  COLORS,
+  SIZES,
+  SHADOWS,
+  ANIMATIONS,
+  TYPESIZES,
+} from '../constants/theme';
 
-const { width, height } = Dimensions.get('window');
+const {width, height} = Dimensions.get('window');
 
-const BusinessDetailScreen: React.FC<BusinessDetailProps> = ({ route, navigation }) => {
-  const { theme } = useTheme();
+const BusinessDetailScreen = ({route, navigation}) => {
+  const {theme} = useTheme();
   const [isFavorite, setIsFavorite] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  
+
   const business = route.params?.business || {
     id: '1',
     name: 'Sample Business',
@@ -62,7 +66,7 @@ const BusinessDetailScreen: React.FC<BusinessDetailProps> = ({ route, navigation
     isVerified: false,
     isPremium: false,
     isFeatured: false,
-    status: 'active' as const,
+    status: 'active',
     dateAdded: '2024-01-01',
     owner: {
       name: 'Sample Owner',
@@ -92,7 +96,9 @@ const BusinessDetailScreen: React.FC<BusinessDetailProps> = ({ route, navigation
     const url = `maps://app?daddr=${encodeURIComponent(fullAddress)}`;
     Linking.openURL(url).catch(() => {
       // Fallback to Google Maps web
-      Linking.openURL(`https://maps.google.com/?q=${encodeURIComponent(fullAddress)}`);
+      Linking.openURL(
+        `https://maps.google.com/?q=${encodeURIComponent(fullAddress)}`,
+      );
     });
   };
 
@@ -112,7 +118,7 @@ const BusinessDetailScreen: React.FC<BusinessDetailProps> = ({ route, navigation
     // Here you would typically save to favorites in your storage/API
   };
 
-  const renderStars = (rating: number) => {
+  const renderStars = rating => {
     const stars = [];
     for (let i = 1; i <= 5; i++) {
       stars.push(
@@ -121,7 +127,7 @@ const BusinessDetailScreen: React.FC<BusinessDetailProps> = ({ route, navigation
           name={i <= rating ? 'star' : 'star-border'}
           size={16}
           color={theme.colors.warning}
-        />
+        />,
       );
     }
     return stars;
@@ -130,9 +136,17 @@ const BusinessDetailScreen: React.FC<BusinessDetailProps> = ({ route, navigation
   const formatHours = () => {
     try {
       const today = new Date();
-      const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+      const weekdays = [
+        'sunday',
+        'monday',
+        'tuesday',
+        'wednesday',
+        'thursday',
+        'friday',
+        'saturday',
+      ];
       const todayKey = weekdays[today.getDay()];
-      const todayHours = business.hours[todayKey as keyof typeof business.hours];
+      const todayHours = business.hours[todayKey];
       return todayHours || 'Hours not available';
     } catch (error) {
       console.error('Error formatting hours:', error);
@@ -141,38 +155,51 @@ const BusinessDetailScreen: React.FC<BusinessDetailProps> = ({ route, navigation
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <View
+      style={[styles.container, {backgroundColor: theme.colors.background}]}>
       <StatusBar
-        barStyle={theme.colors.background === '#121212' ? 'light-content' : 'dark-content'}
+        barStyle={
+          theme.colors.background === '#121212'
+            ? 'light-content'
+            : 'dark-content'
+        }
         backgroundColor="transparent"
         translucent
       />
-      
+
       {/* Header */}
-      <View style={[styles.header, { backgroundColor: theme.colors.surface }]}>
+      <View style={[styles.header, {backgroundColor: theme.colors.surface}]}>
         <TouchableOpacity
-          style={[styles.headerButton, { backgroundColor: theme.colors.background }]}
-          onPress={() => navigation.goBack()}
-        >
+          style={[
+            styles.headerButton,
+            {backgroundColor: theme.colors.background},
+          ]}
+          onPress={() => navigation.goBack()}>
           <Icon name="arrow-back" size={24} color={theme.colors.text} />
         </TouchableOpacity>
-        
-        <Text style={[styles.headerTitle, { color: theme.colors.text }]} numberOfLines={1}>
+
+        <Text
+          style={[styles.headerTitle, {color: theme.colors.text}]}
+          numberOfLines={1}>
           {business.name}
         </Text>
-        
+
         <View style={styles.headerActions}>
           <TouchableOpacity
-            style={[styles.headerButton, { backgroundColor: theme.colors.background }]}
-            onPress={handleShare}
-          >
+            style={[
+              styles.headerButton,
+              {backgroundColor: theme.colors.background},
+            ]}
+            onPress={handleShare}>
             <Icon name="share" size={24} color={theme.colors.text} />
           </TouchableOpacity>
-          
+
           <TouchableOpacity
-            style={[styles.headerButton, { backgroundColor: theme.colors.background }]}
-            onPress={toggleFavorite}
-          >
+            style={[
+              styles.headerButton,
+              {backgroundColor: theme.colors.background},
+            ]}
+            onPress={toggleFavorite}>
             <Icon
               name={isFavorite ? 'favorite' : 'favorite-border'}
               size={24}
@@ -182,15 +209,17 @@ const BusinessDetailScreen: React.FC<BusinessDetailProps> = ({ route, navigation
         </View>
       </View>
 
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}>
         {/* Image Gallery */}
         <View style={styles.imageContainer}>
           <Image
-            source={{ uri: business.gallery[selectedImageIndex] }}
+            source={{uri: business.gallery[selectedImageIndex]}}
             style={styles.mainImage}
             resizeMode="cover"
           />
-          
+
           {/* Image Indicators */}
           <View style={styles.imageIndicators}>
             {business.gallery.map((_, index) => (
@@ -199,9 +228,10 @@ const BusinessDetailScreen: React.FC<BusinessDetailProps> = ({ route, navigation
                 style={[
                   styles.indicator,
                   {
-                    backgroundColor: index === selectedImageIndex
-                      ? theme.colors.primary
-                      : theme.colors.textTertiary,
+                    backgroundColor:
+                      index === selectedImageIndex
+                        ? theme.colors.primary
+                        : theme.colors.textTertiary,
                   },
                 ]}
                 onPress={() => setSelectedImageIndex(index)}
@@ -211,12 +241,17 @@ const BusinessDetailScreen: React.FC<BusinessDetailProps> = ({ route, navigation
         </View>
 
         {/* Business Info */}
-        <View style={[styles.infoContainer, { backgroundColor: theme.colors.surface }]}>
+        <View
+          style={[
+            styles.infoContainer,
+            {backgroundColor: theme.colors.surface},
+          ]}>
           <View style={styles.titleSection}>
-            <Text style={[styles.businessName, { color: theme.colors.text }]}>
+            <Text style={[styles.businessName, {color: theme.colors.text}]}>
               {business.name}
             </Text>
-            <Text style={[styles.category, { color: theme.colors.textSecondary }]}>
+            <Text
+              style={[styles.category, {color: theme.colors.textSecondary}]}>
               {business.category} • {business.subcategory} • {business.price}
             </Text>
           </View>
@@ -226,28 +261,33 @@ const BusinessDetailScreen: React.FC<BusinessDetailProps> = ({ route, navigation
             <View style={styles.starsContainer}>
               {renderStars(business.rating)}
             </View>
-            <Text style={[styles.ratingText, { color: theme.colors.textSecondary }]}>
+            <Text
+              style={[styles.ratingText, {color: theme.colors.textSecondary}]}>
               {business.rating} ({business.reviewCount} reviews)
             </Text>
           </View>
 
           {/* Description */}
-          <Text style={[styles.description, { color: theme.colors.textSecondary }]}>
+          <Text
+            style={[styles.description, {color: theme.colors.textSecondary}]}>
             {business.description}
           </Text>
 
           {/* Features */}
           <View style={styles.featuresSection}>
-            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
               Features
             </Text>
             <View style={styles.featuresContainer}>
               {business.features.map((feature, index) => (
                 <View
                   key={index}
-                  style={[styles.featureTag, { backgroundColor: theme.colors.primaryLight }]}
-                >
-                  <Text style={[styles.featureText, { color: theme.colors.primary }]}>
+                  style={[
+                    styles.featureTag,
+                    {backgroundColor: theme.colors.primaryLight},
+                  ]}>
+                  <Text
+                    style={[styles.featureText, {color: theme.colors.primary}]}>
                     {feature}
                   </Text>
                 </View>
@@ -257,41 +297,45 @@ const BusinessDetailScreen: React.FC<BusinessDetailProps> = ({ route, navigation
 
           {/* Contact Info */}
           <View style={styles.contactSection}>
-            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
               Contact Information
             </Text>
-            
+
             <TouchableOpacity style={styles.contactItem} onPress={handleCall}>
               <Icon name="phone" size={20} color={theme.colors.primary} />
-              <Text style={[styles.contactText, { color: theme.colors.text }]}>
+              <Text style={[styles.contactText, {color: theme.colors.text}]}>
                 {business.phone}
               </Text>
             </TouchableOpacity>
-            
+
             <TouchableOpacity style={styles.contactItem} onPress={handleEmail}>
               <Icon name="email" size={20} color={theme.colors.primary} />
-              <Text style={[styles.contactText, { color: theme.colors.text }]}>
+              <Text style={[styles.contactText, {color: theme.colors.text}]}>
                 {business.email}
               </Text>
             </TouchableOpacity>
-            
-            <TouchableOpacity style={styles.contactItem} onPress={handleWebsite}>
+
+            <TouchableOpacity
+              style={styles.contactItem}
+              onPress={handleWebsite}>
               <Icon name="language" size={20} color={theme.colors.primary} />
-              <Text style={[styles.contactText, { color: theme.colors.text }]}>
+              <Text style={[styles.contactText, {color: theme.colors.text}]}>
                 {business.website}
               </Text>
             </TouchableOpacity>
-            
-            <TouchableOpacity style={styles.contactItem} onPress={handleDirections}>
+
+            <TouchableOpacity
+              style={styles.contactItem}
+              onPress={handleDirections}>
               <Icon name="location-on" size={20} color={theme.colors.primary} />
-              <Text style={[styles.contactText, { color: theme.colors.text }]}>
+              <Text style={[styles.contactText, {color: theme.colors.text}]}>
                 {business.address}, {business.city}, {business.country}
               </Text>
             </TouchableOpacity>
-            
+
             <View style={styles.contactItem}>
               <Icon name="access-time" size={20} color={theme.colors.primary} />
-              <Text style={[styles.contactText, { color: theme.colors.text }]}>
+              <Text style={[styles.contactText, {color: theme.colors.text}]}>
                 {formatHours()}
               </Text>
             </View>
@@ -300,37 +344,46 @@ const BusinessDetailScreen: React.FC<BusinessDetailProps> = ({ route, navigation
       </ScrollView>
 
       {/* Bottom Action Buttons */}
-      <View style={[styles.bottomActions, { backgroundColor: theme.colors.surface }]}>
+      <View
+        style={[styles.bottomActions, {backgroundColor: theme.colors.surface}]}>
         <TouchableOpacity
-          style={[styles.actionButton, { backgroundColor: theme.colors.background }]}
-          onPress={handleCall}
-        >
+          style={[
+            styles.actionButton,
+            {backgroundColor: theme.colors.background},
+          ]}
+          onPress={handleCall}>
           <Icon name="phone" size={24} color={theme.colors.primary} />
-          <Text style={[styles.actionButtonText, { color: theme.colors.primary }]}>
+          <Text
+            style={[styles.actionButtonText, {color: theme.colors.primary}]}>
             Call
           </Text>
         </TouchableOpacity>
-        
+
         <TouchableOpacity
-          style={[styles.actionButton, { backgroundColor: theme.colors.background }]}
-          onPress={handleDirections}
-        >
+          style={[
+            styles.actionButton,
+            {backgroundColor: theme.colors.background},
+          ]}
+          onPress={handleDirections}>
           <Icon name="directions" size={24} color={theme.colors.primary} />
-          <Text style={[styles.actionButtonText, { color: theme.colors.primary }]}>
+          <Text
+            style={[styles.actionButtonText, {color: theme.colors.primary}]}>
             Directions
           </Text>
         </TouchableOpacity>
-        
+
         <LinearGradient
           colors={theme.colors.gradientPrimary}
-          style={styles.primaryActionButton}
-        >
+          style={styles.primaryActionButton}>
           <TouchableOpacity
             style={styles.primaryActionButtonInner}
-            onPress={handleWebsite}
-          >
+            onPress={handleWebsite}>
             <Icon name="language" size={24} color={theme.colors.textInverse} />
-            <Text style={[styles.primaryActionButtonText, { color: theme.colors.textInverse }]}>
+            <Text
+              style={[
+                styles.primaryActionButtonText,
+                {color: theme.colors.textInverse},
+              ]}>
               Visit Website
             </Text>
           </TouchableOpacity>
@@ -348,11 +401,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: SIZES.medium,
-    paddingTop: StatusBar.currentHeight ? StatusBar.currentHeight + SIZES.small : TYPESIZES.extraLarge,
+    paddingTop: StatusBar.currentHeight
+      ? StatusBar.currentHeight + SIZES.small
+      : TYPESIZES.extraLarge,
     paddingBottom: SIZES.medium,
     elevation: 4,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
@@ -364,7 +419,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     elevation: 2,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
+    shadowOffset: {width: 0, height: 1},
     shadowOpacity: 0.1,
     shadowRadius: 2,
   },
@@ -479,7 +534,7 @@ const styles = StyleSheet.create({
     gap: SIZES.small,
     elevation: 8,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: -2 },
+    shadowOffset: {width: 0, height: -2},
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
@@ -491,7 +546,7 @@ const styles = StyleSheet.create({
     borderRadius: SIZES.radiusMedium,
     elevation: 2,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
+    shadowOffset: {width: 0, height: 1},
     shadowOpacity: 0.1,
     shadowRadius: 2,
   },
@@ -505,7 +560,7 @@ const styles = StyleSheet.create({
     borderRadius: SIZES.radiusMedium,
     elevation: 4,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.2,
     shadowRadius: 4,
   },
@@ -521,4 +576,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default BusinessDetailScreen; 
+export default BusinessDetailScreen;

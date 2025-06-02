@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, {useRef, useEffect} from 'react';
 import {
   View,
   Text,
@@ -11,11 +11,11 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
-import { useTheme } from '../contexts/ThemeContext';
-import { useNavigation } from '@react-navigation/native';
+import {useTheme} from '../contexts/ThemeContext';
+import {useNavigation} from '@react-navigation/native';
 
 const TermsConditionsScreen = () => {
-  const { theme, isDarkMode } = useTheme();
+  const {theme, isDarkMode} = useTheme();
   const navigation = useNavigation();
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
@@ -141,60 +141,89 @@ What constitutes a material change will be determined at our sole discretion. By
   ];
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <StatusBar 
-        backgroundColor={theme.colors.primary} 
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'} 
+    <SafeAreaView
+      style={[styles.container, {backgroundColor: theme.colors.background}]}>
+      <StatusBar
+        backgroundColor={theme.colors.primary}
+        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
       />
-      
+
       {/* Header */}
-      <LinearGradient colors={theme.colors.gradientPrimary} style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+      <LinearGradient
+        colors={theme.colors.gradientPrimary}
+        style={styles.header}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.backButton}>
           <Icon name="arrow-back" size={24} color={theme.colors.textInverse} />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: theme.colors.textInverse }]}>
+        <Text style={[styles.headerTitle, {color: theme.colors.textInverse}]}>
           Terms & Conditions
         </Text>
       </LinearGradient>
 
-      <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
+      <Animated.View style={[styles.content, {opacity: fadeAnim}]}>
         <ScrollView showsVerticalScrollIndicator={false}>
           {/* Introduction */}
-          <View style={[styles.section, { backgroundColor: theme.colors.surface }]}>
-            <Text style={[styles.introTitle, { color: theme.colors.text }]}>
+          <View
+            style={[styles.section, {backgroundColor: theme.colors.surface}]}>
+            <Text style={[styles.introTitle, {color: theme.colors.text}]}>
               Terms of Service
             </Text>
-            <Text style={[styles.introText, { color: theme.colors.textSecondary }]}>
-              Please read these Terms and Conditions carefully before using PunjabiPages. These terms govern your use of our service and constitute a legally binding agreement between you and PunjabiPages.
+            <Text
+              style={[styles.introText, {color: theme.colors.textSecondary}]}>
+              Please read these Terms and Conditions carefully before using
+              PunjabiPages. These terms govern your use of our service and
+              constitute a legally binding agreement between you and
+              PunjabiPages.
             </Text>
-            <Text style={[styles.lastUpdated, { color: theme.colors.textSecondary }]}>
+            <Text
+              style={[styles.lastUpdated, {color: theme.colors.textSecondary}]}>
               Last updated: January 15, 2024
             </Text>
           </View>
 
           {/* Terms Sections */}
           {termsSections.map((section, index) => (
-            <View key={index} style={[styles.section, { backgroundColor: theme.colors.surface }]}>
-              <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+            <View
+              key={index}
+              style={[styles.section, {backgroundColor: theme.colors.surface}]}>
+              <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
                 {index + 1}. {section.title}
               </Text>
-              <Text style={[styles.sectionContent, { color: theme.colors.textSecondary }]}>
+              <Text
+                style={[
+                  styles.sectionContent,
+                  {color: theme.colors.textSecondary},
+                ]}>
                 {section.content}
               </Text>
             </View>
           ))}
 
           {/* Footer */}
-          <View style={[styles.footer, { backgroundColor: theme.colors.surface }]}>
+          <View
+            style={[styles.footer, {backgroundColor: theme.colors.surface}]}>
             <Icon name="gavel" size={32} color={theme.colors.primary} />
-            <Text style={[styles.footerTitle, { color: theme.colors.text }]}>
+            <Text style={[styles.footerTitle, {color: theme.colors.text}]}>
               Questions About These Terms?
             </Text>
-            <Text style={[styles.footerText, { color: theme.colors.textSecondary }]}>
-              If you have any questions about these Terms and Conditions, please contact our legal team. We're here to help clarify any concerns you may have.
+            <Text
+              style={[styles.footerText, {color: theme.colors.textSecondary}]}>
+              If you have any questions about these Terms and Conditions, please
+              contact our legal team. We're here to help clarify any concerns
+              you may have.
             </Text>
-            <TouchableOpacity style={[styles.contactButton, { borderColor: theme.colors.primary }]}>
-              <Text style={[styles.contactButtonText, { color: theme.colors.primary }]}>
+            <TouchableOpacity
+              style={[
+                styles.contactButton,
+                {borderColor: theme.colors.primary},
+              ]}>
+              <Text
+                style={[
+                  styles.contactButtonText,
+                  {color: theme.colors.primary},
+                ]}>
                 Contact Legal Team
               </Text>
             </TouchableOpacity>
@@ -261,6 +290,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     alignItems: 'center',
+    borderRadius: 16,
     padding: 30,
     marginBottom: 20,
   },
@@ -269,6 +299,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginTop: 15,
     marginBottom: 10,
+    textAlign: 'center',
   },
   footerText: {
     fontSize: 16,
@@ -277,15 +308,15 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   contactButton: {
-    borderWidth: 1,
-    borderRadius: 12,
+    borderWidth: 2,
+    borderRadius: 25,
     paddingVertical: 12,
-    paddingHorizontal: 24,
+    paddingHorizontal: 30,
   },
   contactButtonText: {
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: 'bold',
   },
 });
 
-export default TermsConditionsScreen; 
+export default TermsConditionsScreen;

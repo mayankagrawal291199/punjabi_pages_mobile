@@ -22,26 +22,7 @@ import { SIZES } from '../constants/theme';
 
 const { width } = Dimensions.get('window');
 
-interface ProfileDetailScreenProps {
-  navigation: any;
-}
-
-interface UserProfile {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  avatar: string;
-  location: string;
-  joinDate: string;
-  businessCount: number;
-  reviewCount: number;
-  favoriteCount: number;
-  isPremium: boolean;
-  isVerified: boolean;
-}
-
-const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({ navigation }) => {
+const ProfileDetailScreen = ({ navigation }) => {
   const { theme, toggleTheme, isDarkMode } = useTheme();
   const [showEditModal, setShowEditModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
@@ -54,7 +35,7 @@ const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({ navigation })
   const scaleAnim = useRef(new Animated.Value(0.9)).current;
 
   // Mock user data - in real app this would come from API/storage
-  const [userProfile, setUserProfile] = useState<UserProfile>({
+  const [userProfile, setUserProfile] = useState({
     id: '1',
     name: 'Rajdeep Singh',
     email: 'user@punjabiPages.com',
@@ -296,7 +277,7 @@ const ProfileDetailScreen: React.FC<ProfileDetailScreenProps> = ({ navigation })
     </Animated.View>
   );
 
-  const renderMenuItem = (item: any, index: number) => {
+  const renderMenuItem = (item, index) => {
     const itemFadeAnim = useRef(new Animated.Value(0)).current;
     const itemSlideAnim = useRef(new Animated.Value(30)).current;
 

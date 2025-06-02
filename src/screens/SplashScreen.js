@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, {useEffect, useRef} from 'react';
 import {
   View,
   Text,
@@ -9,15 +9,11 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import PunjabiPagesLogo from '../components/PunjabiPagesLogo';
-import { SIZES, ANIMATIONS, TYPESIZES } from '../constants/theme';
-import { useTheme } from '../contexts/ThemeContext';
+import {SIZES, ANIMATIONS, TYPESIZES} from '../constants/theme';
+import {useTheme} from '../contexts/ThemeContext';
 
-interface SplashScreenProps {
-  onFinish: () => void;
-}
-
-export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
-  const { theme } = useTheme();
+export const SplashScreen = ({onFinish}) => {
+  const {theme} = useTheme();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.3)).current;
   const slideUpAnim = useRef(new Animated.Value(50)).current;
@@ -50,7 +46,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
           useNativeDriver: true,
         }),
       ]),
-      
+
       // Phase 2: Title slides down
       Animated.timing(slideDownAnim, {
         toValue: 0,
@@ -58,7 +54,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
         easing: Easing.out(Easing.back(1.5)),
         useNativeDriver: true,
       }),
-      
+
       // Phase 3: Subtitle slides up
       Animated.timing(slideUpAnim, {
         toValue: 0,
@@ -66,7 +62,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
         easing: Easing.out(Easing.back(1.2)),
         useNativeDriver: true,
       }),
-      
+
       // Phase 4: Pulse effect
       Animated.timing(pulseAnim, {
         toValue: 1.1,
@@ -78,10 +74,10 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
         duration: ANIMATIONS.normal,
         useNativeDriver: true,
       }),
-      
+
       // Phase 5: Hold for a moment
       Animated.delay(800),
-      
+
       // Phase 6: Fade out
       Animated.timing(fadeAnim, {
         toValue: 0,
@@ -93,14 +89,38 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
     // Animated loading dots
     const dotAnimation = () => {
       const sequence = Animated.sequence([
-        Animated.timing(dotOpacity1, { toValue: 1, duration: 300, useNativeDriver: true }),
-        Animated.timing(dotOpacity2, { toValue: 1, duration: 300, useNativeDriver: true }),
-        Animated.timing(dotOpacity3, { toValue: 1, duration: 300, useNativeDriver: true }),
-        Animated.timing(dotOpacity1, { toValue: 0.3, duration: 300, useNativeDriver: true }),
-        Animated.timing(dotOpacity2, { toValue: 0.3, duration: 300, useNativeDriver: true }),
-        Animated.timing(dotOpacity3, { toValue: 0.3, duration: 300, useNativeDriver: true }),
+        Animated.timing(dotOpacity1, {
+          toValue: 1,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+        Animated.timing(dotOpacity2, {
+          toValue: 1,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+        Animated.timing(dotOpacity3, {
+          toValue: 1,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+        Animated.timing(dotOpacity1, {
+          toValue: 0.3,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+        Animated.timing(dotOpacity2, {
+          toValue: 0.3,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+        Animated.timing(dotOpacity3, {
+          toValue: 0.3,
+          duration: 300,
+          useNativeDriver: true,
+        }),
       ]);
-      Animated.loop(sequence, { iterations: -1 }).start();
+      Animated.loop(sequence, {iterations: -1}).start();
     };
 
     splashSequence.start(() => {
@@ -122,13 +142,15 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={theme.colors.primary} />
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor={theme.colors.primary}
+      />
       <LinearGradient
         colors={theme.colors.gradientPrimary}
         style={styles.gradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-      >
+        start={{x: 0, y: 0}}
+        end={{x: 1, y: 1}}>
         {/* Background pattern */}
         <View style={styles.backgroundPattern}>
           {[...Array(20)].map((_, index) => (
@@ -136,7 +158,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
               key={index}
               style={[
                 styles.patternDot,
-                { backgroundColor: theme.colors.textInverse },
+                {backgroundColor: theme.colors.textInverse},
                 {
                   opacity: fadeAnim,
                   transform: [
@@ -159,12 +181,11 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
             {
               opacity: fadeAnim,
               transform: [
-                { scale: Animated.multiply(scaleAnim, pulseAnim) },
-                { rotate },
+                {scale: Animated.multiply(scaleAnim, pulseAnim)},
+                {rotate},
               ],
             },
-          ]}
-        >
+          ]}>
           {/* Main Logo */}
           <PunjabiPagesLogo size={SIZES.logoLarge} showText={false} />
         </Animated.View>
@@ -174,13 +195,19 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
           style={[
             styles.titleContainer,
             {
-              transform: [{ translateY: slideDownAnim }],
+              transform: [{translateY: slideDownAnim}],
               opacity: fadeAnim,
             },
-          ]}
-        >
-          <Text style={[styles.appName, { color: theme.colors.textInverse }]}>PUNJABI PAGES</Text>
-          <View style={[styles.titleUnderline, { backgroundColor: theme.colors.secondary }]} />
+          ]}>
+          <Text style={[styles.appName, {color: theme.colors.textInverse}]}>
+            PUNJABI PAGES
+          </Text>
+          <View
+            style={[
+              styles.titleUnderline,
+              {backgroundColor: theme.colors.secondary},
+            ]}
+          />
         </Animated.View>
 
         {/* Subtitle */}
@@ -188,54 +215,52 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
           style={[
             styles.subtitleContainer,
             {
-              transform: [{ translateY: slideUpAnim }],
+              transform: [{translateY: slideUpAnim}],
               opacity: fadeAnim,
             },
-          ]}
-        >
-          <Text style={[styles.tagline, { color: theme.colors.textInverse }]}>Your Premier Business Directory</Text>
-          <Text style={[styles.subtitle, { color: theme.colors.textInverse }]}>
+          ]}>
+          <Text style={[styles.tagline, {color: theme.colors.textInverse}]}>
+            Your Premier Business Directory
+          </Text>
+          <Text style={[styles.subtitle, {color: theme.colors.textInverse}]}>
             Connecting the Punjabi Community in Australia
           </Text>
         </Animated.View>
 
-        {/* Animated loading dots */}
-        <Animated.View
-          style={[
-            styles.dotsContainer,
-            {
-              opacity: fadeAnim,
-            },
-          ]}
-        >
-          <Animated.View style={[styles.dot, { backgroundColor: theme.colors.textInverse, opacity: dotOpacity1 }]} />
-          <Animated.View style={[styles.dot, { backgroundColor: theme.colors.textInverse, opacity: dotOpacity2 }]} />
-          <Animated.View style={[styles.dot, { backgroundColor: theme.colors.textInverse, opacity: dotOpacity3 }]} />
+        {/* Loading dots */}
+        <Animated.View style={[styles.loadingContainer, {opacity: fadeAnim}]}>
+          <Animated.View
+            style={[
+              styles.loadingDot,
+              {backgroundColor: theme.colors.textInverse, opacity: dotOpacity1},
+            ]}
+          />
+          <Animated.View
+            style={[
+              styles.loadingDot,
+              {backgroundColor: theme.colors.textInverse, opacity: dotOpacity2},
+            ]}
+          />
+          <Animated.View
+            style={[
+              styles.loadingDot,
+              {backgroundColor: theme.colors.textInverse, opacity: dotOpacity3},
+            ]}
+          />
         </Animated.View>
 
-        {/* Bottom wave decoration */}
+        {/* Version info */}
         <Animated.View
           style={[
-            styles.bottomWave,
+            styles.versionContainer,
             {
               opacity: fadeAnim,
-              transform: [
-                {
-                  scaleX: fadeAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [0, 1],
-                  }),
-                },
-              ],
+              transform: [{translateY: slideUpAnim}],
             },
-          ]}
-        >
-          <LinearGradient
-            colors={[theme.colors.secondary, theme.colors.secondaryLight]}
-            style={styles.waveGradient}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-          />
+          ]}>
+          <Text style={[styles.versionText, {color: theme.colors.textInverse}]}>
+            Version 1.0.0
+          </Text>
         </Animated.View>
       </LinearGradient>
     </View>
@@ -254,8 +279,10 @@ const styles = StyleSheet.create({
   },
   backgroundPattern: {
     position: 'absolute',
-    width: '100%',
-    height: '100%',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-around',
@@ -263,80 +290,84 @@ const styles = StyleSheet.create({
     opacity: 0.1,
   },
   patternDot: {
-    width: SIZES.iconSmall,
-    height: SIZES.iconSmall,
-    borderRadius: SIZES.iconSmall / 2,
-    margin: SIZES.large,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    margin: 20,
   },
   content: {
-    alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: TYPESIZES.extraLarge,
+    alignItems: 'center',
+    marginBottom: SIZES.large,
   },
   titleContainer: {
     alignItems: 'center',
-    marginTop: TYPESIZES.extraLarge,
+    marginTop: SIZES.extraLarge,
     marginBottom: SIZES.medium,
   },
   appName: {
-    fontSize: SIZES.h1 + 4,
+    fontSize: TYPESIZES.giant,
     fontWeight: 'bold',
-    letterSpacing: 4,
+    letterSpacing: 3,
     textAlign: 'center',
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 0, height: 2 },
+    textShadowOffset: {width: 2, height: 2},
     textShadowRadius: 4,
   },
   titleUnderline: {
+    height: 4,
     width: 80,
-    height: 3,
-    marginTop: SIZES.base,
     borderRadius: 2,
+    marginTop: SIZES.small,
   },
   subtitleContainer: {
     alignItems: 'center',
-    marginTop: SIZES.medium,
-    paddingHorizontal: TYPESIZES.extraLarge,
+    paddingHorizontal: SIZES.extraLarge,
+    marginBottom: SIZES.extraLarge,
   },
   tagline: {
-    fontSize: SIZES.h5,
-    textAlign: 'center',
-    opacity: 0.95,
-    marginBottom: SIZES.base,
+    fontSize: TYPESIZES.large,
     fontWeight: '600',
+    textAlign: 'center',
+    marginBottom: SIZES.xs,
+    textShadowColor: 'rgba(0, 0, 0, 0.2)',
+    textShadowOffset: {width: 1, height: 1},
+    textShadowRadius: 2,
   },
   subtitle: {
-    fontSize: SIZES.body2,
+    fontSize: TYPESIZES.body1,
     textAlign: 'center',
-    opacity: 0.85,
-    lineHeight: 20,
+    opacity: 0.9,
+    lineHeight: 22,
+    textShadowColor: 'rgba(0, 0, 0, 0.2)',
+    textShadowOffset: {width: 1, height: 1},
+    textShadowRadius: 2,
   },
-  dotsContainer: {
+  loadingContainer: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'center',
-    marginTop: TYPESIZES.extraLarge * 2,
-    position: 'absolute',
-    bottom: TYPESIZES.extraLarge * 3,
+    alignItems: 'center',
+    marginTop: SIZES.extraLarge,
+    marginBottom: SIZES.large,
   },
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
+  loadingDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
     marginHorizontal: 6,
   },
-  bottomWave: {
+  versionContainer: {
     position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: TYPESIZES.extraLarge * 2,
+    bottom: SIZES.extraLarge,
+    alignSelf: 'center',
   },
-  waveGradient: {
-    flex: 1,
-    borderTopLeftRadius: TYPESIZES.extraLarge,
-    borderTopRightRadius: TYPESIZES.extraLarge,
+  versionText: {
+    fontSize: TYPESIZES.small,
+    opacity: 0.7,
+    textShadowColor: 'rgba(0, 0, 0, 0.2)',
+    textShadowOffset: {width: 1, height: 1},
+    textShadowRadius: 2,
   },
 });
 
-export default SplashScreen; 
+export default SplashScreen;

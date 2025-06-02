@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, {useState, useRef, useEffect} from 'react';
 import {
   View,
   Text,
@@ -12,24 +12,11 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
-import { useTheme } from '../contexts/ThemeContext';
-import { useNavigation } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
-import { RootStackParamList } from '../types/navigation';
+import {useTheme} from '../contexts/ThemeContext';
+import {useNavigation} from '@react-navigation/native';
 
-type AccountScreenNavigationProp = StackNavigationProp<RootStackParamList>;
-
-interface MenuItem {
-  id: string;
-  title: string;
-  icon: string;
-  color?: string;
-  onPress: () => void;
-  isDanger?: boolean;
-}
-
-const MenuItemComponent = ({ item, index }: { item: MenuItem; index: number }) => {
-  const { theme } = useTheme();
+const MenuItemComponent = ({item, index}) => {
+  const {theme} = useTheme();
   const slideAnim = useRef(new Animated.Value(50)).current;
 
   useEffect(() => {
@@ -43,13 +30,20 @@ const MenuItemComponent = ({ item, index }: { item: MenuItem; index: number }) =
   }, []);
 
   return (
-    <Animated.View style={{ transform: [{ translateX: slideAnim }] }}>
-      <TouchableOpacity style={styles.menuItem} onPress={item.onPress} activeOpacity={0.7}>
+    <Animated.View style={{transform: [{translateX: slideAnim}]}}>
+      <TouchableOpacity
+        style={styles.menuItem}
+        onPress={item.onPress}
+        activeOpacity={0.7}>
         <View style={styles.menuItemLeft}>
           <View
             style={[
               styles.menuIcon,
-              { backgroundColor: item.isDanger ? `${theme.colors.error}20` : `${theme.colors.primary}20` },
+              {
+                backgroundColor: item.isDanger
+                  ? `${theme.colors.error}20`
+                  : `${theme.colors.primary}20`,
+              },
             ]}>
             <Icon
               name={item.icon}
@@ -57,25 +51,30 @@ const MenuItemComponent = ({ item, index }: { item: MenuItem; index: number }) =
               color={item.isDanger ? theme.colors.error : theme.colors.primary}
             />
           </View>
-          <Text style={[
-            styles.menuItemText,
-            { color: item.isDanger ? theme.colors.error : theme.colors.text }
-          ]}>
+          <Text
+            style={[
+              styles.menuItemText,
+              {color: item.isDanger ? theme.colors.error : theme.colors.text},
+            ]}>
             {item.title}
           </Text>
         </View>
-        <Icon name="chevron-right" size={24} color={theme.colors.textSecondary} />
+        <Icon
+          name="chevron-right"
+          size={24}
+          color={theme.colors.textSecondary}
+        />
       </TouchableOpacity>
     </Animated.View>
   );
 };
 
 const AccountScreen = () => {
-  const { theme, isDarkMode, toggleTheme } = useTheme();
+  const {theme, isDarkMode, toggleTheme} = useTheme();
   const [userEmail] = useState('user@punjabiPages.com');
   const headerAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const navigation = useNavigation<AccountScreenNavigationProp>();
+  const navigation = useNavigation();
 
   useEffect(() => {
     Animated.parallel([
@@ -93,7 +92,7 @@ const AccountScreen = () => {
     ]).start();
   }, []);
 
-  const handleMenuPress = (action: string) => {
+  const handleMenuPress = action => {
     switch (action) {
       case 'theme':
         toggleTheme();
@@ -136,27 +135,23 @@ const AccountScreen = () => {
           'Delete Account',
           'Are you sure you want to delete your account? This action cannot be undone.',
           [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Delete', style: 'destructive' },
+            {text: 'Cancel', style: 'cancel'},
+            {text: 'Delete', style: 'destructive'},
           ],
         );
         break;
       case 'logout':
-        Alert.alert(
-          'Log Out',
-          'Are you sure you want to log out?',
-          [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Log Out', style: 'destructive' },
-          ],
-        );
+        Alert.alert('Log Out', 'Are you sure you want to log out?', [
+          {text: 'Cancel', style: 'cancel'},
+          {text: 'Log Out', style: 'destructive'},
+        ]);
         break;
       default:
         break;
     }
   };
 
-  const businessMenuItems: MenuItem[] = [
+  const businessMenuItems = [
     {
       id: '1',
       title: 'List My Business',
@@ -201,7 +196,7 @@ const AccountScreen = () => {
     },
   ];
 
-  const generalMenuItems: MenuItem[] = [
+  const generalMenuItems = [
     {
       id: '8',
       title: `${isDarkMode ? 'Light' : 'Dark'} Theme`,
@@ -234,7 +229,7 @@ const AccountScreen = () => {
     },
   ];
 
-  const dangerMenuItems: MenuItem[] = [
+  const dangerMenuItems = [
     {
       id: '13',
       title: 'Delete Account',
@@ -252,15 +247,18 @@ const AccountScreen = () => {
   ];
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <StatusBar 
-        backgroundColor={theme.colors.primary} 
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'} 
+    <SafeAreaView
+      style={[styles.container, {backgroundColor: theme.colors.background}]}>
+      <StatusBar
+        backgroundColor={theme.colors.primary}
+        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
       />
-      
+
       {/* Header */}
-      <Animated.View style={{ opacity: headerAnim }}>
-        <LinearGradient colors={theme.colors.gradientPrimary} style={styles.header}>
+      <Animated.View style={{opacity: headerAnim}}>
+        <LinearGradient
+          colors={theme.colors.gradientPrimary}
+          style={styles.header}>
           <View style={styles.profileSection}>
             <LinearGradient
               colors={theme.colors.gradientAccent}
@@ -268,20 +266,32 @@ const AccountScreen = () => {
               <Icon name="person" size={32} color={theme.colors.textInverse} />
             </LinearGradient>
             <View style={styles.profileInfo}>
-              <Text style={[styles.userName, { color: theme.colors.textInverse }]}>Welcome Back!</Text>
-              <Text style={[styles.userEmail, { color: theme.colors.textInverse }]}>{userEmail}</Text>
+              <Text
+                style={[styles.userName, {color: theme.colors.textInverse}]}>
+                Welcome Back!
+              </Text>
+              <Text
+                style={[styles.userEmail, {color: theme.colors.textInverse}]}>
+                {userEmail}
+              </Text>
             </View>
           </View>
         </LinearGradient>
       </Animated.View>
 
       {/* Content */}
-      <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
+      <Animated.View style={[styles.content, {opacity: fadeAnim}]}>
         <ScrollView showsVerticalScrollIndicator={false}>
           {/* Business Management Section */}
           <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Business Management</Text>
-            <View style={[styles.menuContainer, { backgroundColor: theme.colors.surface }]}>
+            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
+              Business Management
+            </Text>
+            <View
+              style={[
+                styles.menuContainer,
+                {backgroundColor: theme.colors.surface},
+              ]}>
               {businessMenuItems.map((item, index) => (
                 <MenuItemComponent key={item.id} item={item} index={index} />
               ))}
@@ -290,20 +300,42 @@ const AccountScreen = () => {
 
           {/* General Settings Section */}
           <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>General Settings</Text>
-            <View style={[styles.menuContainer, { backgroundColor: theme.colors.surface }]}>
+            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
+              General Settings
+            </Text>
+            <View
+              style={[
+                styles.menuContainer,
+                {backgroundColor: theme.colors.surface},
+              ]}>
               {generalMenuItems.map((item, index) => (
-                <MenuItemComponent key={item.id} item={item} index={index + businessMenuItems.length} />
+                <MenuItemComponent
+                  key={item.id}
+                  item={item}
+                  index={index + businessMenuItems.length}
+                />
               ))}
             </View>
           </View>
 
           {/* Account Actions Section */}
           <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Account Actions</Text>
-            <View style={[styles.menuContainer, { backgroundColor: theme.colors.surface }]}>
+            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
+              Account Actions
+            </Text>
+            <View
+              style={[
+                styles.menuContainer,
+                {backgroundColor: theme.colors.surface},
+              ]}>
               {dangerMenuItems.map((item, index) => (
-                <MenuItemComponent key={item.id} item={item} index={index + businessMenuItems.length + generalMenuItems.length} />
+                <MenuItemComponent
+                  key={item.id}
+                  item={item}
+                  index={
+                    index + businessMenuItems.length + generalMenuItems.length
+                  }
+                />
               ))}
             </View>
           </View>
@@ -403,4 +435,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default AccountScreen; 
+export default AccountScreen;

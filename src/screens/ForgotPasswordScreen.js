@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, {useState, useRef, useEffect} from 'react';
 import {
   View,
   Text,
@@ -15,15 +15,15 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import PunjabiPagesLogo from '../components/PunjabiPagesLogo';
-import { COLORS, SIZES, SHADOWS, ANIMATIONS, TYPESIZES } from '../constants/theme';
+import {
+  COLORS,
+  SIZES,
+  SHADOWS,
+  ANIMATIONS,
+  TYPESIZES,
+} from '../constants/theme';
 
-interface ForgotPasswordScreenProps {
-  onBack: () => void;
-}
-
-export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
-  onBack,
-}) => {
+export const ForgotPasswordScreen = ({onBack}) => {
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -55,7 +55,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
     entranceAnimation.start();
   }, []);
 
-  const validateEmail = (email: string) => {
+  const validateEmail = email => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   };
@@ -79,7 +79,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
       Alert.alert(
         'Reset Link Sent',
         'If an account with this email exists, you will receive a password reset link shortly.',
-        [{ text: 'OK', onPress: onBack }]
+        [{text: 'OK', onPress: onBack}],
       );
     }, 2000);
   };
@@ -87,20 +87,22 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
-      
+
       <LinearGradient
         colors={COLORS.gradientPrimary}
         style={styles.gradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-      >
+        start={{x: 0, y: 0}}
+        end={{x: 1, y: 1}}>
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={onBack}>
-            <Icon name="arrow-back" size={SIZES.iconLarge} color={COLORS.white} />
+            <Icon
+              name="arrow-back"
+              size={SIZES.iconLarge}
+              color={COLORS.white}
+            />
           </TouchableOpacity>
         </View>
 
@@ -110,10 +112,9 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
             styles.logoSection,
             {
               opacity: fadeAnim,
-              transform: [{ scale: scaleAnim }],
+              transform: [{scale: scaleAnim}],
             },
-          ]}
-        >
+          ]}>
           <PunjabiPagesLogo size={120} showText={false} />
           <Text style={styles.title}>Forgot Password?</Text>
           <Text style={styles.subtitle}>
@@ -127,10 +128,9 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
             styles.formSection,
             {
               opacity: fadeAnim,
-              transform: [{ translateY: slideAnim }],
+              transform: [{translateY: slideAnim}],
             },
-          ]}
-        >
+          ]}>
           <View style={styles.card}>
             {/* Email Input */}
             <View style={styles.inputGroup}>
@@ -159,14 +159,12 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
             <TouchableOpacity
               style={styles.resetButton}
               onPress={handleResetPassword}
-              disabled={isLoading}
-            >
+              disabled={isLoading}>
               <LinearGradient
                 colors={COLORS.gradientSecondary}
                 style={styles.resetButtonGradient}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-              >
+                start={{x: 0, y: 0}}
+                end={{x: 1, y: 0}}>
                 {isLoading ? (
                   <Animated.View style={styles.loadingContainer}>
                     <Animated.View style={styles.loadingSpinner} />
@@ -174,7 +172,11 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
                   </Animated.View>
                 ) : (
                   <>
-                    <Icon name="email" size={SIZES.iconMedium} color={COLORS.white} />
+                    <Icon
+                      name="email"
+                      size={SIZES.iconMedium}
+                      color={COLORS.white}
+                    />
                     <Text style={styles.resetButtonText}>Send Reset Link</Text>
                   </>
                 )}
@@ -183,7 +185,11 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
 
             {/* Back to Login */}
             <TouchableOpacity style={styles.backToLoginButton} onPress={onBack}>
-              <Icon name="arrow-back" size={SIZES.iconMedium} color={COLORS.primary} />
+              <Icon
+                name="arrow-back"
+                size={SIZES.iconMedium}
+                color={COLORS.primary}
+              />
               <Text style={styles.backToLoginText}>Back to Login</Text>
             </TouchableOpacity>
           </View>
@@ -196,10 +202,13 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
             {
               opacity: fadeAnim,
             },
-          ]}
-        >
+          ]}>
           <View style={styles.helpCard}>
-            <Icon name="help-outline" size={SIZES.iconMedium} color={COLORS.info} />
+            <Icon
+              name="help-outline"
+              size={SIZES.iconMedium}
+              color={COLORS.info}
+            />
             <Text style={styles.helpText}>
               Need help? Contact our support team at support@punjabipages.com.au
             </Text>
@@ -349,4 +358,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ForgotPasswordScreen; 
+export default ForgotPasswordScreen;

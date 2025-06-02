@@ -1,29 +1,18 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { Appearance, ColorSchemeName } from 'react-native';
-import { SecureStorage, STORAGE_KEYS } from '../utils/storage';
-import { lightTheme, darkTheme, Theme } from '../constants/theme';
+import React, {createContext, useContext, useState, useEffect} from 'react';
+import {Appearance} from 'react-native';
+import {SecureStorage, STORAGE_KEYS} from '../utils/storage';
+import {lightTheme, darkTheme} from '../constants/theme';
 
-interface ThemeContextType {
-  theme: Theme;
-  isDarkMode: boolean;
-  toggleTheme: () => void;
-  setTheme: (isDark: boolean) => void;
-}
+const ThemeContext = createContext(undefined);
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
-
-interface ThemeProviderProps {
-  children: ReactNode;
-}
-
-export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
+export const ThemeProvider = ({children}) => {
   const [isDarkMode, setIsDarkMode] = useState(false);
 
   useEffect(() => {
     loadTheme();
-    
+
     // Listen to system theme changes
-    const subscription = Appearance.addChangeListener(({ colorScheme }) => {
+    const subscription = Appearance.addChangeListener(({colorScheme}) => {
       if (colorScheme) {
         handleSystemThemeChange(colorScheme);
       }
@@ -50,20 +39,25 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     }
   };
 
-  const handleSystemThemeChange = (colorScheme: ColorSchemeName) => {
+  const handleSystemThemeChange = colorScheme => {
     // Only auto-switch if user hasn't manually set a preference
-    SecureStorage.getItem(STORAGE_KEYS.THEME).then((savedTheme) => {
-      if (savedTheme === null) {
-        setIsDarkMode(colorScheme === 'dark');
-      }
-    }).catch((error) => {
-      console.error('Error checking saved theme:', error);
-    });
+    SecureStorage.getItem(STORAGE_KEYS.THEME)
+      .then(savedTheme => {
+        if (savedTheme === null) {
+          setIsDarkMode(colorScheme === 'dark');
+        }
+      })
+      .catch(error => {
+        console.error('Error checking saved theme:', error);
+      });
   };
 
-  const saveTheme = async (isDark: boolean) => {
+  const saveTheme = async isDark => {
     try {
-      await SecureStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      await SecureStorage.setItem(
+        STORAGE_KEYS.THEME,
+        isDark ? 'dark' : 'light',
+      );
     } catch (error) {
       console.error('Error saving theme:', error);
     }
@@ -75,14 +69,14 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     saveTheme(newTheme);
   };
 
-  const setTheme = (isDark: boolean) => {
+  const setTheme = isDark => {
     setIsDarkMode(isDark);
     saveTheme(isDark);
   };
 
   const theme = isDarkMode ? darkTheme : lightTheme;
 
-  const value: ThemeContextType = {
+  const value = {
     theme,
     isDarkMode,
     toggleTheme,
@@ -90,16 +84,14 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   };
 
   return (
-    <ThemeContext.Provider value={value}>
-      {children}
-    </ThemeContext.Provider>
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
   );
 };
 
-export const useTheme = (): ThemeContextType => {
+export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (context === undefined) {
     throw new Error('useTheme must be used within a ThemeProvider');
   }
   return context;
-}; 
+};

@@ -16,11 +16,6 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import PunjabiPagesLogo from '../components/PunjabiPagesLogo';
 import { COLORS, SIZES, SHADOWS, ANIMATIONS, TYPESIZES } from '../constants/theme';
 
-interface ProfileScreenProps {
-  onBack: () => void;
-  onLogout: () => void;
-}
-
 const menuItems = [
   {
     id: '1',
@@ -66,7 +61,7 @@ const menuItems = [
   },
 ];
 
-export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onBack, onLogout }) => {
+export const ProfileScreen = ({ onBack, onLogout }) => {
   const [user] = useState({
     name: 'Gurpreet Singh',
     email: 'gurpreet.singh@example.com',
@@ -107,7 +102,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onBack, onLogout }
     entranceAnimation.start();
   }, []);
 
-  const handleMenuItemPress = (item: any) => {
+  const handleMenuItemPress = (item) => {
     switch (item.id) {
       case '1':
         Alert.alert('My Businesses', 'This feature will show your listed businesses');
@@ -143,7 +138,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onBack, onLogout }
     );
   };
 
-  const renderMenuItem = (item: any, index: number) => {
+  const renderMenuItem = (item, index) => {
     const animatedStyle = {
       opacity: fadeAnim,
       transform: [

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, {useState, useRef, useEffect} from 'react';
 import {
   View,
   Text,
@@ -16,21 +16,21 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import PunjabiPagesLogo from '../components/PunjabiPagesLogo';
-import { COLORS, SIZES, SHADOWS, ANIMATIONS, TYPESIZES } from '../constants/theme';
-import { useTheme } from '../contexts/ThemeContext';
+import {
+  COLORS,
+  SIZES,
+  SHADOWS,
+  ANIMATIONS,
+  TYPESIZES,
+} from '../constants/theme';
+import {useTheme} from '../contexts/ThemeContext';
 
-interface LoginScreenProps {
-  onLogin: () => void;
-  onNavigateToSignup: () => void;
-  onNavigateToForgotPassword: () => void;
-}
-
-export const LoginScreen: React.FC<LoginScreenProps> = ({
+export const LoginScreen = ({
   onLogin,
   onNavigateToSignup,
   onNavigateToForgotPassword,
 }) => {
-  const { theme } = useTheme();
+  const {theme} = useTheme();
   const [email, setEmail] = useState('tt');
   const [password, setPassword] = useState('tt');
   const [showPassword, setShowPassword] = useState(false);
@@ -87,9 +87,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
-      ])
+      ]),
     );
-    
+
     setTimeout(() => logoLoop.start(), 1000);
 
     return () => logoLoop.stop();
@@ -102,7 +102,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     }
 
     setIsLoading(true);
-    
+
     // Button press animation
     Animated.sequence([
       Animated.timing(buttonScaleAnim, {
@@ -124,42 +124,44 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     }, 1500);
   };
 
-  const handleSocialLogin = (provider: string) => {
+  const handleSocialLogin = provider => {
     Alert.alert('Social Login', `${provider} login will be implemented`);
   };
 
   return (
-    <KeyboardAvoidingView 
-      style={styles.container} 
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <StatusBar barStyle="light-content" backgroundColor={theme.colors.primary} />
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor={theme.colors.primary}
+      />
       <LinearGradient
         colors={theme.colors.gradientPrimary}
         style={styles.gradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-      >
-        <ScrollView 
+        start={{x: 0, y: 0}}
+        end={{x: 1, y: 1}}>
+        <ScrollView
           contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
+          showsVerticalScrollIndicator={false}>
           {/* Header Section */}
           <Animated.View
             style={[
               styles.headerSection,
               {
                 opacity: fadeAnim,
-                transform: [
-                  { translateY: slideAnim },
-                  { scale: logoScaleAnim },
-                ],
+                transform: [{translateY: slideAnim}, {scale: logoScaleAnim}],
               },
-            ]}
-          >
+            ]}>
             <PunjabiPagesLogo size={SIZES.logoMedium} showText={false} />
-            <Text style={[styles.welcomeText, { color: theme.colors.textInverse }]}>Welcome Back!</Text>
-            <Text style={[styles.subtitleText, { color: theme.colors.textInverse }]}>Sign in to continue to Punjabi Pages</Text>
+            <Text
+              style={[styles.welcomeText, {color: theme.colors.textInverse}]}>
+              Welcome Back!
+            </Text>
+            <Text
+              style={[styles.subtitleText, {color: theme.colors.textInverse}]}>
+              Sign in to continue to Punjabi Pages
+            </Text>
           </Animated.View>
 
           {/* Form Section */}
@@ -168,18 +170,32 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               styles.formSection,
               {
                 opacity: fadeAnim,
-                transform: [{ translateY: formSlideAnim }],
+                transform: [{translateY: formSlideAnim}],
               },
-            ]}
-          >
-            <View style={[styles.formContainer, { backgroundColor: theme.colors.surface }]}>
+            ]}>
+            <View
+              style={[
+                styles.formContainer,
+                {backgroundColor: theme.colors.surface},
+              ]}>
               {/* Email Input */}
               <View style={styles.inputGroup}>
-                <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Email Address</Text>
-                <View style={[styles.inputContainer, { backgroundColor: theme.colors.backgroundSecondary }]}>
-                  <Icon name="email" size={SIZES.iconMedium} color={theme.colors.textSecondary} style={styles.inputIcon} />
+                <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                  Email Address
+                </Text>
+                <View
+                  style={[
+                    styles.inputContainer,
+                    {backgroundColor: theme.colors.backgroundSecondary},
+                  ]}>
+                  <Icon
+                    name="email"
+                    size={SIZES.iconMedium}
+                    color={theme.colors.textSecondary}
+                    style={styles.inputIcon}
+                  />
                   <TextInput
-                    style={[styles.textInput, { color: theme.colors.text }]}
+                    style={[styles.textInput, {color: theme.colors.text}]}
                     placeholder="Enter your email"
                     placeholderTextColor={theme.colors.textSecondary}
                     value={email}
@@ -193,11 +209,22 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
               {/* Password Input */}
               <View style={styles.inputGroup}>
-                <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Password</Text>
-                <View style={[styles.inputContainer, { backgroundColor: theme.colors.backgroundSecondary }]}>
-                  <Icon name="lock" size={SIZES.iconMedium} color={theme.colors.textSecondary} style={styles.inputIcon} />
+                <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                  Password
+                </Text>
+                <View
+                  style={[
+                    styles.inputContainer,
+                    {backgroundColor: theme.colors.backgroundSecondary},
+                  ]}>
+                  <Icon
+                    name="lock"
+                    size={SIZES.iconMedium}
+                    color={theme.colors.textSecondary}
+                    style={styles.inputIcon}
+                  />
                   <TextInput
-                    style={[styles.textInput, { color: theme.colors.text }]}
+                    style={[styles.textInput, {color: theme.colors.text}]}
                     placeholder="Enter your password"
                     placeholderTextColor={theme.colors.textSecondary}
                     value={password}
@@ -206,8 +233,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   />
                   <TouchableOpacity
                     style={styles.eyeIcon}
-                    onPress={() => setShowPassword(!showPassword)}
-                  >
+                    onPress={() => setShowPassword(!showPassword)}>
                     <Icon
                       name={showPassword ? 'visibility' : 'visibility-off'}
                       size={SIZES.iconMedium}
@@ -220,9 +246,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               {/* Forgot Password */}
               <TouchableOpacity
                 style={styles.forgotPasswordButton}
-                onPress={onNavigateToForgotPassword}
-              >
-                <Text style={[styles.forgotPasswordText, { color: theme.colors.primary }]}>Forgot Password?</Text>
+                onPress={onNavigateToForgotPassword}>
+                <Text
+                  style={[
+                    styles.forgotPasswordText,
+                    {color: theme.colors.primary},
+                  ]}>
+                  Forgot Password?
+                </Text>
               </TouchableOpacity>
 
               {/* Login Button */}
@@ -230,30 +261,48 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 style={[
                   styles.loginButton,
                   {
-                    transform: [{ scale: buttonScaleAnim }],
+                    transform: [{scale: buttonScaleAnim}],
                   },
-                ]}
-              >
+                ]}>
                 <TouchableOpacity
                   onPress={handleLogin}
                   disabled={isLoading}
-                  activeOpacity={0.8}
-                >
+                  activeOpacity={0.8}>
                   <LinearGradient
                     colors={theme.colors.gradientSecondary}
                     style={styles.loginButtonGradient}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                  >
+                    start={{x: 0, y: 0}}
+                    end={{x: 1, y: 0}}>
                     {isLoading ? (
                       <View style={styles.loadingContainer}>
-                        <Animated.View style={[styles.loadingSpinner, { borderColor: theme.colors.textInverse }]} />
-                        <Text style={[styles.loginButtonText, { color: theme.colors.textInverse }]}>Signing In...</Text>
+                        <Animated.View
+                          style={[
+                            styles.loadingSpinner,
+                            {borderColor: theme.colors.textInverse},
+                          ]}
+                        />
+                        <Text
+                          style={[
+                            styles.loginButtonText,
+                            {color: theme.colors.textInverse},
+                          ]}>
+                          Signing In...
+                        </Text>
                       </View>
                     ) : (
                       <>
-                        <Icon name="login" size={SIZES.iconMedium} color={theme.colors.textInverse} />
-                        <Text style={[styles.loginButtonText, { color: theme.colors.textInverse }]}>Sign In</Text>
+                        <Icon
+                          name="login"
+                          size={SIZES.iconMedium}
+                          color={theme.colors.textInverse}
+                        />
+                        <Text
+                          style={[
+                            styles.loginButtonText,
+                            {color: theme.colors.textInverse},
+                          ]}>
+                          Sign In
+                        </Text>
                       </>
                     )}
                   </LinearGradient>
@@ -262,27 +311,67 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
               {/* Divider */}
               <View style={styles.dividerContainer}>
-                <View style={[styles.dividerLine, { backgroundColor: theme.colors.border }]} />
-                <Text style={[styles.dividerText, { color: theme.colors.textSecondary }]}>OR</Text>
-                <View style={[styles.dividerLine, { backgroundColor: theme.colors.border }]} />
+                <View
+                  style={[
+                    styles.dividerLine,
+                    {backgroundColor: theme.colors.border},
+                  ]}
+                />
+                <Text
+                  style={[
+                    styles.dividerText,
+                    {color: theme.colors.textSecondary},
+                  ]}>
+                  OR
+                </Text>
+                <View
+                  style={[
+                    styles.dividerLine,
+                    {backgroundColor: theme.colors.border},
+                  ]}
+                />
               </View>
 
               {/* Social Login Buttons */}
               <View style={styles.socialButtonsContainer}>
                 <TouchableOpacity
-                  style={[styles.socialButton, { backgroundColor: theme.colors.backgroundSecondary }]}
-                  onPress={() => handleSocialLogin('Google')}
-                >
-                  <Icon name="account-circle" size={SIZES.iconLarge} color={theme.colors.error} />
-                  <Text style={[styles.socialButtonText, { color: theme.colors.text }]}>Google</Text>
+                  style={[
+                    styles.socialButton,
+                    {backgroundColor: theme.colors.backgroundSecondary},
+                  ]}
+                  onPress={() => handleSocialLogin('Google')}>
+                  <Icon
+                    name="account-circle"
+                    size={SIZES.iconLarge}
+                    color={theme.colors.error}
+                  />
+                  <Text
+                    style={[
+                      styles.socialButtonText,
+                      {color: theme.colors.text},
+                    ]}>
+                    Google
+                  </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={[styles.socialButton, { backgroundColor: theme.colors.backgroundSecondary }]}
-                  onPress={() => handleSocialLogin('Facebook')}
-                >
-                  <Icon name="facebook" size={SIZES.iconLarge} color={theme.colors.info} />
-                  <Text style={[styles.socialButtonText, { color: theme.colors.text }]}>Facebook</Text>
+                  style={[
+                    styles.socialButton,
+                    {backgroundColor: theme.colors.backgroundSecondary},
+                  ]}
+                  onPress={() => handleSocialLogin('Facebook')}>
+                  <Icon
+                    name="facebook"
+                    size={SIZES.iconLarge}
+                    color={theme.colors.info}
+                  />
+                  <Text
+                    style={[
+                      styles.socialButtonText,
+                      {color: theme.colors.text},
+                    ]}>
+                    Facebook
+                  </Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -295,11 +384,16 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               {
                 opacity: fadeAnim,
               },
-            ]}
-          >
-            <Text style={[styles.signupPromptText, { color: theme.colors.textInverse }]}>
+            ]}>
+            <Text
+              style={[
+                styles.signupPromptText,
+                {color: theme.colors.textInverse},
+              ]}>
               Don't have an account?{' '}
-              <Text style={[styles.signupLinkText, { color: theme.colors.secondary }]} onPress={onNavigateToSignup}>
+              <Text
+                style={[styles.signupLinkText, {color: theme.colors.secondary}]}
+                onPress={onNavigateToSignup}>
                 Sign Up
               </Text>
             </Text>
@@ -332,7 +426,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: SIZES.medium,
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 0, height: 1 },
+    textShadowOffset: {width: 0, height: 1},
     textShadowRadius: 2,
   },
   subtitleText: {
@@ -460,4 +554,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default LoginScreen; 
+export default LoginScreen;

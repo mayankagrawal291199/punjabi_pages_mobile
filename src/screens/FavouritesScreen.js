@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, {useState, useRef, useEffect} from 'react';
 import {
   View,
   Text,
@@ -12,18 +12,9 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
-import { useTheme } from '../contexts/ThemeContext';
+import {useTheme} from '../contexts/ThemeContext';
 
-interface FavoriteBusiness {
-  id: string;
-  name: string;
-  category: string;
-  location: string;
-  rating: number;
-  isVerified: boolean;
-}
-
-const mockFavorites: FavoriteBusiness[] = [
+const mockFavorites = [
   {
     id: '1',
     name: 'Golden Temple Restaurant',
@@ -50,12 +41,8 @@ const mockFavorites: FavoriteBusiness[] = [
   },
 ];
 
-const FavoriteItem = ({ business, index, onRemove }: { 
-  business: FavoriteBusiness; 
-  index: number; 
-  onRemove: () => void; 
-}) => {
-  const { theme } = useTheme();
+const FavoriteItem = ({business, index, onRemove}) => {
+  const {theme} = useTheme();
   const slideAnim = useRef(new Animated.Value(100)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
@@ -82,9 +69,9 @@ const FavoriteItem = ({ business, index, onRemove }: {
       'Remove Favorite',
       `Remove ${business.name} from your favorites?`,
       [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Remove', style: 'destructive', onPress: onRemove },
-      ]
+        {text: 'Cancel', style: 'cancel'},
+        {text: 'Remove', style: 'destructive', onPress: onRemove},
+      ],
     );
   };
 
@@ -94,26 +81,43 @@ const FavoriteItem = ({ business, index, onRemove }: {
         styles.favoriteItem,
         {
           backgroundColor: theme.colors.surface,
-          transform: [{ translateX: slideAnim }],
+          transform: [{translateX: slideAnim}],
           opacity: fadeAnim,
         },
       ]}>
       <TouchableOpacity activeOpacity={0.9}>
         <View style={styles.businessInfo}>
           <View style={styles.businessHeader}>
-            <Text style={[styles.businessName, { color: theme.colors.text }]}>{business.name}</Text>
-            <TouchableOpacity onPress={handleRemove} style={styles.removeButton}>
+            <Text style={[styles.businessName, {color: theme.colors.text}]}>
+              {business.name}
+            </Text>
+            <TouchableOpacity
+              onPress={handleRemove}
+              style={styles.removeButton}>
               <Icon name="favorite" size={24} color={theme.colors.error} />
             </TouchableOpacity>
           </View>
-          
-          <Text style={[styles.businessCategory, { color: theme.colors.primary }]}>{business.category}</Text>
-          
+
+          <Text
+            style={[styles.businessCategory, {color: theme.colors.primary}]}>
+            {business.category}
+          </Text>
+
           <View style={styles.locationContainer}>
-            <Icon name="location-on" size={16} color={theme.colors.textSecondary} />
-            <Text style={[styles.locationText, { color: theme.colors.textSecondary }]}>{business.location}</Text>
+            <Icon
+              name="location-on"
+              size={16}
+              color={theme.colors.textSecondary}
+            />
+            <Text
+              style={[
+                styles.locationText,
+                {color: theme.colors.textSecondary},
+              ]}>
+              {business.location}
+            </Text>
           </View>
-          
+
           <View style={styles.businessFooter}>
             <View style={styles.ratingContainer}>
               {[...Array(5)].map((_, starIndex) => (
@@ -121,15 +125,33 @@ const FavoriteItem = ({ business, index, onRemove }: {
                   key={starIndex}
                   name="star"
                   size={16}
-                  color={starIndex < business.rating ? theme.colors.accent : theme.colors.border}
+                  color={
+                    starIndex < business.rating
+                      ? theme.colors.accent
+                      : theme.colors.border
+                  }
                 />
               ))}
             </View>
-            
+
             {business.isVerified && (
-              <View style={[styles.verifiedBadge, { backgroundColor: `${theme.colors.secondary}20` }]}>
-                <Icon name="verified" size={14} color={theme.colors.secondary} />
-                <Text style={[styles.verifiedText, { color: theme.colors.secondary }]}>Verified</Text>
+              <View
+                style={[
+                  styles.verifiedBadge,
+                  {backgroundColor: `${theme.colors.secondary}20`},
+                ]}>
+                <Icon
+                  name="verified"
+                  size={14}
+                  color={theme.colors.secondary}
+                />
+                <Text
+                  style={[
+                    styles.verifiedText,
+                    {color: theme.colors.secondary},
+                  ]}>
+                  Verified
+                </Text>
               </View>
             )}
           </View>
@@ -140,7 +162,7 @@ const FavoriteItem = ({ business, index, onRemove }: {
 };
 
 const EmptyState = () => {
-  const { theme } = useTheme();
+  const {theme} = useTheme();
   const bounceAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -156,7 +178,7 @@ const EmptyState = () => {
           duration: 1000,
           useNativeDriver: true,
         }),
-      ])
+      ]),
     ).start();
   }, []);
 
@@ -167,22 +189,34 @@ const EmptyState = () => {
 
   return (
     <View style={styles.emptyState}>
-      <Animated.View style={{ transform: [{ translateY }] }}>
+      <Animated.View style={{transform: [{translateY}]}}>
         <LinearGradient
           colors={theme.colors.gradientPrimary}
           style={styles.emptyIcon}>
-          <Icon name="favorite-border" size={48} color={theme.colors.textInverse} />
+          <Icon
+            name="favorite-border"
+            size={48}
+            color={theme.colors.textInverse}
+          />
         </LinearGradient>
       </Animated.View>
-      
-      <Text style={[styles.emptyTitle, { color: theme.colors.text }]}>No Favorites Yet</Text>
-      <Text style={[styles.emptySubtitle, { color: theme.colors.textSecondary }]}>
+
+      <Text style={[styles.emptyTitle, {color: theme.colors.text}]}>
+        No Favorites Yet
+      </Text>
+      <Text style={[styles.emptySubtitle, {color: theme.colors.textSecondary}]}>
         Start exploring and add businesses to your favorites to see them here
       </Text>
-      
+
       <TouchableOpacity>
-        <LinearGradient colors={theme.colors.gradientPrimary} style={styles.exploreButton}>
-          <Text style={[styles.exploreButtonText, { color: theme.colors.textInverse }]}>
+        <LinearGradient
+          colors={theme.colors.gradientPrimary}
+          style={styles.exploreButton}>
+          <Text
+            style={[
+              styles.exploreButtonText,
+              {color: theme.colors.textInverse},
+            ]}>
             Explore Businesses
           </Text>
         </LinearGradient>
@@ -192,7 +226,7 @@ const EmptyState = () => {
 };
 
 const FavouritesScreen = () => {
-  const { theme, isDarkMode } = useTheme();
+  const {theme, isDarkMode} = useTheme();
   const [favorites, setFavorites] = useState(mockFavorites);
   const headerAnim = useRef(new Animated.Value(0)).current;
 
@@ -204,23 +238,33 @@ const FavouritesScreen = () => {
     }).start();
   }, []);
 
-  const handleRemoveFavorite = (businessId: string) => {
+  const handleRemoveFavorite = businessId => {
     setFavorites(prev => prev.filter(fav => fav.id !== businessId));
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <StatusBar 
-        backgroundColor={theme.colors.primary} 
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'} 
+    <SafeAreaView
+      style={[styles.container, {backgroundColor: theme.colors.background}]}>
+      <StatusBar
+        backgroundColor={theme.colors.primary}
+        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
       />
-      
+
       {/* Header */}
-      <Animated.View style={{ opacity: headerAnim }}>
-        <LinearGradient colors={theme.colors.gradientPrimary} style={styles.header}>
+      <Animated.View style={{opacity: headerAnim}}>
+        <LinearGradient
+          colors={theme.colors.gradientPrimary}
+          style={styles.header}>
           <View style={styles.headerContent}>
-            <Text style={[styles.headerTitle, { color: theme.colors.textInverse }]}>My Favorites</Text>
-            <Text style={[styles.headerSubtitle, { color: theme.colors.textInverse }]}>
+            <Text
+              style={[styles.headerTitle, {color: theme.colors.textInverse}]}>
+              My Favorites
+            </Text>
+            <Text
+              style={[
+                styles.headerSubtitle,
+                {color: theme.colors.textInverse},
+              ]}>
               {favorites.length} saved businesses
             </Text>
           </View>
@@ -384,4 +428,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default FavouritesScreen; 
+export default FavouritesScreen;
