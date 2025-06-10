@@ -1,7 +1,7 @@
 import React, {createContext, useContext, useState, useEffect} from 'react';
 import {Appearance} from 'react-native';
 import {SecureStorage, STORAGE_KEYS} from '../utils/storage';
-import {lightTheme, darkTheme} from '../constants/theme';
+import {lightTheme, darkTheme} from '../utils/AppManager';
 
 const ThemeContext = createContext(undefined);
 

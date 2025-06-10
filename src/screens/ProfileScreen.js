@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, {useState, useRef, useEffect} from 'react';
 import {
   View,
   Text,
@@ -14,7 +14,30 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import PunjabiPagesLogo from '../components/PunjabiPagesLogo';
-import { COLORS, SIZES, SHADOWS, ANIMATIONS, TYPESIZES } from '../constants/theme';
+// Import from centralized AppManager
+import {
+  COLORS,
+  FONTS,
+  Navigation,
+  CommonStyles,
+  Utils,
+  wp,
+  hp,
+  sp,
+} from '../utils/AppManager';
+
+// Animation constants
+const ANIMATIONS = {
+  fast: 200,
+  normal: 300,
+  slow: 600,
+  verySlow: 1000,
+};
+
+const SIZES = {
+  iconLarge: wp(24),
+  iconMedium: wp(20),
+};
 
 const menuItems = [
   {
@@ -36,14 +59,14 @@ const menuItems = [
     title: 'Reviews',
     subtitle: 'Your reviews and ratings',
     icon: 'star',
-    color: COLORS.warning,
+    color: COLORS.yellow,
   },
   {
     id: '4',
     title: 'Help & Support',
     subtitle: 'Get help and contact us',
     icon: 'help',
-    color: COLORS.info,
+    color: COLORS.blue,
   },
   {
     id: '5',
@@ -61,7 +84,7 @@ const menuItems = [
   },
 ];
 
-export const ProfileScreen = ({ onBack, onLogout }) => {
+export const ProfileScreen = ({onBack, onLogout}) => {
   const [user] = useState({
     name: 'Gurpreet Singh',
     email: 'gurpreet.singh@example.com',
@@ -102,25 +125,40 @@ export const ProfileScreen = ({ onBack, onLogout }) => {
     entranceAnimation.start();
   }, []);
 
-  const handleMenuItemPress = (item) => {
+  const handleMenuItemPress = item => {
     switch (item.id) {
       case '1':
-        Alert.alert('My Businesses', 'This feature will show your listed businesses');
+        Alert.alert(
+          'My Businesses',
+          'This feature will show your listed businesses',
+        );
         break;
       case '2':
-        Alert.alert('Favorites', 'This feature will show your favorite businesses');
+        Alert.alert(
+          'Favorites',
+          'This feature will show your favorite businesses',
+        );
         break;
       case '3':
-        Alert.alert('Reviews', 'This feature will show your reviews and ratings');
+        Alert.alert(
+          'Reviews',
+          'This feature will show your reviews and ratings',
+        );
         break;
       case '4':
-        Alert.alert('Help & Support', 'Contact us at support@punjabipages.com.au');
+        Alert.alert(
+          'Help & Support',
+          'Contact us at support@punjabipages.com.au',
+        );
         break;
       case '5':
         Alert.alert('Settings', 'This feature will show app settings');
         break;
       case '6':
-        Alert.alert('About Punjabi Pages', 'Version 1.0.0\nConnecting the Punjabi community in Australia');
+        Alert.alert(
+          'About Punjabi Pages',
+          'Version 1.0.0\nConnecting the Punjabi community in Australia',
+        );
         break;
       default:
         break;
@@ -128,14 +166,10 @@ export const ProfileScreen = ({ onBack, onLogout }) => {
   };
 
   const handleLogout = () => {
-    Alert.alert(
-      'Logout',
-      'Are you sure you want to logout?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Logout', style: 'destructive', onPress: onLogout },
-      ]
-    );
+    Alert.alert('Logout', 'Are you sure you want to logout?', [
+      {text: 'Cancel', style: 'cancel'},
+      {text: 'Logout', style: 'destructive', onPress: onLogout},
+    ]);
   };
 
   const renderMenuItem = (item, index) => {
@@ -148,7 +182,7 @@ export const ProfileScreen = ({ onBack, onLogout }) => {
             outputRange: [50 * (index % 2 === 0 ? 1 : -1), 0],
           }),
         },
-        { scale: scaleAnim },
+        {scale: scaleAnim},
       ],
     };
 
@@ -156,16 +190,20 @@ export const ProfileScreen = ({ onBack, onLogout }) => {
       <Animated.View key={item.id} style={[styles.menuItem, animatedStyle]}>
         <TouchableOpacity
           style={styles.menuItemButton}
-          onPress={() => handleMenuItemPress(item)}
-        >
-          <View style={[styles.menuItemIcon, { backgroundColor: `${item.color}20` }]}>
+          onPress={() => handleMenuItemPress(item)}>
+          <View
+            style={[styles.menuItemIcon, {backgroundColor: `${item.color}20`}]}>
             <Icon name={item.icon} size={SIZES.iconLarge} color={item.color} />
           </View>
           <View style={styles.menuItemContent}>
             <Text style={styles.menuItemTitle}>{item.title}</Text>
             <Text style={styles.menuItemSubtitle}>{item.subtitle}</Text>
           </View>
-          <Icon name="chevron-right" size={SIZES.iconMedium} color={COLORS.gray} />
+          <Icon
+            name="chevron-right"
+            size={SIZES.iconMedium}
+            color={COLORS.gray}
+          />
         </TouchableOpacity>
       </Animated.View>
     );
@@ -174,48 +212,48 @@ export const ProfileScreen = ({ onBack, onLogout }) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
-      
+
       {/* Header */}
       <LinearGradient
-        colors={COLORS.gradientPrimary}
+        colors={[COLORS.primary, COLORS.secondary]}
         style={styles.header}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-      >
+        start={{x: 0, y: 0}}
+        end={{x: 1, y: 1}}>
         <Animated.View
           style={[
             styles.headerContent,
             {
               opacity: fadeAnim,
-              transform: [{ translateY: slideAnim }],
+              transform: [{translateY: slideAnim}],
             },
-          ]}
-        >
+          ]}>
           <View style={styles.headerTop}>
             <TouchableOpacity style={styles.backButton} onPress={onBack}>
-              <Icon name="arrow-back" size={SIZES.iconLarge} color={COLORS.white} />
+              <Icon
+                name="arrow-back"
+                size={SIZES.iconLarge}
+                color={COLORS.white}
+              />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Profile</Text>
             <TouchableOpacity style={styles.editButton}>
               <Icon name="edit" size={SIZES.iconLarge} color={COLORS.white} />
             </TouchableOpacity>
           </View>
-          
-          {/* Profile Info */}
-          <View style={styles.profileInfo}>
-            <View style={styles.avatarContainer}>
-              <LinearGradient
-                colors={COLORS.gradientSecondary}
-                style={styles.avatar}
-              >
-                <Text style={styles.avatarText}>
-                  {user.name.split(' ').map(n => n[0]).join('')}
-                </Text>
-              </LinearGradient>
+
+          {/* User Info */}
+          <View style={styles.userInfo}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>
+                {user.name
+                  .split(' ')
+                  .map(n => n[0])
+                  .join('')}
+              </Text>
             </View>
             <Text style={styles.userName}>{user.name}</Text>
             <Text style={styles.userEmail}>{user.email}</Text>
-            <Text style={styles.joinDate}>Member since {user.joinDate}</Text>
+            <Text style={styles.userPhone}>{user.phone}</Text>
           </View>
 
           {/* Stats */}
@@ -231,110 +269,63 @@ export const ProfileScreen = ({ onBack, onLogout }) => {
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
-              <Text style={styles.statNumber}>4.8</Text>
-              <Text style={styles.statLabel}>Rating</Text>
+              <Text style={styles.statNumber}>5</Text>
+              <Text style={styles.statLabel}>Favorites</Text>
             </View>
           </View>
         </Animated.View>
       </LinearGradient>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Quick Settings */}
-        <Animated.View
-          style={[
-            styles.section,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateY: slideAnim }],
-            },
-          ]}
-        >
-          <Text style={styles.sectionTitle}>Quick Settings</Text>
-          <View style={styles.settingsCard}>
-            <View style={styles.settingItem}>
-              <View style={styles.settingInfo}>
-                <Icon name="notifications" size={SIZES.iconMedium} color={COLORS.primary} />
-                <Text style={styles.settingTitle}>Push Notifications</Text>
-              </View>
-              <Switch
-                value={notifications}
-                onValueChange={setNotifications}
-                trackColor={{ false: COLORS.lightGray, true: COLORS.primaryLight }}
-                thumbColor={notifications ? COLORS.primary : COLORS.gray}
-              />
-            </View>
-            
-            <View style={styles.settingDivider} />
-            
-            <View style={styles.settingItem}>
-              <View style={styles.settingInfo}>
-                <Icon name="dark-mode" size={SIZES.iconMedium} color={COLORS.primary} />
-                <Text style={styles.settingTitle}>Dark Mode</Text>
-              </View>
-              <Switch
-                value={darkMode}
-                onValueChange={setDarkMode}
-                trackColor={{ false: COLORS.lightGray, true: COLORS.primaryLight }}
-                thumbColor={darkMode ? COLORS.primary : COLORS.gray}
-              />
-            </View>
-          </View>
-        </Animated.View>
+      {/* Menu Items */}
+      <ScrollView
+        style={styles.menuContainer}
+        showsVerticalScrollIndicator={false}>
+        {menuItems.map((item, index) => renderMenuItem(item, index))}
 
-        {/* Menu Items */}
-        <Animated.View
-          style={[
-            styles.section,
-            {
-              opacity: fadeAnim,
-            },
-          ]}
-        >
-          <Text style={styles.sectionTitle}>Account</Text>
-          <View style={styles.menuContainer}>
-            {menuItems.map((item, index) => renderMenuItem(item, index))}
+        {/* Settings Section */}
+        <View style={styles.settingsSection}>
+          <Text style={styles.sectionTitle}>Preferences</Text>
+
+          <View style={styles.settingItem}>
+            <View style={styles.settingLeft}>
+              <Icon
+                name="notifications"
+                size={SIZES.iconLarge}
+                color={COLORS.primary}
+              />
+              <Text style={styles.settingText}>Notifications</Text>
+            </View>
+            <Switch
+              value={notifications}
+              onValueChange={setNotifications}
+              trackColor={{false: COLORS.gray, true: COLORS.primary}}
+              thumbColor={notifications ? COLORS.white : COLORS.lightGray}
+            />
           </View>
-        </Animated.View>
+
+          <View style={styles.settingItem}>
+            <View style={styles.settingLeft}>
+              <Icon
+                name="dark-mode"
+                size={SIZES.iconLarge}
+                color={COLORS.secondary}
+              />
+              <Text style={styles.settingText}>Dark Mode</Text>
+            </View>
+            <Switch
+              value={darkMode}
+              onValueChange={setDarkMode}
+              trackColor={{false: COLORS.gray, true: COLORS.secondary}}
+              thumbColor={darkMode ? COLORS.white : COLORS.lightGray}
+            />
+          </View>
+        </View>
 
         {/* Logout Button */}
-        <Animated.View
-          style={[
-            styles.section,
-            {
-              opacity: fadeAnim,
-              transform: [{ scale: scaleAnim }],
-            },
-          ]}
-        >
-          <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-            <LinearGradient
-              colors={[COLORS.error, '#FF5722']}
-              style={styles.logoutButtonGradient}
-            >
-              <Icon name="logout" size={SIZES.iconMedium} color={COLORS.white} />
-              <Text style={styles.logoutButtonText}>Logout</Text>
-            </LinearGradient>
-          </TouchableOpacity>
-        </Animated.View>
-
-        {/* App Info */}
-        <Animated.View
-          style={[
-            styles.section,
-            {
-              opacity: fadeAnim,
-            },
-          ]}
-        >
-          <View style={styles.appInfoContainer}>
-            <PunjabiPagesLogo size={SIZES.logoSmall} showText={false} />
-            <Text style={styles.appName}>Punjabi Pages</Text>
-            <Text style={styles.appVersion}>Version 1.0.0</Text>
-            <Text style={styles.appDescription}>
-              Connecting the Punjabi community in Australia
-            </Text>
-          </View>
-        </Animated.View>
+        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+          <Icon name="logout" size={SIZES.iconLarge} color={COLORS.error} />
+          <Text style={styles.logoutText}>Logout</Text>
+        </TouchableOpacity>
       </ScrollView>
     </View>
   );
@@ -343,221 +334,174 @@ export const ProfileScreen = ({ onBack, onLogout }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.white,
   },
   header: {
-    paddingTop: SIZES.extraLarge * 2,
-    paddingBottom: SIZES.extraLarge,
-    paddingHorizontal: SIZES.large,
+    paddingTop: hp(50),
+    paddingBottom: hp(30),
   },
   headerContent: {
-    gap: SIZES.large,
+    paddingHorizontal: wp(20),
   },
   headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: hp(20),
   },
   backButton: {
-    padding: SIZES.base,
+    padding: wp(8),
   },
   headerTitle: {
-    fontSize: SIZES.h3,
-    fontWeight: 'bold',
+    fontSize: sp(20),
+    fontWeight: FONTS.weights.bold,
     color: COLORS.white,
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
   },
   editButton: {
-    padding: SIZES.base,
+    padding: wp(8),
   },
-  profileInfo: {
+  userInfo: {
     alignItems: 'center',
-    gap: SIZES.base,
-  },
-  avatarContainer: {
-    marginBottom: SIZES.base,
+    marginBottom: hp(20),
   },
   avatar: {
-    width: SIZES.logoLarge,
-    height: SIZES.logoLarge,
-    borderRadius: SIZES.logoLarge / 2,
-    alignItems: 'center',
+    width: wp(80),
+    height: wp(80),
+    borderRadius: wp(40),
+    backgroundColor: COLORS.whiteShade2,
     justifyContent: 'center',
-    ...SHADOWS.medium,
+    alignItems: 'center',
+    marginBottom: hp(12),
   },
   avatarText: {
-    fontSize: SIZES.h2,
-    fontWeight: 'bold',
-    color: COLORS.white,
+    fontSize: sp(24),
+    fontWeight: FONTS.weights.bold,
+    color: COLORS.primary,
   },
   userName: {
-    fontSize: SIZES.h3,
-    fontWeight: 'bold',
+    fontSize: sp(24),
+    fontWeight: FONTS.weights.bold,
     color: COLORS.white,
-    textAlign: 'center',
+    marginBottom: hp(4),
   },
   userEmail: {
-    fontSize: SIZES.body1,
-    color: COLORS.white,
-    opacity: 0.9,
-    textAlign: 'center',
+    fontSize: sp(16),
+    color: COLORS.whiteShade2,
+    marginBottom: hp(2),
   },
-  joinDate: {
-    fontSize: SIZES.body2,
-    color: COLORS.white,
-    opacity: 0.8,
-    textAlign: 'center',
+  userPhone: {
+    fontSize: sp(14),
+    color: COLORS.whiteShade2,
   },
   statsContainer: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: SIZES.radiusLarge,
-    padding: SIZES.large,
-    alignItems: 'center',
     justifyContent: 'space-around',
-    ...SHADOWS.light,
+    alignItems: 'center',
+    backgroundColor: COLORS.whiteShade2,
+    borderRadius: wp(15),
+    padding: wp(15),
   },
   statItem: {
     alignItems: 'center',
     flex: 1,
   },
   statNumber: {
-    fontSize: SIZES.h3,
-    fontWeight: 'bold',
-    color: COLORS.white,
+    fontSize: sp(20),
+    fontWeight: FONTS.weights.bold,
+    color: COLORS.primary,
   },
   statLabel: {
-    fontSize: SIZES.body2,
-    color: COLORS.white,
-    opacity: 0.8,
-    marginTop: SIZES.base / 2,
+    fontSize: sp(12),
+    color: COLORS.grayText,
+    marginTop: hp(2),
   },
   statDivider: {
     width: 1,
-    height: SIZES.extraLarge,
-    backgroundColor: 'rgba(255, 255, 255, 0.3)',
-  },
-  content: {
-    flex: 1,
-  },
-  section: {
-    marginBottom: SIZES.extraLarge,
-  },
-  sectionTitle: {
-    fontSize: SIZES.h4,
-    fontWeight: 'bold',
-    color: COLORS.text,
-    marginHorizontal: SIZES.large,
-    marginBottom: SIZES.medium,
-    marginTop: SIZES.medium,
-  },
-  settingsCard: {
-    backgroundColor: COLORS.white,
-    marginHorizontal: SIZES.large,
-    borderRadius: SIZES.radiusLarge,
-    padding: SIZES.large,
-    ...SHADOWS.medium,
-  },
-  settingItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: SIZES.base,
-  },
-  settingInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SIZES.medium,
-  },
-  settingTitle: {
-    fontSize: SIZES.body1,
-    fontWeight: '600',
-    color: COLORS.text,
-  },
-  settingDivider: {
-    height: 1,
-    backgroundColor: COLORS.lightGray,
-    marginVertical: SIZES.base,
+    height: hp(30),
+    backgroundColor: COLORS.borderlightColor,
   },
   menuContainer: {
-    gap: SIZES.base,
-    paddingHorizontal: SIZES.large,
+    flex: 1,
+    padding: wp(20),
   },
   menuItem: {
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.radiusLarge,
-    overflow: 'hidden',
-    ...SHADOWS.light,
+    marginBottom: hp(15),
   },
   menuItemButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: SIZES.large,
-    gap: SIZES.medium,
+    backgroundColor: COLORS.white,
+    padding: wp(15),
+    borderRadius: wp(12),
+    ...CommonStyles.shadow,
   },
   menuItemIcon: {
-    width: SIZES.iconXL + SIZES.base,
-    height: SIZES.iconXL + SIZES.base,
-    borderRadius: SIZES.radiusMedium,
-    alignItems: 'center',
+    width: wp(40),
+    height: wp(40),
+    borderRadius: wp(20),
     justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: wp(15),
   },
   menuItemContent: {
     flex: 1,
   },
   menuItemTitle: {
-    fontSize: SIZES.body1,
-    fontWeight: '600',
-    color: COLORS.text,
-    marginBottom: SIZES.base / 2,
+    fontSize: sp(16),
+    fontWeight: FONTS.weights.semiBold,
+    color: COLORS.black,
+    marginBottom: hp(2),
   },
   menuItemSubtitle: {
-    fontSize: SIZES.body2,
-    color: COLORS.textLight,
+    fontSize: sp(14),
+    color: COLORS.grayText,
+  },
+  settingsSection: {
+    marginTop: hp(20),
+    marginBottom: hp(30),
+  },
+  sectionTitle: {
+    fontSize: sp(18),
+    fontWeight: FONTS.weights.bold,
+    color: COLORS.black,
+    marginBottom: hp(15),
+  },
+  settingItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
+    padding: wp(15),
+    borderRadius: wp(12),
+    marginBottom: hp(10),
+    ...CommonStyles.shadow,
+  },
+  settingLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  settingText: {
+    fontSize: sp(16),
+    color: COLORS.black,
+    marginLeft: wp(12),
   },
   logoutButton: {
-    marginHorizontal: SIZES.large,
-    borderRadius: SIZES.radiusLarge,
-    overflow: 'hidden',
-    ...SHADOWS.medium,
-  },
-  logoutButtonGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: SIZES.medium,
-    gap: SIZES.base,
+    backgroundColor: COLORS.white,
+    padding: wp(15),
+    borderRadius: wp(12),
+    borderWidth: 1,
+    borderColor: COLORS.error,
+    marginBottom: hp(30),
   },
-  logoutButtonText: {
-    fontSize: SIZES.h5,
-    fontWeight: 'bold',
-    color: COLORS.white,
-  },
-  appInfoContainer: {
-    alignItems: 'center',
-    paddingHorizontal: SIZES.large,
-    paddingVertical: SIZES.extraLarge,
-    gap: SIZES.base,
-  },
-  appName: {
-    fontSize: SIZES.h4,
-    fontWeight: 'bold',
-    color: COLORS.primary,
-    marginTop: SIZES.base,
-  },
-  appVersion: {
-    fontSize: SIZES.body2,
-    color: COLORS.textLight,
-  },
-  appDescription: {
-    fontSize: SIZES.body2,
-    color: COLORS.textLight,
-    textAlign: 'center',
-    lineHeight: 20,
-    marginTop: SIZES.base,
+  logoutText: {
+    fontSize: sp(16),
+    fontWeight: FONTS.weights.semiBold,
+    color: COLORS.error,
+    marginLeft: wp(8),
   },
 });
 
-export default ProfileScreen; 
+export default ProfileScreen;

@@ -12,26 +12,41 @@ import {
   Platform,
   ScrollView,
   Alert,
+  Image,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import PunjabiPagesLogo from '../components/PunjabiPagesLogo';
 import {
   COLORS,
-  SIZES,
-  SHADOWS,
-  ANIMATIONS,
-  TYPESIZES,
-} from '../constants/theme';
+  FONTS,
+  Navigation,
+  CommonStyles,
+  Utils,
+  wp,
+  hp,
+  sp,
+  IMAGES,
+} from '../utils/AppManager';
 import {useTheme} from '../contexts/ThemeContext';
 
-export const LoginScreen = ({
-  onLogin,
-  onNavigateToSignup,
-  onNavigateToForgotPassword,
-}) => {
+// Animation constants
+const ANIMATIONS = {
+  fast: 200,
+  normal: 300,
+  slow: 600,
+  verySlow: 1000,
+};
+
+const SIZES = {
+  logoMedium: wp(80),
+  iconMedium: wp(20),
+  iconLarge: wp(24),
+};
+
+export const LoginScreen = ({route, navigation}) => {
   const {theme} = useTheme();
-  const [email, setEmail] = useState('tt');
+  const [email, setEmail] = useState('tt@gmail.com');
   const [password, setPassword] = useState('tt');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -96,8 +111,14 @@ export const LoginScreen = ({
   }, []);
 
   const handleLogin = async () => {
-    if (!email || !password) {
-      Alert.alert('Error', 'Please fill in all fields');
+    // Validate using AppManager Utils
+    if (!Utils.validateEmail(email)) {
+      Alert.alert('Error', 'Please enter a valid email address');
+      return;
+    }
+
+    if (!password) {
+      Alert.alert('Error', 'Please enter your password');
       return;
     }
 
@@ -120,7 +141,8 @@ export const LoginScreen = ({
     // Simulate login API call
     setTimeout(() => {
       setIsLoading(false);
-      onLogin();
+      // onLogin();
+      navigation.replace('MainApp');
     }, 1500);
   };
 
@@ -153,7 +175,8 @@ export const LoginScreen = ({
                 transform: [{translateY: slideAnim}, {scale: logoScaleAnim}],
               },
             ]}>
-            <PunjabiPagesLogo size={SIZES.logoMedium} showText={false} />
+            <Image source={IMAGES.appLogo} style={{height: hp(40), width: hp(40)}} />
+            {/* <PunjabiPagesLogo size={SIZES.logoMedium} showText={false} /> */}
             <Text
               style={[styles.welcomeText, {color: theme.colors.textInverse}]}>
               Welcome Back!
@@ -246,7 +269,9 @@ export const LoginScreen = ({
               {/* Forgot Password */}
               <TouchableOpacity
                 style={styles.forgotPasswordButton}
-                onPress={onNavigateToForgotPassword}>
+                onPress={() => {
+                  navigation.navigate('ForgotPasswordScreen');
+                }}>
                 <Text
                   style={[
                     styles.forgotPasswordText,
@@ -393,7 +418,9 @@ export const LoginScreen = ({
               Don't have an account?{' '}
               <Text
                 style={[styles.signupLinkText, {color: theme.colors.secondary}]}
-                onPress={onNavigateToSignup}>
+                onPress={() => {
+                  navigation.navigate('SignUpScreen');
+                }}>
                 Sign Up
               </Text>
             </Text>
@@ -413,143 +440,157 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: SIZES.large,
+    paddingHorizontal: wp(20),
   },
   headerSection: {
     alignItems: 'center',
-    paddingTop: TYPESIZES.extraLarge * 2,
-    paddingBottom: TYPESIZES.extraLarge,
+    paddingTop: hp(60),
+    paddingBottom: hp(30),
   },
   welcomeText: {
-    fontSize: SIZES.h2,
-    fontWeight: 'bold',
+    fontSize: sp(28),
+    fontWeight: FONTS.weights.bold,
     textAlign: 'center',
-    marginTop: SIZES.medium,
+    marginTop: hp(15),
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: {width: 0, height: 1},
     textShadowRadius: 2,
   },
   subtitleText: {
-    fontSize: SIZES.body1,
+    fontSize: sp(16),
     textAlign: 'center',
-    marginTop: SIZES.base,
+    marginTop: hp(8),
     opacity: 0.9,
   },
   formSection: {
     flex: 1,
   },
   formContainer: {
-    borderRadius: SIZES.radiusXL,
-    padding: TYPESIZES.extraLarge,
-    marginHorizontal: SIZES.base,
-    ...SHADOWS.heavy,
+    borderRadius: wp(20),
+    padding: wp(20),
+    marginHorizontal: wp(10),
+    shadowColor: COLORS.shadowColor,
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 8,
   },
   inputGroup: {
-    marginBottom: SIZES.large,
+    marginBottom: hp(20),
   },
   inputLabel: {
-    fontSize: SIZES.body1,
-    fontWeight: '600',
-    marginBottom: SIZES.base,
+    fontSize: sp(16),
+    fontWeight: FONTS.weights.semiBold,
+    marginBottom: hp(8),
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: SIZES.radiusMedium,
-    paddingHorizontal: SIZES.medium,
-    height: SIZES.inputHeight,
+    borderRadius: wp(12),
+    paddingHorizontal: wp(15),
+    height: hp(50),
   },
   inputIcon: {
-    marginRight: SIZES.medium,
+    marginRight: wp(12),
   },
   textInput: {
     flex: 1,
-    fontSize: SIZES.body1,
+    fontSize: sp(16),
   },
   eyeIcon: {
-    padding: SIZES.base,
+    padding: wp(8),
   },
   forgotPasswordButton: {
     alignItems: 'flex-end',
-    marginBottom: SIZES.large,
+    marginBottom: hp(20),
   },
   forgotPasswordText: {
-    fontSize: SIZES.body2,
-    fontWeight: '600',
+    fontSize: sp(14),
+    fontWeight: FONTS.weights.semiBold,
   },
   loginButton: {
-    borderRadius: SIZES.radiusMedium,
+    borderRadius: wp(12),
     overflow: 'hidden',
-    marginBottom: SIZES.large,
+    marginBottom: hp(20),
   },
   loginButtonGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: SIZES.medium,
-    paddingHorizontal: SIZES.large,
-    minHeight: SIZES.buttonHeight,
+    paddingVertical: hp(15),
+    paddingHorizontal: wp(20),
+    minHeight: hp(50),
   },
   loginButtonText: {
-    fontSize: SIZES.h5,
-    fontWeight: 'bold',
-    marginLeft: SIZES.base,
+    fontSize: sp(18),
+    fontWeight: FONTS.weights.bold,
+    marginLeft: wp(8),
   },
   loadingContainer: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   loadingSpinner: {
-    width: SIZES.iconMedium,
-    height: SIZES.iconMedium,
-    borderRadius: SIZES.iconMedium / 2,
+    width: wp(20),
+    height: wp(20),
+    borderRadius: wp(10),
     borderWidth: 2,
     borderTopColor: 'transparent',
-    marginRight: SIZES.base,
+    marginRight: wp(8),
   },
   dividerContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: SIZES.large,
+    marginVertical: hp(20),
   },
   dividerLine: {
     flex: 1,
     height: 1,
   },
   dividerText: {
-    fontSize: SIZES.body2,
-    marginHorizontal: SIZES.medium,
+    fontSize: sp(14),
+    marginHorizontal: wp(12),
   },
   socialButtonsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: SIZES.medium,
+    gap: wp(12),
   },
   socialButton: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: SIZES.radiusMedium,
-    paddingVertical: SIZES.medium,
-    paddingHorizontal: SIZES.medium,
-    ...SHADOWS.light,
+    borderRadius: wp(12),
+    paddingVertical: hp(12),
+    paddingHorizontal: wp(12),
+    shadowColor: COLORS.shadowColor,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 3,
   },
   socialButtonText: {
-    fontSize: SIZES.body2,
-    fontWeight: '600',
-    marginLeft: SIZES.base,
+    fontSize: sp(14),
+    fontWeight: FONTS.weights.semiBold,
+    marginLeft: wp(8),
   },
   footerSection: {
     alignItems: 'center',
-    paddingVertical: TYPESIZES.extraLarge,
+    paddingVertical: hp(30),
   },
   signupPromptText: {
-    fontSize: SIZES.body1,
+    fontSize: sp(16),
     textAlign: 'center',
   },
   signupLinkText: {
-    fontWeight: 'bold',
+    fontWeight: FONTS.weights.bold,
     textDecorationLine: 'underline',
   },
 });

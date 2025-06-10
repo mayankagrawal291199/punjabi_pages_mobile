@@ -6,11 +6,34 @@ import {
   Animated,
   StatusBar,
   Easing,
+  Image,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import PunjabiPagesLogo from '../components/PunjabiPagesLogo';
-import {SIZES, ANIMATIONS, TYPESIZES} from '../constants/theme';
+// Import from centralized AppManager
+import {
+  COLORS,
+  FONTS,
+  Navigation,
+  CommonStyles,
+  wp,
+  hp,
+  sp,
+  IMAGES,
+} from '../utils/AppManager';
 import {useTheme} from '../contexts/ThemeContext';
+
+// Animation constants
+const ANIMATIONS = {
+  fast: 200,
+  normal: 300,
+  slow: 600,
+  verySlow: 1000,
+};
+
+const SIZES = {
+  logoLarge: wp(120),
+};
 
 export const SplashScreen = ({onFinish}) => {
   const {theme} = useTheme();
@@ -187,7 +210,11 @@ export const SplashScreen = ({onFinish}) => {
             },
           ]}>
           {/* Main Logo */}
-          <PunjabiPagesLogo size={SIZES.logoLarge} showText={false} />
+          <Image
+            source={IMAGES.appLogo}
+            style={{height: hp(100), width: wp(100)}}
+          />
+          {/* <PunjabiPagesLogo size={SIZES.logoLarge} showText={false} /> */}
         </Animated.View>
 
         {/* App Title */}
@@ -199,15 +226,9 @@ export const SplashScreen = ({onFinish}) => {
               opacity: fadeAnim,
             },
           ]}>
-          <Text style={[styles.appName, {color: theme.colors.textInverse}]}>
-            PUNJABI PAGES
+          <Text style={[styles.mainTitle, {color: theme.colors.textInverse}]}>
+            Punjabi Pages
           </Text>
-          <View
-            style={[
-              styles.titleUnderline,
-              {backgroundColor: theme.colors.secondary},
-            ]}
-          />
         </Animated.View>
 
         {/* Subtitle */}
@@ -219,16 +240,19 @@ export const SplashScreen = ({onFinish}) => {
               opacity: fadeAnim,
             },
           ]}>
-          <Text style={[styles.tagline, {color: theme.colors.textInverse}]}>
-            Your Premier Business Directory
-          </Text>
           <Text style={[styles.subtitle, {color: theme.colors.textInverse}]}>
-            Connecting the Punjabi Community in Australia
+            Connecting Communities
           </Text>
         </Animated.View>
 
         {/* Loading dots */}
-        <Animated.View style={[styles.loadingContainer, {opacity: fadeAnim}]}>
+        <Animated.View
+          style={[
+            styles.loadingContainer,
+            {
+              opacity: fadeAnim,
+            },
+          ]}>
           <Animated.View
             style={[
               styles.loadingDot,
@@ -248,20 +272,6 @@ export const SplashScreen = ({onFinish}) => {
             ]}
           />
         </Animated.View>
-
-        {/* Version info */}
-        <Animated.View
-          style={[
-            styles.versionContainer,
-            {
-              opacity: fadeAnim,
-              transform: [{translateY: slideUpAnim}],
-            },
-          ]}>
-          <Text style={[styles.versionText, {color: theme.colors.textInverse}]}>
-            Version 1.0.0
-          </Text>
-        </Animated.View>
       </LinearGradient>
     </View>
   );
@@ -273,9 +283,6 @@ const styles = StyleSheet.create({
   },
   gradient: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
   },
   backgroundPattern: {
     position: 'absolute',
@@ -286,87 +293,57 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-around',
-    alignItems: 'center',
+    alignItems: 'space-around',
     opacity: 0.1,
   },
   patternDot: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    margin: 20,
+    width: wp(4),
+    height: wp(4),
+    borderRadius: wp(2),
+    margin: wp(8),
   },
   content: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: SIZES.large,
   },
   titleContainer: {
     alignItems: 'center',
-    marginTop: SIZES.extraLarge,
-    marginBottom: SIZES.medium,
+    bottom: hp(40),
   },
-  appName: {
-    fontSize: TYPESIZES.giant,
-    fontWeight: 'bold',
-    letterSpacing: 3,
+  mainTitle: {
+    fontSize: sp(32),
+    fontWeight: FONTS.weights.bold,
     textAlign: 'center',
+    letterSpacing: 2,
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: {width: 2, height: 2},
+    textShadowOffset: {width: 0, height: 2},
     textShadowRadius: 4,
-  },
-  titleUnderline: {
-    height: 4,
-    width: 80,
-    borderRadius: 2,
-    marginTop: SIZES.small,
   },
   subtitleContainer: {
     alignItems: 'center',
-    paddingHorizontal: SIZES.extraLarge,
-    marginBottom: SIZES.extraLarge,
-  },
-  tagline: {
-    fontSize: TYPESIZES.large,
-    fontWeight: '600',
-    textAlign: 'center',
-    marginBottom: SIZES.xs,
-    textShadowColor: 'rgba(0, 0, 0, 0.2)',
-    textShadowOffset: {width: 1, height: 1},
-    textShadowRadius: 2,
+    bottom: hp(30),
   },
   subtitle: {
-    fontSize: TYPESIZES.body1,
+    fontSize: sp(16),
+    fontWeight: FONTS.weights.medium,
     textAlign: 'center',
     opacity: 0.9,
-    lineHeight: 22,
-    textShadowColor: 'rgba(0, 0, 0, 0.2)',
-    textShadowOffset: {width: 1, height: 1},
-    textShadowRadius: 2,
+    letterSpacing: 1,
   },
   loadingContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: SIZES.extraLarge,
-    marginBottom: SIZES.large,
-  },
-  loadingDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    marginHorizontal: 6,
-  },
-  versionContainer: {
     position: 'absolute',
-    bottom: SIZES.extraLarge,
+    bottom: hp(120),
     alignSelf: 'center',
   },
-  versionText: {
-    fontSize: TYPESIZES.small,
-    opacity: 0.7,
-    textShadowColor: 'rgba(0, 0, 0, 0.2)',
-    textShadowOffset: {width: 1, height: 1},
-    textShadowRadius: 2,
+  loadingDot: {
+    width: wp(8),
+    height: wp(8),
+    borderRadius: wp(4),
+    marginHorizontal: wp(4),
   },
 });
 

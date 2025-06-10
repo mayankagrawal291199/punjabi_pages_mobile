@@ -11,25 +11,48 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Image,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import PunjabiPagesLogo from '../components/PunjabiPagesLogo';
+// Import from centralized AppManager
 import {
   COLORS,
-  SIZES,
-  SHADOWS,
-  ANIMATIONS,
-  TYPESIZES,
-} from '../constants/theme';
+  FONTS,
+  Navigation,
+  CommonStyles,
+  Utils,
+  wp,
+  hp,
+  sp,
+  IMAGES,
+} from '../utils/AppManager';
+import {useTheme} from '../contexts/ThemeContext';
+// import theme from '../constants/theme';
 
-export const ForgotPasswordScreen = ({onBack}) => {
+// Animation constants
+const ANIMATIONS = {
+  fast: 200,
+  normal: 300,
+  slow: 600,
+  verySlow: 1000,
+};
+
+const SIZES = {
+  iconLarge: wp(24),
+  iconMedium: wp(20),
+  logoMedium: wp(120),
+};
+
+export const ForgotPasswordScreen = ({route, navigation}) => {
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
   const scaleAnim = useRef(new Animated.Value(0.8)).current;
+  const {theme} = useTheme();
 
   useEffect(() => {
     const entranceAnimation = Animated.parallel([
@@ -55,18 +78,14 @@ export const ForgotPasswordScreen = ({onBack}) => {
     entranceAnimation.start();
   }, []);
 
-  const validateEmail = email => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  };
-
   const handleResetPassword = async () => {
     if (!email.trim()) {
       Alert.alert('Email Required', 'Please enter your email address');
       return;
     }
 
-    if (!validateEmail(email)) {
+    // Use AppManager Utils for email validation
+    if (!Utils.validateEmail(email)) {
       Alert.alert('Invalid Email', 'Please enter a valid email address');
       return;
     }
@@ -91,20 +110,11 @@ export const ForgotPasswordScreen = ({onBack}) => {
       <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
 
       <LinearGradient
-        colors={COLORS.gradientPrimary}
+        colors={theme.colors.gradientPrimary}
         style={styles.gradient}
         start={{x: 0, y: 0}}
         end={{x: 1, y: 1}}>
         {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={onBack}>
-            <Icon
-              name="arrow-back"
-              size={SIZES.iconLarge}
-              color={COLORS.white}
-            />
-          </TouchableOpacity>
-        </View>
 
         {/* Logo Section */}
         <Animated.View
@@ -115,7 +125,10 @@ export const ForgotPasswordScreen = ({onBack}) => {
               transform: [{scale: scaleAnim}],
             },
           ]}>
-          <PunjabiPagesLogo size={120} showText={false} />
+          <Image
+            source={IMAGES.appLogo}
+            style={{height: 120, width: 120, marginTop: 100}}
+          />
           <Text style={styles.title}>Forgot Password?</Text>
           <Text style={styles.subtitle}>
             Don't worry! Enter your email and we'll send you a reset link
@@ -184,7 +197,11 @@ export const ForgotPasswordScreen = ({onBack}) => {
             </TouchableOpacity>
 
             {/* Back to Login */}
-            <TouchableOpacity style={styles.backToLoginButton} onPress={onBack}>
+            <TouchableOpacity
+              style={styles.backToLoginButton}
+              onPress={() => {
+                navigation.goBack();
+              }}>
               <Icon
                 name="arrow-back"
                 size={SIZES.iconMedium}
@@ -196,24 +213,6 @@ export const ForgotPasswordScreen = ({onBack}) => {
         </Animated.View>
 
         {/* Help Section */}
-        <Animated.View
-          style={[
-            styles.helpSection,
-            {
-              opacity: fadeAnim,
-            },
-          ]}>
-          <View style={styles.helpCard}>
-            <Icon
-              name="help-outline"
-              size={SIZES.iconMedium}
-              color={COLORS.info}
-            />
-            <Text style={styles.helpText}>
-              Need help? Contact our support team at support@punjabipages.com.au
-            </Text>
-          </View>
-        </Animated.View>
       </LinearGradient>
     </KeyboardAvoidingView>
   );
@@ -227,134 +226,133 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingTop: SIZES.statusBarHeight,
-    paddingHorizontal: SIZES.large,
-    paddingBottom: SIZES.medium,
+    paddingHorizontal: wp(20),
+    marginBottom: hp(20),
   },
   backButton: {
-    width: SIZES.buttonHeight,
-    height: SIZES.buttonHeight,
-    borderRadius: SIZES.buttonHeight / 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    padding: wp(8),
+    alignSelf: 'flex-start',
   },
   logoSection: {
     alignItems: 'center',
-    paddingHorizontal: TYPESIZES.extraLarge,
-    paddingVertical: TYPESIZES.extraLarge,
+    paddingHorizontal: wp(20),
+    marginBottom: hp(30),
   },
   title: {
-    fontSize: SIZES.h2,
-    fontWeight: 'bold',
+    fontSize: sp(28),
+    fontWeight: FONTS.weights.bold,
     color: COLORS.white,
     textAlign: 'center',
-    marginTop: SIZES.large,
-    marginBottom: SIZES.medium,
+    marginTop: hp(20),
+    marginBottom: hp(10),
   },
   subtitle: {
-    fontSize: SIZES.body1,
-    color: COLORS.white,
+    fontSize: sp(16),
+    color: COLORS.whiteShade2,
     textAlign: 'center',
-    opacity: 0.9,
-    lineHeight: 24,
+    lineHeight: sp(22),
+    paddingHorizontal: wp(20),
   },
   formSection: {
     flex: 1,
-    paddingHorizontal: SIZES.large,
+    paddingHorizontal: wp(20),
   },
   card: {
     backgroundColor: COLORS.white,
-    borderRadius: SIZES.radiusXL,
-    padding: TYPESIZES.extraLarge,
-    ...SHADOWS.heavy,
+    borderRadius: wp(20),
+    padding: wp(20),
+    ...CommonStyles.shadow,
   },
   inputGroup: {
-    marginBottom: SIZES.large,
+    marginBottom: hp(25),
   },
   inputLabel: {
-    fontSize: SIZES.body1,
-    fontWeight: '600',
-    color: COLORS.text,
-    marginBottom: SIZES.base,
+    fontSize: sp(16),
+    fontWeight: FONTS.weights.semiBold,
+    color: COLORS.black,
+    marginBottom: hp(8),
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.lightGray,
-    borderRadius: SIZES.radiusMedium,
-    paddingHorizontal: SIZES.medium,
-    height: SIZES.inputHeight,
+    backgroundColor: COLORS.grayShade4,
+    borderRadius: wp(12),
+    paddingHorizontal: wp(15),
+    height: hp(50),
   },
   inputIcon: {
-    marginRight: SIZES.medium,
+    marginRight: wp(12),
   },
   textInput: {
     flex: 1,
-    fontSize: SIZES.body1,
-    color: COLORS.text,
+    fontSize: sp(16),
+    color: COLORS.black,
   },
   resetButton: {
-    borderRadius: SIZES.radiusMedium,
+    borderRadius: wp(12),
     overflow: 'hidden',
-    marginBottom: SIZES.large,
+    marginBottom: hp(20),
   },
   resetButtonGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: SIZES.medium,
-    gap: SIZES.base,
-    height: SIZES.buttonHeight,
+    paddingVertical: hp(15),
+    paddingHorizontal: wp(20),
+    minHeight: hp(50),
   },
   resetButtonText: {
-    fontSize: SIZES.h5,
-    fontWeight: 'bold',
+    fontSize: sp(16),
+    fontWeight: FONTS.weights.semiBold,
     color: COLORS.white,
+    marginLeft: wp(8),
   },
   loadingContainer: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   loadingSpinner: {
-    width: SIZES.iconMedium,
-    height: SIZES.iconMedium,
-    borderRadius: SIZES.iconMedium / 2,
+    width: wp(20),
+    height: wp(20),
+    borderRadius: wp(10),
     borderWidth: 2,
     borderColor: COLORS.white,
     borderTopColor: 'transparent',
-    marginRight: SIZES.base,
+    marginRight: wp(8),
   },
   backToLoginButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: SIZES.medium,
-    gap: SIZES.base,
+    paddingVertical: hp(15),
   },
   backToLoginText: {
-    fontSize: SIZES.body1,
-    fontWeight: '600',
+    fontSize: sp(16),
+    fontWeight: FONTS.weights.medium,
     color: COLORS.primary,
+    marginLeft: wp(8),
   },
   helpSection: {
-    paddingHorizontal: SIZES.large,
-    paddingBottom: TYPESIZES.extraLarge,
-  },
-  helpCard: {
-    flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: SIZES.radiusMedium,
-    padding: SIZES.medium,
-    gap: SIZES.medium,
+    paddingHorizontal: wp(20),
+    paddingBottom: hp(30),
   },
   helpText: {
-    flex: 1,
-    fontSize: SIZES.body2,
-    color: COLORS.white,
-    opacity: 0.9,
-    lineHeight: 20,
+    fontSize: sp(14),
+    color: COLORS.whiteShade2,
+    textAlign: 'center',
+    marginBottom: hp(10),
+  },
+  helpButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: hp(8),
+    paddingHorizontal: wp(15),
+  },
+  helpButtonText: {
+    fontSize: sp(14),
+    color: COLORS.whiteShade2,
+    marginLeft: wp(6),
   },
 });
 

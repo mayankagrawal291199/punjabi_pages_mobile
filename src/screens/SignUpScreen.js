@@ -12,20 +12,39 @@ import {
   Platform,
   ScrollView,
   Alert,
+  Image,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import PunjabiPagesLogo from '../components/PunjabiPagesLogo';
 import {
   COLORS,
-  SIZES,
-  SHADOWS,
-  ANIMATIONS,
-  TYPESIZES,
-} from '../constants/theme';
+  FONTS,
+  Navigation,
+  CommonStyles,
+  Utils,
+  wp,
+  hp,
+  sp,
+  IMAGES,
+} from '../utils/AppManager';
 import {useTheme} from '../contexts/ThemeContext';
 
-export const SignUpScreen = ({onSignUp, onNavigateToLogin}) => {
+// Animation constants
+const ANIMATIONS = {
+  fast: 200,
+  normal: 300,
+  slow: 600,
+  verySlow: 1000,
+};
+
+const SIZES = {
+  logoMedium: wp(80),
+  iconMedium: wp(20),
+  iconLarge: wp(24),
+};
+
+export const SignUpScreen = ({onSignUp, onNavigateToLogin, navigation}) => {
   const {theme} = useTheme();
   const [formData, setFormData] = useState({
     firstName: '',
@@ -93,14 +112,18 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin}) => {
       Alert.alert('Validation Error', 'Last name is required');
       return false;
     }
-    if (!email.trim() || !email.includes('@')) {
+
+    // Use AppManager Utils for validation
+    if (!Utils.validateEmail(email)) {
       Alert.alert('Validation Error', 'Please enter a valid email address');
       return false;
     }
-    if (!phone.trim() || phone.length < 10) {
+
+    if (!Utils.validatePhone(phone)) {
       Alert.alert('Validation Error', 'Please enter a valid phone number');
       return false;
     }
+
     if (!password || password.length < 6) {
       Alert.alert(
         'Validation Error',
@@ -146,9 +169,23 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin}) => {
     setTimeout(() => {
       setIsLoading(false);
       Alert.alert('Success', 'Account created successfully!', [
-        {text: 'OK', onPress: onSignUp},
+        {
+          text: 'OK',
+          onPress: () => {
+            if (onSignUp) onSignUp();
+            if (navigation) navigation.navigate('LoginScreen');
+          },
+        },
       ]);
     }, 2000);
+  };
+
+  const handleBackToLogin = () => {
+    if (onNavigateToLogin) {
+      onNavigateToLogin();
+    } else if (navigation) {
+      navigation.navigate('LoginScreen');
+    }
   };
 
   return (
@@ -176,7 +213,12 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin}) => {
                 transform: [{translateY: slideAnim}, {scale: logoScaleAnim}],
               },
             ]}>
-            <PunjabiPagesLogo size={SIZES.logoMedium} showText={false} />
+            <Image
+              source={IMAGES.appLogo}
+              style={{height: hp(40), width: hp(40)}}
+            />
+
+            {/* <PunjabiPagesLogo size={SIZES.logoMedium} showText={false} /> */}
             <Text
               style={[styles.welcomeText, {color: theme.colors.textInverse}]}>
               Join Punjabi Pages
@@ -187,7 +229,7 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin}) => {
             </Text>
           </Animated.View>
 
-          {/* Form Section with basic structure - full implementation would continue here */}
+          {/* Form Section */}
           <Animated.View
             style={[
               styles.formSection,
@@ -201,10 +243,185 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin}) => {
                 styles.formContainer,
                 {backgroundColor: theme.colors.surface},
               ]}>
-              {/* Form inputs would go here - simplified for conversion example */}
-              <Text style={{color: theme.colors.text}}>
-                Sign up form will be implemented here
-              </Text>
+              {/* Name Row */}
+              <View style={styles.nameRow}>
+                <View style={[styles.inputContainer, styles.halfWidth]}>
+                  <Icon
+                    name="person"
+                    size={SIZES.iconMedium}
+                    color={COLORS.grayShade7}
+                    style={styles.inputIcon}
+                  />
+                  <TextInput
+                    style={[styles.textInput, {color: theme.colors.text}]}
+                    placeholder="First Name"
+                    placeholderTextColor={COLORS.grayShade7}
+                    value={formData.firstName}
+                    onChangeText={text => updateFormData('firstName', text)}
+                    autoCapitalize="words"
+                  />
+                </View>
+
+                <View style={[styles.inputContainer, styles.halfWidth]}>
+                  <Icon
+                    name="person"
+                    size={SIZES.iconMedium}
+                    color={COLORS.grayShade7}
+                    style={styles.inputIcon}
+                  />
+                  <TextInput
+                    style={[styles.textInput, {color: theme.colors.text}]}
+                    placeholder="Last Name"
+                    placeholderTextColor={COLORS.grayShade7}
+                    value={formData.lastName}
+                    onChangeText={text => updateFormData('lastName', text)}
+                    autoCapitalize="words"
+                  />
+                </View>
+              </View>
+
+              {/* Email Input */}
+              <View style={styles.inputContainer}>
+                <Icon
+                  name="email"
+                  size={SIZES.iconMedium}
+                  color={COLORS.grayShade7}
+                  style={styles.inputIcon}
+                />
+                <TextInput
+                  style={[styles.textInput, {color: theme.colors.text}]}
+                  placeholder="Email Address"
+                  placeholderTextColor={COLORS.grayShade7}
+                  value={formData.email}
+                  onChangeText={text => updateFormData('email', text)}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
+              </View>
+
+              {/* Phone Input */}
+              <View style={styles.inputContainer}>
+                <Icon
+                  name="phone"
+                  size={SIZES.iconMedium}
+                  color={COLORS.grayShade7}
+                  style={styles.inputIcon}
+                />
+                <TextInput
+                  style={[styles.textInput, {color: theme.colors.text}]}
+                  placeholder="Phone Number"
+                  placeholderTextColor={COLORS.grayShade7}
+                  value={formData.phone}
+                  onChangeText={text => updateFormData('phone', text)}
+                  keyboardType="phone-pad"
+                />
+              </View>
+
+              {/* Password Input */}
+              <View style={styles.inputContainer}>
+                <Icon
+                  name="lock"
+                  size={SIZES.iconMedium}
+                  color={COLORS.grayShade7}
+                  style={styles.inputIcon}
+                />
+                <TextInput
+                  style={[styles.textInput, {color: theme.colors.text}]}
+                  placeholder="Password"
+                  placeholderTextColor={COLORS.grayShade7}
+                  value={formData.password}
+                  onChangeText={text => updateFormData('password', text)}
+                  secureTextEntry={!showPassword}
+                />
+                <TouchableOpacity
+                  style={styles.eyeIcon}
+                  onPress={() => setShowPassword(!showPassword)}>
+                  <Icon
+                    name={showPassword ? 'visibility' : 'visibility-off'}
+                    size={SIZES.iconMedium}
+                    color={COLORS.grayShade7}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              {/* Confirm Password Input */}
+              <View style={styles.inputContainer}>
+                <Icon
+                  name="lock"
+                  size={SIZES.iconMedium}
+                  color={COLORS.grayShade7}
+                  style={styles.inputIcon}
+                />
+                <TextInput
+                  style={[styles.textInput, {color: theme.colors.text}]}
+                  placeholder="Confirm Password"
+                  placeholderTextColor={COLORS.grayShade7}
+                  value={formData.confirmPassword}
+                  onChangeText={text => updateFormData('confirmPassword', text)}
+                  secureTextEntry={!showConfirmPassword}
+                />
+                <TouchableOpacity
+                  style={styles.eyeIcon}
+                  onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
+                  <Icon
+                    name={showConfirmPassword ? 'visibility' : 'visibility-off'}
+                    size={SIZES.iconMedium}
+                    color={COLORS.grayShade7}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              {/* Terms & Conditions */}
+              <TouchableOpacity
+                style={styles.termsContainer}
+                onPress={() => setAgreedToTerms(!agreedToTerms)}>
+                <View
+                  style={[styles.checkbox, agreedToTerms && styles.checkedBox]}>
+                  {agreedToTerms && (
+                    <Icon name="check" size={wp(12)} color={COLORS.white} />
+                  )}
+                </View>
+                <Text style={[styles.termsText, {color: theme.colors.text}]}>
+                  I agree to the{' '}
+                  <Text style={styles.linkText}>Terms & Conditions</Text> and{' '}
+                  <Text style={styles.linkText}>Privacy Policy</Text>
+                </Text>
+              </TouchableOpacity>
+
+              {/* Sign Up Button */}
+              <Animated.View style={{transform: [{scale: buttonScaleAnim}]}}>
+                <TouchableOpacity
+                  style={[
+                    styles.signUpButton,
+                    {backgroundColor: theme.colors.primary},
+                    isLoading && styles.disabledButton,
+                  ]}
+                  onPress={handleSignUp}
+                  disabled={isLoading}>
+                  {isLoading ? (
+                    <Text style={styles.buttonText}>Creating Account...</Text>
+                  ) : (
+                    <Text style={styles.buttonText}>Create Account</Text>
+                  )}
+                </TouchableOpacity>
+              </Animated.View>
+
+              {/* Login Link */}
+              <View style={styles.loginLinkContainer}>
+                <Text
+                  style={[
+                    styles.normalText,
+                    {color: theme.colors.textSecondary},
+                  ]}>
+                  Already have an account?{' '}
+                </Text>
+                <TouchableOpacity onPress={handleBackToLogin}>
+                  <Text
+                    style={[styles.linkText, {color: theme.colors.primary}]}>
+                    Sign In
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </Animated.View>
         </ScrollView>
@@ -222,36 +439,119 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: SIZES.large,
+    paddingHorizontal: wp(20),
   },
   headerSection: {
     alignItems: 'center',
-    paddingTop: TYPESIZES.extraLarge * 2,
-    paddingBottom: TYPESIZES.extraLarge,
+    paddingTop: hp(60),
+    paddingBottom: hp(30),
   },
   welcomeText: {
-    fontSize: SIZES.h2,
-    fontWeight: 'bold',
+    fontSize: sp(28),
+    fontWeight: FONTS.weights.bold,
     textAlign: 'center',
-    marginTop: SIZES.medium,
+    marginTop: hp(15),
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: {width: 0, height: 1},
     textShadowRadius: 2,
   },
   subtitleText: {
-    fontSize: SIZES.body1,
+    fontSize: sp(16),
     textAlign: 'center',
-    marginTop: SIZES.base,
+    marginTop: hp(8),
     opacity: 0.9,
   },
   formSection: {
     flex: 1,
   },
   formContainer: {
-    borderRadius: SIZES.radiusXL,
-    padding: TYPESIZES.extraLarge,
-    marginHorizontal: SIZES.base,
-    ...SHADOWS.heavy,
+    borderRadius: wp(20),
+    padding: wp(20),
+    marginHorizontal: wp(10),
+    ...CommonStyles.shadow,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: hp(15),
+  },
+  halfWidth: {
+    width: '48%',
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: wp(12),
+    paddingHorizontal: wp(15),
+    marginBottom: hp(15),
+    backgroundColor: COLORS.surface,
+  },
+  inputIcon: {
+    marginRight: wp(10),
+  },
+  textInput: {
+    flex: 1,
+    fontSize: sp(16),
+    paddingVertical: hp(15),
+    color: COLORS.text,
+  },
+  eyeIcon: {
+    padding: wp(5),
+  },
+  termsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: hp(20),
+    paddingHorizontal: wp(5),
+  },
+  checkbox: {
+    width: wp(20),
+    height: wp(20),
+    borderWidth: 2,
+    borderColor: COLORS.border,
+    borderRadius: wp(4),
+    marginRight: wp(12),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkedBox: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  termsText: {
+    fontSize: sp(14),
+    flex: 1,
+    lineHeight: sp(20),
+  },
+  linkText: {
+    color: COLORS.primary,
+    fontWeight: FONTS.weights.semiBold,
+  },
+  signUpButton: {
+    paddingVertical: hp(16),
+    borderRadius: wp(12),
+    alignItems: 'center',
+    marginBottom: hp(20),
+    ...CommonStyles.shadow,
+  },
+  disabledButton: {
+    opacity: 0.7,
+  },
+  buttonText: {
+    fontSize: sp(18),
+    fontWeight: FONTS.weights.bold,
+    color: COLORS.white,
+  },
+  loginLinkContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: hp(10),
+  },
+  normalText: {
+    fontSize: sp(16),
   },
 });
 
