@@ -155,7 +155,7 @@ const BusinessCard = ({business, index, navigation}) => {
             <Text style={[styles.reviews, {color: theme.colors.textSecondary}]}>
               ({safeBusiness.reviewCount} reviews)
             </Text>
-            <Text style={[styles.price, {color: theme.colors.primary}]}>
+            <Text style={[styles.price, {color: theme.colors.text}]}>
               {safeBusiness.price}
             </Text>
           </View>
@@ -166,9 +166,9 @@ const BusinessCard = ({business, index, navigation}) => {
                 key={idx}
                 style={[
                   styles.tag,
-                  {backgroundColor: theme.colors.primaryLight},
+                  {backgroundColor:'#1867B2'},
                 ]}>
-                <Text style={[styles.tagText, {color: theme.colors.primary}]}>
+                <Text style={[styles.tagText, {color: theme.colors.text}]}>
                   {String(feature)}
                 </Text>
               </View>
@@ -395,7 +395,7 @@ const CategoryDetailScreen = ({route, navigation}) => {
               {
                 backgroundColor:
                   selectedFilter === filter.id
-                    ? theme.colors.primary
+                    ? '#1867B2'
                     : theme.colors.background,
               },
             ]}
@@ -512,7 +512,7 @@ const CategoryDetailScreen = ({route, navigation}) => {
                   {
                     backgroundColor:
                       selectedSort === option.id
-                        ? theme.colors.primaryLight
+                        ? theme.colors.text
                         : 'transparent',
                   },
                 ]}
@@ -526,7 +526,7 @@ const CategoryDetailScreen = ({route, navigation}) => {
                   color={
                     selectedSort === option.id
                       ? theme.colors.primary
-                      : theme.colors.textSecondary
+                      : theme.colors.primary
                   }
                 />
                 <Text

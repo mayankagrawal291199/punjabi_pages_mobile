@@ -41,14 +41,14 @@ const MenuItemComponent = ({item, index}) => {
               styles.menuIcon,
               {
                 backgroundColor: item.isDanger
-                  ? `${theme.colors.error}20`
-                  : `${theme.colors.primary}20`,
+                  ? `${'#1867B2'}20`
+                  : `${'#1867B2'}20`,
               },
             ]}>
             <Icon
               name={item.icon}
               size={20}
-              color={item.isDanger ? theme.colors.error : theme.colors.primary}
+              color={item.isDanger ? '#1867B2' : '#1867B2'}
             />
           </View>
           <Text

@@ -66,14 +66,16 @@ export const LIGHT_COLORS = {
   warning: '#FF9800',
   error: '#F44336',
   info: '#2196F3',
-
+primaryblue:'#1867B2',
   // Special colors
   shadow: 'rgba(0, 0, 0, 0.1)',
   overlay: 'rgba(0, 0, 0, 0.5)',
   transparent: 'transparent',
 
   // Gradient colors
-  gradientPrimary: ['#FF6B35', '#FF8A5C'],
+  // gradientPrimary: ['#FF6B35', '#FF8A5C'],
+    gradientPrimary: ['#1867B2', '#1867B2'],
+
   gradientSecondary: ['#2E8B57', '#4CAF50'],
   gradientAccent: ['#FFD700', '#FFC107'],
 };
@@ -83,7 +85,7 @@ export const DARK_COLORS = {
   primary: '#FF7043',
   primaryDark: '#E64A19',
   primaryLight: '#FF8A65',
-
+primaryblue:'#1867B2',
   // Secondary colors
   secondary: '#66BB6A',
   secondaryDark: '#388E3C',
@@ -108,8 +110,8 @@ export const DARK_COLORS = {
   text: '#FFFFFF',
   textSecondary: '#CCCCCC',
   textTertiary: '#999999',
-  textInverse: '#1A1A1A',
-
+  // textInverse: '#1A1A1A',
+textInverse:'#FFFFFF',
   // Border colors
   border: '#404040',
   borderSecondary: '#555555',
@@ -127,8 +129,11 @@ export const DARK_COLORS = {
   transparent: 'transparent',
 
   // Gradient colors
-  gradientPrimary: ['#FF7043', '#FF8A65'],
-  gradientSecondary: ['#66BB6A', '#81C784'],
+  // gradientPrimary: ['#FF7043', '#FF8A65'],
+  gradientPrimary: ['#1867B2', '#1867B2'],
+
+  // gradientSecondary: ['#66BB6A', '#81C784'],
+  gradientSecondary: ['#FF6600', '#FF6600'],
   gradientAccent: ['#FFD54F', '#FFEB3B'],
 };
 
@@ -731,7 +736,7 @@ export const TEXT_STYLES = {
 // ============================================================================
 export const IMAGES = {
   // App logos and branding
-  appLogo: require('../assets/images/appLogo.jpeg'),
+  appLogo: require('../assets/images/appLogo.png'),
   // loginLogo: require('../assets/images/loginLogo.png'),
   // santmariaText: require('../assets/images/santaMariaText.png'),
   // // Authentication and verification

@@ -280,17 +280,23 @@ const BusinessDetailScreen = ({route, navigation}) => {
             </Text>
             <View style={styles.featuresContainer}>
               {business.features.map((feature, index) => (
-                <View
-                  key={index}
-                  style={[
-                    styles.featureTag,
-                    {backgroundColor: theme.colors.primaryLight},
-                  ]}>
-                  <Text
-                    style={[styles.featureText, {color: theme.colors.primary}]}>
-                    {feature}
-                  </Text>
-                </View>
+                // <LinearGradient
+                //   colors={theme.colors.gradientPrimary}
+                //   style={styles.featureTag}
+                //   start={{x: 0, y: 0}}
+                //   end={{x: 1, y: 1}}>
+                  <View
+                    key={index}
+                    style={[
+                      styles.featureTag,
+                      {backgroundColor: theme.colors.primary},
+                    ]}>
+                    <Text
+                      style={[styles.featureText, {color: theme.colors.text}]}>
+                      {feature}
+                    </Text>
+                  </View>
+                // </LinearGradient>
               ))}
             </View>
           </View>
@@ -302,14 +308,14 @@ const BusinessDetailScreen = ({route, navigation}) => {
             </Text>
 
             <TouchableOpacity style={styles.contactItem} onPress={handleCall}>
-              <Icon name="phone" size={20} color={theme.colors.primary} />
+              <Icon name="phone" size={20} color={theme.colors.primaryblue} />
               <Text style={[styles.contactText, {color: theme.colors.text}]}>
                 {business.phone}
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.contactItem} onPress={handleEmail}>
-              <Icon name="email" size={20} color={theme.colors.primary} />
+              <Icon name="email" size={20} color={theme.colors.primaryblue} />
               <Text style={[styles.contactText, {color: theme.colors.text}]}>
                 {business.email}
               </Text>
@@ -318,7 +324,7 @@ const BusinessDetailScreen = ({route, navigation}) => {
             <TouchableOpacity
               style={styles.contactItem}
               onPress={handleWebsite}>
-              <Icon name="language" size={20} color={theme.colors.primary} />
+              <Icon name="language" size={20} color={theme.colors.primaryblue} />
               <Text style={[styles.contactText, {color: theme.colors.text}]}>
                 {business.website}
               </Text>
@@ -327,14 +333,14 @@ const BusinessDetailScreen = ({route, navigation}) => {
             <TouchableOpacity
               style={styles.contactItem}
               onPress={handleDirections}>
-              <Icon name="location-on" size={20} color={theme.colors.primary} />
+              <Icon name="location-on" size={20} color={theme.colors.primaryblue} />
               <Text style={[styles.contactText, {color: theme.colors.text}]}>
                 {business.address}, {business.city}, {business.country}
               </Text>
             </TouchableOpacity>
 
             <View style={styles.contactItem}>
-              <Icon name="access-time" size={20} color={theme.colors.primary} />
+              <Icon name="access-time" size={20} color={theme.colors.primaryblue} />
               <Text style={[styles.contactText, {color: theme.colors.text}]}>
                 {formatHours()}
               </Text>
@@ -346,32 +352,38 @@ const BusinessDetailScreen = ({route, navigation}) => {
       {/* Bottom Action Buttons */}
       <View
         style={[styles.bottomActions, {backgroundColor: theme.colors.surface}]}>
+             <LinearGradient
+          colors={theme.colors.gradientPrimary}
+          style={styles.primaryActionButton}>
         <TouchableOpacity
           style={[
             styles.actionButton,
-            {backgroundColor: theme.colors.background},
+            // {backgroundColor: theme.colors.background},
           ]}
           onPress={handleCall}>
-          <Icon name="phone" size={24} color={theme.colors.primary} />
+          <Icon name="phone" size={24} color={theme.colors.textInverse} />
           <Text
-            style={[styles.actionButtonText, {color: theme.colors.primary}]}>
+            style={[styles.actionButtonText, {color: theme.colors.textInverse}]}>
             Call
           </Text>
         </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[
-            styles.actionButton,
-            {backgroundColor: theme.colors.background},
-          ]}
-          onPress={handleDirections}>
-          <Icon name="directions" size={24} color={theme.colors.primary} />
-          <Text
-            style={[styles.actionButtonText, {color: theme.colors.primary}]}>
-            Directions
-          </Text>
-        </TouchableOpacity>
-
+        </LinearGradient>
+        <LinearGradient
+          colors={theme.colors.gradientPrimary}
+          style={styles.primaryActionButton}>
+          <TouchableOpacity
+            style={[
+              styles.actionButton,
+              // {backgroundColor: theme.colors.background},
+            ]}
+            onPress={handleDirections}>
+            <Icon name="directions" size={24} color={theme.colors.textInverse} />
+            <Text
+              style={[styles.actionButtonText, {color: theme.colors.textInverse}]}>
+              Directions
+            </Text>
+          </TouchableOpacity>
+        </LinearGradient>
         <LinearGradient
           colors={theme.colors.gradientPrimary}
           style={styles.primaryActionButton}>
@@ -537,6 +549,7 @@ const styles = StyleSheet.create({
     shadowOffset: {width: 0, height: -2},
     shadowOpacity: 0.1,
     shadowRadius: 4,
+    marginBottom:'10%'
   },
   actionButton: {
     flex: 1,

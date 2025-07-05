@@ -175,7 +175,17 @@ export const LoginScreen = ({route, navigation}) => {
                 transform: [{translateY: slideAnim}, {scale: logoScaleAnim}],
               },
             ]}>
-            <Image source={IMAGES.appLogo} style={{height: hp(40), width: hp(40)}} />
+            <Image
+              source={IMAGES.appLogo}
+              resizeMode="contain"
+              style={{
+                height: hp(80),
+                width: hp(80),
+                backgroundColor: COLORS.white,
+                borderRadius: 200,
+                padding: 10,
+              }}
+            />
             {/* <PunjabiPagesLogo size={SIZES.logoMedium} showText={false} /> */}
             <Text
               style={[styles.welcomeText, {color: theme.colors.textInverse}]}>
@@ -188,6 +198,7 @@ export const LoginScreen = ({route, navigation}) => {
           </Animated.View>
 
           {/* Form Section */}
+
           <Animated.View
             style={[
               styles.formSection,
@@ -294,7 +305,7 @@ export const LoginScreen = ({route, navigation}) => {
                   disabled={isLoading}
                   activeOpacity={0.8}>
                   <LinearGradient
-                    colors={theme.colors.gradientSecondary}
+                    colors={theme.colors.gradientPrimary}
                     style={styles.loginButtonGradient}
                     start={{x: 0, y: 0}}
                     end={{x: 1, y: 0}}>
@@ -417,7 +428,7 @@ export const LoginScreen = ({route, navigation}) => {
               ]}>
               Don't have an account?{' '}
               <Text
-                style={[styles.signupLinkText, {color: theme.colors.secondary}]}
+                style={[styles.signupLinkText, {color: theme.colors.primary}]}
                 onPress={() => {
                   navigation.navigate('SignUpScreen');
                 }}>

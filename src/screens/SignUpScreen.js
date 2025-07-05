@@ -215,7 +215,13 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin, navigation}) => {
             ]}>
             <Image
               source={IMAGES.appLogo}
-              style={{height: hp(40), width: hp(40)}}
+              style={{
+                height: hp(80),
+                width: hp(80),
+                backgroundColor: COLORS.white,
+                borderRadius: 200,
+                padding: 10,
+              }}
             />
 
             {/* <PunjabiPagesLogo size={SIZES.logoMedium} showText={false} /> */}

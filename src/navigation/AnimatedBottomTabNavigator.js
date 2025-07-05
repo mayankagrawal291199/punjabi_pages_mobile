@@ -84,7 +84,8 @@ const AnimatedTabIcon = ({name, focused, isAddButton = false, onPress}) => {
       <TouchableOpacity
         style={styles.addButtonContainer}
         onPress={onPress}
-        activeOpacity={0.8}>
+        activeOpacity={0.8}
+      >
         <Animated.View
           style={[
             styles.addButtonWrapper,
@@ -96,27 +97,37 @@ const AnimatedTabIcon = ({name, focused, isAddButton = false, onPress}) => {
               ],
             },
           ]}>
-          <LinearGradient
-            colors={theme.colors.gradientPrimary}
+          {/* <LinearGradient
+            colors={['#FF7043', '#1867B2']}
             style={styles.addButton}
             start={{x: 0, y: 0}}
-            end={{x: 1, y: 1}}>
-            <Icon name={name} size={28} color={theme.colors.textInverse} />
+            end={{x: 1, y: 1}}> */}
+          <View
+            style={[
+              styles.addButton,
+              {
+                backgroundColor: `${'#1867B2'}`,
+                bottom: 20,
+                // backgroundColor: focused ? `${'#1867B2'}` : 'transparent',
+              },
+            ]}>
+            <Icon name={name} size={28} color={ focused ?theme.colors.primary:theme.colors.textInverse} />
 
             {/* 3D effect layers */}
-            <View
+            {/* <View
               style={[
                 styles.addButtonShadow,
                 {backgroundColor: theme.colors.primaryDark},
               ]}
-            />
-            <View
+            /> */}
+            {/* <View
               style={[
                 styles.addButtonHighlight,
                 {backgroundColor: theme.colors.primaryLight},
               ]}
-            />
-          </LinearGradient>
+            /> */}
+          </View>
+          {/* </LinearGradient> */}
         </Animated.View>
       </TouchableOpacity>
     );
@@ -134,11 +145,10 @@ const AnimatedTabIcon = ({name, focused, isAddButton = false, onPress}) => {
         style={[
           styles.iconWrapper,
           {
-            backgroundColor: focused
-              ? `${theme.colors.primary}20`
-              : 'transparent',
+            backgroundColor: focused ? `${'#1867B2'}` : 'transparent',
           },
         ]}>
+        {/* ['#1867B2', '#1867B2'] */}
         <Icon
           name={name}
           size={24}

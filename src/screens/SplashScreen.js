@@ -212,7 +212,13 @@ export const SplashScreen = ({onFinish}) => {
           {/* Main Logo */}
           <Image
             source={IMAGES.appLogo}
-            style={{height: hp(100), width: wp(100)}}
+            style={{
+              height: hp(100),
+              width: hp(100),
+              backgroundColor: COLORS.white,
+              borderRadius: 200,
+              padding: 10,
+            }}
           />
           {/* <PunjabiPagesLogo size={SIZES.logoLarge} showText={false} /> */}
         </Animated.View>

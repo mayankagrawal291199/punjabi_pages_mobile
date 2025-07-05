@@ -16,6 +16,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
 import {useTheme} from '../contexts/ThemeContext';
 import {businessListings, featuredBusinesses} from '../constants/businessData';
+import {COLORS} from '../utils/AppManager';
 
 const {width: screenWidth} = Dimensions.get('window');
 
@@ -202,11 +203,8 @@ const BusinessCard = ({business, index, navigation}) => {
             {safeBusiness.features.slice(0, 2).map((feature, idx) => (
               <View
                 key={idx}
-                style={[
-                  styles.tag,
-                  {backgroundColor: theme.colors.primaryLight},
-                ]}>
-                <Text style={[styles.tagText, {color: theme.colors.primary}]}>
+                style={[styles.tag, {backgroundColor: '#1867B2'}]}>
+                <Text style={[styles.tagText, {color: COLORS.white}]}>
                   {String(feature)}
                 </Text>
               </View>
@@ -239,7 +237,7 @@ const CategoryItem = ({category, index, navigation}) => {
         id: category.id,
         name: category.name,
         icon: category.icon,
-        color: theme.colors.primary,
+        color: '#1867B2',
         description: `Discover the best ${category.name.toLowerCase()} businesses in your area`,
       },
     });
@@ -345,14 +343,14 @@ const EnhancedHomeScreen = ({navigation}) => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}>
         {/* Search Section */}
-        <View style={[styles.section, {backgroundColor: theme.colors.surface}]}>
+        <View style={[styles.section, {}]}>
           <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
             Find Businesses
           </Text>
           <View
             style={[
               styles.searchContainer,
-              {backgroundColor: theme.colors.background},
+              {backgroundColor: theme.colors.surfaceSecondary},
             ]}>
             <Icon name="search" size={20} color={theme.colors.textSecondary} />
             <TextInput

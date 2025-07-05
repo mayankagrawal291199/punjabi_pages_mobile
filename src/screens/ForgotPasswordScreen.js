@@ -127,7 +127,14 @@ export const ForgotPasswordScreen = ({route, navigation}) => {
           ]}>
           <Image
             source={IMAGES.appLogo}
-            style={{height: 120, width: 120, marginTop: 100}}
+            style={{
+              height: hp(80),
+              width: hp(80),
+              backgroundColor: COLORS.white,
+              borderRadius: 200,
+              padding: 10,
+              marginTop: 100,
+            }}
           />
           <Text style={styles.title}>Forgot Password?</Text>
           <Text style={styles.subtitle}>
@@ -142,12 +149,16 @@ export const ForgotPasswordScreen = ({route, navigation}) => {
             {
               opacity: fadeAnim,
               transform: [{translateY: slideAnim}],
+              backgroundColor: theme.colors.surface,
             },
+            // {backgroundColor: theme.colors.surface},
           ]}>
           <View style={styles.card}>
             {/* Email Input */}
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Email Address</Text>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                Email Address
+              </Text>
               <View style={styles.inputContainer}>
                 <Icon
                   name="email"
@@ -174,7 +185,7 @@ export const ForgotPasswordScreen = ({route, navigation}) => {
               onPress={handleResetPassword}
               disabled={isLoading}>
               <LinearGradient
-                colors={COLORS.gradientSecondary}
+                colors={theme.colors.gradientPrimary}
                 style={styles.resetButtonGradient}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}>
@@ -248,20 +259,42 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: sp(16),
-    color: COLORS.whiteShade2,
+    color: COLORS.white,
     textAlign: 'center',
     lineHeight: sp(22),
     paddingHorizontal: wp(20),
   },
   formSection: {
-    flex: 1,
+    // flex: 1,
     paddingHorizontal: wp(20),
-  },
-  card: {
-    backgroundColor: COLORS.white,
     borderRadius: wp(20),
     padding: wp(20),
-    ...CommonStyles.shadow,
+    marginHorizontal: wp(10),
+    shadowColor: COLORS.shadowColor,
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 8,
+  },
+  card: {
+    // backgroundColor: COLORS.white,
+    // borderRadius: wp(20),
+    // padding: wp(20),
+    // ...CommonStyles.shadow,
+    borderRadius: wp(20),
+    padding: wp(20),
+    marginHorizontal: wp(10),
+    shadowColor: COLORS.shadowColor,
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 8,
   },
   inputGroup: {
     marginBottom: hp(25),
