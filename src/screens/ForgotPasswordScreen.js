@@ -29,7 +29,7 @@ import {
   IMAGES,
 } from '../utils/AppManager';
 import {useTheme} from '../contexts/ThemeContext';
-// import theme from '../constants/theme';
+import Request from '../api/Request';
 
 // Animation constants
 const ANIMATIONS = {
@@ -46,7 +46,7 @@ const SIZES = {
 };
 
 export const ForgotPasswordScreen = ({route, navigation}) => {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState('techteam.infolanze@gmail.com');
   const [isLoading, setIsLoading] = useState(false);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -92,15 +92,48 @@ export const ForgotPasswordScreen = ({route, navigation}) => {
 
     setIsLoading(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const requestData = {
+        email: email,
+      };
+
+      console.log('Forgot password request:', requestData);
+
+      const response = await Request.post('auth/forgot-password', requestData);
+      console.log('Forgot password response:', response);
+
+      // Check if request was successful
+      if (response && response.message) {
+        Alert.alert(
+          'Reset Link Sent',
+          response.message || 'Password reset instructions sent to your email',
+          [
+            {
+              text: 'OK',
+              onPress: () => {
+                // Navigate back to login screen
+                navigation.goBack();
+              },
+            },
+          ],
+        );
+      } else {
+        // Handle unsuccessful request
+        Alert.alert(
+          'Error',
+          response?.message ||
+            'Failed to send reset instructions. Please try again.',
+        );
+      }
+    } catch (error) {
+      console.error('Forgot password error:', error);
       Alert.alert(
-        'Reset Link Sent',
-        'If an account with this email exists, you will receive a password reset link shortly.',
-        [{text: 'OK', onPress: onBack}],
+        'Error',
+        error.message || 'Failed to send reset instructions. Please try again.',
       );
-    }, 2000);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

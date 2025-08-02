@@ -11,16 +11,19 @@ import {
   Image,
   Dimensions,
   Animated,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
 import {useTheme} from '../contexts/ThemeContext';
 import {businessListings, featuredBusinesses} from '../constants/businessData';
 import {COLORS} from '../utils/AppManager';
+import Request from '../api/Request';
 
 const {width: screenWidth} = Dimensions.get('window');
 
-const categories = [
+// Fallback categories in case API fails
+const fallbackCategories = [
   {id: '1', name: 'Food', icon: 'restaurant'},
   {id: '2', name: 'Services', icon: 'build'},
   {id: '3', name: 'Clothing', icon: 'checkroom'},
@@ -31,7 +34,13 @@ const categories = [
   {id: '8', name: 'Community', icon: 'people'},
 ];
 
-const BusinessCard = ({business, index, navigation}) => {
+const BusinessCard = ({
+  business,
+  index,
+  navigation,
+  isFavorited,
+  onToggleFavorite,
+}) => {
   const {theme} = useTheme();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
@@ -41,6 +50,7 @@ const BusinessCard = ({business, index, navigation}) => {
     console.warn('Invalid business data passed to BusinessCard:', business);
     return null;
   }
+  console.log('businessbusiness', business?.id);
 
   // Ensure all required properties exist and are of correct type with fallbacks
   const safeBusiness = {
@@ -121,6 +131,7 @@ const BusinessCard = ({business, index, navigation}) => {
   const handleBusinessPress = () => {
     navigation.navigate('BusinessDetail', {business: safeBusiness});
   };
+  console.log('{safeBusiness.name{safeBusiness.name', safeBusiness.name);
 
   return (
     <Animated.View
@@ -139,62 +150,69 @@ const BusinessCard = ({business, index, navigation}) => {
         />
 
         <View style={styles.businessBadges}>
-          {safeBusiness.isPremium && (
-            <View
-              style={[styles.badge, {backgroundColor: theme.colors.warning}]}>
-              <Icon name="star" size={12} color="#FFFFFF" />
-              <Text style={styles.badgeText}>Premium</Text>
-            </View>
-          )}
-          {safeBusiness.isVerified && (
+          {/* {safeBusiness.isPremium && ( */}
+          <View style={[styles.badge, {backgroundColor: theme.colors.warning}]}>
+            <Icon name="star" size={12} color="#FFFFFF" />
+            <Text style={styles.badgeText}>Premium</Text>
+          </View>
+          <View style={[styles.badge, {backgroundColor: theme.colors.success}]}>
+            <Icon name="verified" size={12} color="#FFFFFF" />
+            <Text style={styles.badgeText}>Verified</Text>
+          </View>
+          {/* )} */}
+          {/* {safeBusiness.isVerified && (
             <View
               style={[styles.badge, {backgroundColor: theme.colors.success}]}>
               <Icon name="verified" size={12} color="#FFFFFF" />
               <Text style={styles.badgeText}>Verified</Text>
             </View>
-          )}
+          )} */}
         </View>
 
-        <TouchableOpacity style={styles.favoriteButton}>
-          <Icon name="favorite-border" size={20} color={theme.colors.error} />
+        <TouchableOpacity
+          style={styles.favoriteButton}
+          onPress={() => onToggleFavorite(safeBusiness.id)}>
+          <Icon
+            name={isFavorited ? 'favorite' : 'favorite-border'}
+            size={20}
+            color={theme.colors.error}
+          />
         </TouchableOpacity>
 
         <View style={styles.businessInfo}>
           <Text
-            style={[styles.businessName, {color: theme.colors.text}]}
-            numberOfLines={1}>
+            style={[styles.businessName, {color: '#FFFFFF'}]}
+            numberOfLines={2}>
             {safeBusiness.name}
           </Text>
+          {console.log('Business Card Data:', safeBusiness)}
+          <Text style={[styles.businessCategory, {color: '#CCCCCC'}]}>
+            {safeBusiness.category} - {safeBusiness.subcategory}
+          </Text>
           <Text
-            style={[
-              styles.businessCategory,
-              {color: theme.colors.textSecondary},
-            ]}>
-            {safeBusiness.category}
+            style={[styles.businessDescription, {color: '#CCCCCC'}]}
+            numberOfLines={2}>
+            {safeBusiness.description}
           </Text>
 
           <View style={styles.locationContainer}>
-            <Icon
-              name="location-on"
-              size={14}
-              color={theme.colors.textSecondary}
-            />
+            <Icon name="location-on" size={14} color="#CCCCCC" />
             <Text
-              style={[styles.locationText, {color: theme.colors.textSecondary}]}
+              style={[styles.locationText, {color: '#CCCCCC'}]}
               numberOfLines={1}>
               {safeBusiness.city}
             </Text>
           </View>
 
           <View style={styles.ratingContainer}>
-            <Icon name="star" size={16} color={theme.colors.warning} />
-            <Text style={[styles.rating, {color: theme.colors.text}]}>
-              {safeBusiness.rating.toFixed(1)}
+            <Icon name="star" size={16} color="#FFD700" />
+            <Text style={[styles.rating, {color: '#FFFFFF'}]}>
+              {safeBusiness.rating ? safeBusiness.rating.toFixed(1) : '0.0'}
             </Text>
-            <Text style={[styles.reviews, {color: theme.colors.textSecondary}]}>
-              ({safeBusiness.reviewCount} reviews)
+            <Text style={[styles.reviews, {color: '#CCCCCC'}]}>
+              ({safeBusiness.reviewCount || 0} reviews)
             </Text>
-            <Text style={[styles.price, {color: theme.colors.primary}]}>
+            <Text style={[styles.price, {color: '#FF6B35'}]}>
               {safeBusiness.price}
             </Text>
           </View>
@@ -221,40 +239,53 @@ const CategoryItem = ({category, index, navigation}) => {
   const scaleAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    const delay = index * 100;
     Animated.spring(scaleAnim, {
       toValue: 1,
-      delay,
-      tension: 50,
+      delay: index * 100,
+      tension: 100,
       friction: 8,
       useNativeDriver: true,
     }).start();
   }, []);
 
   const handleCategoryPress = () => {
-    navigation.navigate('CategoryDetail', {
-      category: {
-        id: category.id,
-        name: category.name,
-        icon: category.icon,
-        color: '#1867B2',
-        description: `Discover the best ${category.name.toLowerCase()} businesses in your area`,
-      },
-    });
+    // Handle both API categories and fallback categories
+    if (category.category) {
+      console.log('categorycategory', category);
+
+      // API category
+      navigation.navigate('CategoryDetail', {
+        category: category.category,
+        subcategories: category.subcategories,
+      });
+    } else {
+      // Fallback category
+      navigation.navigate('CategoryDetail', {category});
+    }
   };
 
+  // Get category name and icon
+  const categoryName = category.category || category.name;
+  const categoryIcon = category.icon || 'category';
+
   return (
-    <Animated.View style={{transform: [{scale: scaleAnim}]}}>
-      <TouchableOpacity
-        style={[styles.categoryItem, {}]}
-        onPress={handleCategoryPress}>
+    <Animated.View
+      style={[
+        styles.categoryItem,
+        {
+          transform: [{scale: scaleAnim}],
+        },
+      ]}>
+      <TouchableOpacity activeOpacity={0.8} onPress={handleCategoryPress}>
         <LinearGradient
           colors={theme.colors.gradientPrimary}
           style={styles.categoryIcon}>
-          <Icon name={category.icon} size={24} color="#FFFFFF" />
+          <Icon name={categoryIcon} size={24} color="#FFFFFF" />
         </LinearGradient>
-        <Text style={[styles.categoryText, {color: theme.colors.text}]}>
-          {category.name}
+        <Text
+          style={[styles.categoryText, {color: theme.colors.text}]}
+          numberOfLines={2}>
+          {categoryName}
         </Text>
       </TouchableOpacity>
     </Animated.View>
@@ -264,9 +295,117 @@ const CategoryItem = ({category, index, navigation}) => {
 const EnhancedHomeScreen = ({navigation}) => {
   const {theme} = useTheme();
   const [searchQuery, setSearchQuery] = useState('');
+  const [categories, setCategories] = useState([]);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(true);
   const [businesses, setBusinesses] = useState(featuredBusinesses);
+  const [isLoadingFeatured, setIsLoadingFeatured] = useState(true);
+  const [favorites, setFavorites] = useState(new Set());
   const headerAnim = useRef(new Animated.Value(-100)).current;
   const contentAnim = useRef(new Animated.Value(0)).current;
+
+  // Fetch categories from API
+  const fetchCategories = async () => {
+    setIsLoadingCategories(true);
+    try {
+      const response = await Request.get('businesses/categories');
+      console.log('Categories response:', response);
+
+      if (
+        response &&
+        response.success &&
+        response.data &&
+        response.data.categories
+      ) {
+        setCategories(response.data.categories);
+      } else {
+        console.error('Invalid categories response:', response);
+        // Use fallback categories if API fails
+        setCategories(fallbackCategories);
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      // Use fallback categories if API fails
+      setCategories(fallbackCategories);
+    } finally {
+      setIsLoadingCategories(false);
+    }
+  };
+
+  // Fetch featured businesses from API
+  const fetchFeaturedBusinesses = async () => {
+    setIsLoadingFeatured(true);
+    try {
+      const response = await Request.get('businesses/feature');
+      console.log('Featured businesses response:', response);
+
+      if (response && response.data) {
+        // Transform API data to match our business card structure
+        const transformedBusinesses = response.data.map(business => {
+          const transformed = {
+            id: business._id || business.id || String(Math.random()),
+            name: business.businessName || business.name || 'Unknown Business',
+            description: business.description || 'No description available',
+            category: business.category || 'Unknown',
+            subcategory:
+              business.subCategory || business.subcategory || 'Unknown',
+            city: business.address?.suburb || business.city || 'Unknown',
+            address:
+              business.address?.street ||
+              business.address ||
+              'Address not available',
+            country: business.address?.state || business.country || 'Unknown',
+            postalCode: business.address?.postcode || business.postalCode || '',
+            phone: business.phone || 'Phone not available',
+            email: business.email || 'Email not available',
+            website: business.website || '',
+            rating: business.rating || 0,
+            reviewCount: business.reviewCount || 0,
+            price: business.price || '$',
+            image:
+              business.logoUrl ||
+              business.image ||
+              'https://via.placeholder.com/400x300',
+            features: business.keywords || business.features || [],
+            gallery: business.gallery || [],
+            services: business.services || [],
+            isPremium: business.isPremium || false,
+            isVerified: business.isVerified || false,
+            isFeatured: business.isFeature || business.isFeatured || true,
+            status: business.status || 'active',
+            dateAdded:
+              business.createdAt || new Date().toISOString().split('T')[0],
+            hours: business.hours || {
+              monday: '9:00 AM - 6:00 PM',
+              tuesday: '9:00 AM - 6:00 PM',
+              wednesday: '9:00 AM - 6:00 PM',
+              thursday: '9:00 AM - 6:00 PM',
+              friday: '9:00 AM - 6:00 PM',
+              saturday: '10:00 AM - 4:00 PM',
+              sunday: 'Closed',
+            },
+            owner: business.owner || {
+              name: business.contactPerson || 'Owner information not available',
+              phone: business.phone || 'Phone not available',
+              email: business.email || 'Email not available',
+            },
+          };
+          console.log('Transformed business:', transformed);
+          return transformed;
+        });
+        setBusinesses(transformedBusinesses);
+      } else {
+        console.error('Invalid featured businesses response:', response);
+        // Use fallback businesses if API fails
+        setBusinesses(featuredBusinesses);
+      }
+    } catch (error) {
+      console.error('Error fetching featured businesses:', error);
+      // Use fallback businesses if API fails
+      setBusinesses(featuredBusinesses);
+    } finally {
+      setIsLoadingFeatured(false);
+    }
+  };
 
   useEffect(() => {
     Animated.parallel([
@@ -281,18 +420,50 @@ const EnhancedHomeScreen = ({navigation}) => {
         useNativeDriver: true,
       }),
     ]).start();
+
+    // Fetch categories and featured businesses when component mounts
+    fetchCategories();
+    fetchFeaturedBusinesses();
   }, []);
+
+  const handleAddToFavorites = async businessId => {
+    try {
+      console.log('Adding to favorites:', businessId);
+      const response = await Request.put(`favorites/${businessId}`);
+      console.log('Favorite response:', response);
+
+      if (response && response.message) {
+        // Update local favorites state
+        setFavorites(prev => {
+          const newFavorites = new Set(prev);
+          if (newFavorites.has(businessId)) {
+            newFavorites.delete(businessId);
+            Alert.alert('Success', 'Removed from favorites!');
+          } else {
+            newFavorites.add(businessId);
+            Alert.alert('Success', 'Added to favorites!');
+          }
+          return newFavorites;
+        });
+      }
+    } catch (error) {
+      console.error('Error adding to favorites:', error);
+      Alert.alert('Error', 'Failed to update favorites. Please try again.');
+    }
+  };
 
   const handleSearch = text => {
     setSearchQuery(text);
     if (text.trim() === '') {
-      setBusinesses(featuredBusinesses);
+      // Reset to current featured businesses (from API or fallback)
+      fetchFeaturedBusinesses();
     } else {
-      const filtered = businessListings.filter(
+      // Filter current businesses based on search query
+      const currentBusinesses = businesses;
+      const filtered = currentBusinesses.filter(
         business =>
           business.name.toLowerCase().includes(text.toLowerCase()) ||
           business.category.toLowerCase().includes(text.toLowerCase()) ||
-          business.city.toLowerCase().includes(text.toLowerCase()) ||
           business.description.toLowerCase().includes(text.toLowerCase()),
       );
       setBusinesses(filtered);
@@ -370,21 +541,39 @@ const EnhancedHomeScreen = ({navigation}) => {
               styles.section,
               {backgroundColor: theme.colors.background},
             ]}>
-            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
-              Quick Categories
-            </Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View style={styles.categoriesGrid}>
-                {categories.map((category, index) => (
-                  <CategoryItem
-                    key={category.id}
-                    category={category}
-                    index={index}
-                    navigation={navigation}
-                  />
-                ))}
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
+                Browse Categories
+              </Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('Categories')}>
+                <Text
+                  style={[styles.seeAllText, {color: theme.colors.primary}]}>
+                  See All
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {isLoadingCategories ? (
+              <View style={styles.loadingContainer}>
+                <Text style={[styles.loadingText, {color: theme.colors.text}]}>
+                  Loading categories...
+                </Text>
               </View>
-            </ScrollView>
+            ) : (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                <View style={styles.categoriesGrid}>
+                  {categories.slice(0, 8).map((category, index) => (
+                    <CategoryItem
+                      key={category.category || category.id}
+                      category={category}
+                      index={index}
+                      navigation={navigation}
+                    />
+                  ))}
+                </View>
+              </ScrollView>
+            )}
           </View>
 
           {/* Featured Businesses */}
@@ -397,27 +586,37 @@ const EnhancedHomeScreen = ({navigation}) => {
               <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
                 Featured Businesses
               </Text>
-              <TouchableOpacity
+              {/* <TouchableOpacity
                 onPress={() => navigation.navigate('BusinessListing')}>
                 <Text style={[styles.seeAll, {color: theme.colors.primary}]}>
                   See All
                 </Text>
-              </TouchableOpacity>
+              </TouchableOpacity> */}
             </View>
 
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.businessesContainer}>
-              {businesses.map((business, index) => (
-                <BusinessCard
-                  key={business.id}
-                  business={business}
-                  index={index}
-                  navigation={navigation}
-                />
-              ))}
-            </ScrollView>
+            {isLoadingFeatured ? (
+              <View style={styles.loadingContainer}>
+                <Text style={[styles.loadingText, {color: theme.colors.text}]}>
+                  Loading featured businesses...
+                </Text>
+              </View>
+            ) : (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.businessesContainer}>
+                {businesses.map((business, index) => (
+                  <BusinessCard
+                    key={business.id}
+                    business={business}
+                    index={index}
+                    navigation={navigation}
+                    isFavorited={favorites.has(business.id)}
+                    onToggleFavorite={handleAddToFavorites}
+                  />
+                ))}
+              </ScrollView>
+            )}
           </View>
         </Animated.View>
       </ScrollView>
@@ -464,10 +663,7 @@ const styles = StyleSheet.create({
   locationContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-    borderRadius: 25,
+    marginBottom: 8,
   },
   locationText: {
     marginLeft: 8,
@@ -509,8 +705,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
   },
-  businessesContainer: {},
+  businessesContainer: {
+    marginBottom: 40,
+  },
   businessCard: {
+    width: '20%',
+    height: '100%',
     borderRadius: 16,
     marginBottom: 20,
     overflow: 'hidden',
@@ -526,7 +726,7 @@ const styles = StyleSheet.create({
   },
   businessImage: {
     width: '100%',
-    height: 200,
+    height: 140,
     resizeMode: 'cover',
   },
   businessBadges: {
@@ -557,21 +757,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   businessInfo: {
-    padding: 16,
+    padding: 12,
+    // flex: 1,
   },
   businessName: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
-    marginBottom: 8,
+    marginBottom: 4,
+    numberOfLines: 2,
   },
   businessCategory: {
-    fontSize: 14,
+    fontSize: 13,
     color: '#666666',
+    marginBottom: 3,
+  },
+  businessDescription: {
+    fontSize: 11,
+    color: '#666666',
+    marginBottom: 6,
   },
   ratingContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 8,
   },
   rating: {
     fontSize: 16,
@@ -636,6 +844,19 @@ const styles = StyleSheet.create({
   },
   headerGradient: {
     flex: 1,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  seeAllText: {
+    fontSize: 14,
+    fontWeight: 'bold',
   },
 });
 

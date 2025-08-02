@@ -1,4 +1,6 @@
 import React, {useState, useRef, useEffect} from 'react';
+import DateTimePicker from '@react-native-community/datetimepicker';
+
 import {
   View,
   Text,
@@ -13,10 +15,15 @@ import {
   Easing,
   Modal,
   FlatList,
+  Image,
+  Platform,
+  ActivityIndicator,
 } from 'react-native';
+import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
 import {useTheme} from '../contexts/ThemeContext';
+import Request from '../api/Request';
 import {
   COLORS,
   SIZES,
@@ -43,6 +50,49 @@ const AddListingScreen = ({navigation}) => {
     email: '',
     website: '',
     images: [],
+    abn: '',
+    establishedYear: 2024,
+    contactPerson: '',
+    alternateContacts: {
+      phone: '',
+      email: '',
+    },
+    addressDetails: {
+      street: '',
+      city: '',
+      state: '',
+      postcode: '',
+    },
+    location: {
+      type: 'Point',
+      coordinates: [144.9631, -37.8136],
+    },
+    serviceAreas: [],
+    hours: {
+      monday: {open: '', close: ''},
+      tuesday: {open: '', close: ''},
+      wednesday: {open: '', close: ''},
+      thursday: {open: '', close: ''},
+      friday: {open: '', close: ''},
+      saturday: {open: '', close: ''},
+      sunday: {open: '', close: ''},
+      publicHolidayNotes: '',
+      is24x7: false,
+    },
+    logoUrl: '',
+    gallery: [],
+    introVideo: '',
+    socialLinks: {
+      facebook: '',
+      instagram: '',
+      linkedin: '',
+      others: [],
+    },
+    keywords: [],
+    services: [],
+    paymentMethods: [],
+    certifications: [],
+    promotions: '',
   });
   const [isProcessing, setIsProcessing] = useState(false);
   const [agreeToTerms, setAgreeToTerms] = useState(false);
@@ -50,10 +100,26 @@ const AddListingScreen = ({navigation}) => {
   const [showSubcategoryModal, setShowSubcategoryModal] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState(null);
+  const [showHoursModal, setShowHoursModal] = useState(false);
+  const [selectedDay, setSelectedDay] = useState('');
+  const [tempHours, setTempHours] = useState({open: '', close: ''});
+  const [showTimePicker, setShowTimePicker] = useState(false);
+  const [timePickerMode, setTimePickerMode] = useState('open');
+  const [currentTime, setCurrentTime] = useState(new Date());
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
   const scaleAnim = useRef(new Animated.Value(0.8)).current;
+
+  const daysOfWeek = [
+    {key: 'monday', label: 'Monday'},
+    {key: 'tuesday', label: 'Tuesday'},
+    {key: 'wednesday', label: 'Wednesday'},
+    {key: 'thursday', label: 'Thursday'},
+    {key: 'friday', label: 'Friday'},
+    {key: 'saturday', label: 'Saturday'},
+    {key: 'sunday', label: 'Sunday'},
+  ];
 
   const listingPlans = [
     {
@@ -211,11 +277,134 @@ Thank you for joining Punjabi Pages community.`,
       'Add Photos',
       'Choose how you want to add photos to your business listing',
       [
-        {text: 'Camera', onPress: () => console.log('Camera selected')},
-        {text: 'Gallery', onPress: () => console.log('Gallery selected')},
+        {text: 'Camera', onPress: () => selectImage('camera')},
+        {text: 'Gallery', onPress: () => selectImage('gallery')},
         {text: 'Cancel', style: 'cancel'},
       ],
     );
+  };
+
+  // Function to select image from camera or gallery
+  const selectImage = async source => {
+    try {
+      const options = {
+        mediaType: 'photo',
+        quality: 0.8,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        includeBase64: false,
+        allowsEditing: true,
+        aspect: [4, 3],
+      };
+
+      let result;
+      if (source === 'camera') {
+        result = await launchCamera(options);
+      } else {
+        result = await launchImageLibrary(options);
+      }
+
+      if (result.assets && result.assets.length > 0) {
+        await uploadImage(result.assets[0]);
+      }
+    } catch (error) {
+      console.error('Error selecting image:', error);
+      Alert.alert('Error', 'Failed to select image. Please try again.');
+    }
+  };
+
+  const uploadImage = async imageAsset => {
+    try {
+      setIsProcessing(true);
+
+      const formData = new FormData();
+      formData.append('files', {
+        uri: imageAsset.uri,
+        type: imageAsset.type || 'image/jpeg',
+        name: imageAsset.fileName || 'business_image.jpg',
+      });
+
+      console.log('Uploading business image to API...', formData);
+      const response = await Request.post('upload', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      console.log('Upload response:', response);
+
+      if (response && response.urls && response.urls.length > 0) {
+        const imageUrl = response.urls[0];
+        setBusinessData(prev => ({
+          ...prev,
+          gallery: [...prev.gallery, imageUrl],
+        }));
+        Alert.alert('Success', 'Image uploaded successfully!');
+      } else {
+        throw new Error(response?.message || 'Upload failed');
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      Alert.alert('Error', 'Failed to upload image. Please try again.');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleHoursEdit = day => {
+    setSelectedDay(day);
+    const dayHours = businessData.hours[day];
+    setTempHours(dayHours || {open: '', close: ''});
+    setShowHoursModal(true);
+  };
+
+  const handleTimeChange = (event, selectedTime) => {
+    if (selectedTime) {
+      setCurrentTime(selectedTime);
+    }
+  };
+
+  const saveTime = () => {
+    const timeString = currentTime.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+
+    setBusinessData(prev => ({
+      ...prev,
+      hours: {
+        ...prev.hours,
+        [selectedDay]: {
+          ...prev.hours[selectedDay],
+          [timePickerMode]: timeString,
+        },
+      },
+    }));
+
+    setShowTimePicker(false);
+  };
+
+  const saveHours = () => {
+    setBusinessData(prev => ({
+      ...prev,
+      hours: {
+        ...prev.hours,
+        [selectedDay]: tempHours,
+      },
+    }));
+    setShowHoursModal(false);
+  };
+
+  const cancelHours = () => {
+    setShowHoursModal(false);
+    setTempHours({open: '', close: ''});
+    setShowTimePicker(false);
+  };
+
+  const formatTime = time => {
+    if (!time) return 'Closed';
+    return time;
   };
 
   const renderPlanCard = plan => {
@@ -402,6 +591,211 @@ Thank you for joining Punjabi Pages community.`,
               </TouchableOpacity>
             )}
           />
+        </View>
+      </View>
+    </Modal>
+  );
+
+  const renderHoursModal = () => (
+    <Modal
+      visible={showHoursModal}
+      animationType="slide"
+      transparent={true}
+      onRequestClose={() => {
+        setShowHoursModal(false);
+        setShowTimePicker(false);
+      }}>
+      <View style={styles.modalOverlay}>
+        <View
+          style={[
+            styles.modalContent,
+            {backgroundColor: theme.colors.surface},
+          ]}>
+          <View style={styles.modalHeader}>
+            <Text style={[styles.modalTitle, {color: theme.colors.text}]}>
+              Set Hours for{' '}
+              {selectedDay.charAt(0).toUpperCase() + selectedDay.slice(1)}
+            </Text>
+            <TouchableOpacity onPress={() => setShowHoursModal(false)}>
+              <Icon name="close" size={24} color={theme.colors.text} />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.modalBody}>
+            <View style={styles.timeInputContainer}>
+              <View style={styles.timeInput}>
+                <Text style={[styles.timeLabel, {color: theme.colors.text}]}>
+                  Open Time
+                </Text>
+                <View style={styles.timeInputRow}>
+                  <TextInput
+                    style={[
+                      styles.timeTextInput,
+                      {
+                        backgroundColor: theme.colors.background,
+                        borderColor: theme.colors.border,
+                        color: theme.colors.text,
+                      },
+                    ]}
+                    value={tempHours.open || ''}
+                    placeholder="Set Time"
+                    placeholderTextColor={theme.colors.textSecondary}
+                    editable={false}
+                    onPressIn={() => {
+                      console.log('Opening time picker for open time');
+                      setTimePickerMode('open');
+                      setCurrentTime(new Date());
+                      setShowTimePicker(true);
+                    }}
+                  />
+                  {/* <TouchableOpacity
+                    style={styles.timePickerIcon}
+                    onPress={() => {
+                      console.log('Opening time picker for open time');
+                      setTimePickerMode('open');
+                      setCurrentTime(new Date());
+                      setShowTimePicker(true);
+                    }}>
+                    <Icon
+                      name="access-time"
+                      size={20}
+                      color={theme.colors.primary}
+                    />
+                  </TouchableOpacity> */}
+                </View>
+              </View>
+
+              <View style={styles.timeInput}>
+                <Text style={[styles.timeLabel, {color: theme.colors.text}]}>
+                  Close Time
+                </Text>
+                <View style={styles.timeInputRow}>
+                  <TextInput
+                    style={[
+                      styles.timeTextInput,
+                      {
+                        backgroundColor: theme.colors.background,
+                        borderColor: theme.colors.border,
+                        color: theme.colors.text,
+                      },
+                    ]}
+                    value={tempHours.close || ''}
+                    placeholder="Set Time"
+                    placeholderTextColor={theme.colors.textSecondary}
+                    editable={false}
+                    onPressIn={() => {
+                      console.log('Opening time picker for close time');
+                      setTimePickerMode('close');
+                      setCurrentTime(new Date());
+                      setShowTimePicker(true);
+                    }}
+                  />
+                  <TouchableOpacity
+                    style={styles.timePickerIcon}
+                    onPress={() => {
+                      console.log('Opening time picker for close time');
+                      setTimePickerMode('close');
+                      setCurrentTime(new Date());
+                      setShowTimePicker(true);
+                    }}>
+                    <Icon
+                      name="access-time"
+                      size={20}
+                      color={theme.colors.primary}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={[
+                  styles.modalButton,
+                  {backgroundColor: theme.colors.border},
+                ]}
+                onPress={cancelHours}>
+                <Text
+                  style={[styles.modalButtonText, {color: theme.colors.text}]}>
+                  Cancel
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.modalButton,
+                  {backgroundColor: theme.colors.primary},
+                ]}
+                onPress={saveHours}>
+                <Text style={[styles.modalButtonText, {color: '#FFFFFF'}]}>
+                  Save
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+
+  // Time Picker Modal
+  const renderTimePickerModal = () => (
+    <Modal
+      visible={showTimePicker}
+      transparent={true}
+      animationType="slide"
+      onRequestClose={() => setShowTimePicker(false)}>
+      <View style={styles.modalOverlay}>
+        <View
+          style={[
+            styles.modalContent,
+            {backgroundColor: theme.colors.surface},
+          ]}>
+          <View style={styles.modalHeader}>
+            <Text style={[styles.modalTitle, {color: theme.colors.text}]}>
+              Set {timePickerMode === 'open' ? 'Opening' : 'Closing'} Time for{' '}
+              {selectedDay.charAt(0).toUpperCase() + selectedDay.slice(1)}
+            </Text>
+            <TouchableOpacity onPress={() => setShowTimePicker(false)}>
+              <Icon name="close" size={24} color={theme.colors.text} />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.modalBody}>
+            <View style={styles.timePickerWrapper}>
+              <DateTimePicker
+                value={currentTime}
+                mode="time"
+                is24Hour={true}
+                display="spinner"
+                onChange={handleTimeChange}
+                style={styles.timePicker}
+              />
+            </View>
+
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={[
+                  styles.modalButton,
+                  {backgroundColor: theme.colors.border},
+                ]}
+                onPress={() => setShowTimePicker(false)}>
+                <Text
+                  style={[styles.modalButtonText, {color: theme.colors.text}]}>
+                  Cancel
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.modalButton,
+                  {backgroundColor: theme.colors.primary},
+                ]}
+                onPress={saveTime}>
+                <Text style={[styles.modalButtonText, {color: '#FFF'}]}>
+                  Save Time
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </View>
       </View>
     </Modal>
@@ -657,25 +1051,761 @@ Thank you for joining Punjabi Pages community.`,
               />
             </View>
 
+            {/* ABN */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                ABN (Optional)
+              </Text>
+              <TextInput
+                style={[
+                  styles.textInput,
+                  {
+                    backgroundColor: theme.colors.background,
+                    color: theme.colors.text,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+                placeholder="Enter your ABN"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.abn}
+                onChangeText={text =>
+                  setBusinessData(prev => ({...prev, abn: text}))
+                }
+                keyboardType="numeric"
+              />
+            </View>
+
+            {/* Established Year */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                Established Year
+              </Text>
+              <TextInput
+                style={[
+                  styles.textInput,
+                  {
+                    backgroundColor: theme.colors.background,
+                    color: theme.colors.text,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+                placeholder="e.g., 2015"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.establishedYear.toString()}
+                onChangeText={text =>
+                  setBusinessData(prev => ({
+                    ...prev,
+                    establishedYear: parseInt(text) || 2024,
+                  }))
+                }
+                keyboardType="numeric"
+              />
+            </View>
+
+            {/* Contact Person */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                Contact Person
+              </Text>
+              <TextInput
+                style={[
+                  styles.textInput,
+                  {
+                    backgroundColor: theme.colors.background,
+                    color: theme.colors.text,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+                placeholder="Enter contact person name"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.contactPerson}
+                onChangeText={text =>
+                  setBusinessData(prev => ({...prev, contactPerson: text}))
+                }
+              />
+            </View>
+
+            {/* Alternate Contacts */}
+            <View style={styles.rowInputs}>
+              <View style={[styles.inputGroup, {flex: 1, marginRight: 10}]}>
+                <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                  Alternate Phone
+                </Text>
+                <TextInput
+                  style={[
+                    styles.textInput,
+                    {
+                      backgroundColor: theme.colors.background,
+                      color: theme.colors.text,
+                      borderColor: theme.colors.border,
+                    },
+                  ]}
+                  placeholder="Alternate phone"
+                  placeholderTextColor={theme.colors.textSecondary}
+                  value={businessData.alternateContacts.phone}
+                  onChangeText={text =>
+                    setBusinessData(prev => ({
+                      ...prev,
+                      alternateContacts: {
+                        ...prev.alternateContacts,
+                        phone: text,
+                      },
+                    }))
+                  }
+                  keyboardType="phone-pad"
+                />
+              </View>
+
+              <View style={[styles.inputGroup, {flex: 1, marginLeft: 10}]}>
+                <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                  Alternate Email
+                </Text>
+                <TextInput
+                  style={[
+                    styles.textInput,
+                    {
+                      backgroundColor: theme.colors.background,
+                      color: theme.colors.text,
+                      borderColor: theme.colors.border,
+                    },
+                  ]}
+                  placeholder="Alternate email"
+                  placeholderTextColor={theme.colors.textSecondary}
+                  value={businessData.alternateContacts.email}
+                  onChangeText={text =>
+                    setBusinessData(prev => ({
+                      ...prev,
+                      alternateContacts: {
+                        ...prev.alternateContacts,
+                        email: text,
+                      },
+                    }))
+                  }
+                  keyboardType="email-address"
+                />
+              </View>
+            </View>
+
+            {/* Address Details */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                Street Address
+              </Text>
+              <TextInput
+                style={[
+                  styles.textInput,
+                  {
+                    backgroundColor: theme.colors.background,
+                    color: theme.colors.text,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+                placeholder="Enter street address"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.addressDetails.street}
+                onChangeText={text =>
+                  setBusinessData(prev => ({
+                    ...prev,
+                    addressDetails: {...prev.addressDetails, street: text},
+                  }))
+                }
+              />
+            </View>
+
+            <View style={styles.rowInputs}>
+              <View style={[styles.inputGroup, {flex: 1, marginRight: 10}]}>
+                <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                  City
+                </Text>
+                <TextInput
+                  style={[
+                    styles.textInput,
+                    {
+                      backgroundColor: theme.colors.background,
+                      color: theme.colors.text,
+                      borderColor: theme.colors.border,
+                    },
+                  ]}
+                  placeholder="Enter city"
+                  placeholderTextColor={theme.colors.textSecondary}
+                  value={businessData.addressDetails.city}
+                  onChangeText={text =>
+                    setBusinessData(prev => ({
+                      ...prev,
+                      addressDetails: {...prev.addressDetails, city: text},
+                    }))
+                  }
+                />
+              </View>
+
+              <View style={[styles.inputGroup, {flex: 1, marginLeft: 10}]}>
+                <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                  State
+                </Text>
+                <TextInput
+                  style={[
+                    styles.textInput,
+                    {
+                      backgroundColor: theme.colors.background,
+                      color: theme.colors.text,
+                      borderColor: theme.colors.border,
+                    },
+                  ]}
+                  placeholder="Enter state"
+                  placeholderTextColor={theme.colors.textSecondary}
+                  value={businessData.addressDetails.state}
+                  onChangeText={text =>
+                    setBusinessData(prev => ({
+                      ...prev,
+                      addressDetails: {...prev.addressDetails, state: text},
+                    }))
+                  }
+                />
+              </View>
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                Postcode
+              </Text>
+              <TextInput
+                style={[
+                  styles.textInput,
+                  {
+                    backgroundColor: theme.colors.background,
+                    color: theme.colors.text,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+                placeholder="Enter postcode"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.addressDetails.postcode}
+                onChangeText={text =>
+                  setBusinessData(prev => ({
+                    ...prev,
+                    addressDetails: {...prev.addressDetails, postcode: text},
+                  }))
+                }
+                keyboardType="numeric"
+              />
+            </View>
+
+            {/* Business Hours */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                Business Hours
+              </Text>
+              <Text
+                style={[
+                  styles.inputSubtext,
+                  {color: theme.colors.textSecondary},
+                ]}>
+                Set your business operating hours
+              </Text>
+
+              <View style={styles.hoursContainer}>
+                {daysOfWeek.map(day => (
+                  <View key={day.key} style={styles.hoursRow}>
+                    <Text style={[styles.dayLabel, {color: theme.colors.text}]}>
+                      {day.label}
+                    </Text>
+                    <View style={styles.hoursInputs}>
+                      <View style={styles.hoursInputContainer}>
+                        <TouchableOpacity
+                          style={[
+                            styles.hoursTextInput,
+                            {
+                              backgroundColor: theme.colors.background,
+                              borderColor: theme.colors.border,
+                            },
+                          ]}
+                          onPress={() => {
+                            setSelectedDay(day.key);
+                            setTimePickerMode('open');
+                            setCurrentTime(new Date());
+                            setShowTimePicker(true);
+                          }}>
+                          <Text
+                            style={[
+                              styles.hoursTextInputText,
+                              {
+                                color: businessData.hours[day.key]?.open
+                                  ? theme.colors.text
+                                  : theme.colors.textSecondary,
+                              },
+                            ]}>
+                            {businessData.hours[day.key]?.open || 'Open'}
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                      <Text
+                        style={[
+                          styles.hoursSeparator,
+                          {color: theme.colors.textSecondary},
+                        ]}>
+                        -
+                      </Text>
+                      <View style={styles.hoursInputContainer}>
+                        <TouchableOpacity
+                          style={[
+                            styles.hoursTextInput,
+                            {
+                              backgroundColor: theme.colors.background,
+                              borderColor: theme.colors.border,
+                            },
+                          ]}
+                          onPress={() => {
+                            setSelectedDay(day.key);
+                            setTimePickerMode('close');
+                            setCurrentTime(new Date());
+                            setShowTimePicker(true);
+                          }}>
+                          <Text
+                            style={[
+                              styles.hoursTextInputText,
+                              {
+                                color: businessData.hours[day.key]?.close
+                                  ? theme.colors.text
+                                  : theme.colors.textSecondary,
+                              },
+                            ]}>
+                            {businessData.hours[day.key]?.close || 'Close'}
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+                ))}
+              </View>
+
+              {/* Public Holiday Notes */}
+              <View style={styles.inputGroup}>
+                <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                  Public Holiday Notes
+                </Text>
+                <TextInput
+                  style={[
+                    styles.textInput,
+                    {
+                      backgroundColor: theme.colors.background,
+                      color: theme.colors.text,
+                      borderColor: theme.colors.border,
+                    },
+                  ]}
+                  placeholder="e.g., Closed on public holidays"
+                  placeholderTextColor={theme.colors.textSecondary}
+                  value={businessData.hours.publicHolidayNotes}
+                  onChangeText={text =>
+                    setBusinessData(prev => ({
+                      ...prev,
+                      hours: {...prev.hours, publicHolidayNotes: text},
+                    }))
+                  }
+                />
+              </View>
+
+              {/* 24x7 Toggle */}
+              <View style={styles.toggleContainer}>
+                <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                  24/7 Operation
+                </Text>
+                <TouchableOpacity
+                  style={[
+                    styles.toggleButton,
+                    {
+                      backgroundColor: businessData.hours.is24x7
+                        ? theme.colors.primary
+                        : theme.colors.border,
+                    },
+                  ]}
+                  onPress={() =>
+                    setBusinessData(prev => ({
+                      ...prev,
+                      hours: {...prev.hours, is24x7: !prev.hours.is24x7},
+                    }))
+                  }>
+                  <View
+                    style={[
+                      styles.toggleThumb,
+                      {
+                        transform: [
+                          {translateX: businessData.hours.is24x7 ? 20 : 0},
+                        ],
+                      },
+                    ]}
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+
             <TouchableOpacity
               style={[
                 styles.imageUploadButton,
                 {borderColor: theme.colors.border},
               ]}
-              onPress={handleImageUpload}>
-              <Icon name="add-a-photo" size={32} color={theme.colors.primary} />
-              <Text
-                style={[styles.imageUploadText, {color: theme.colors.text}]}>
-                Add Business Photos
-              </Text>
-              <Text
-                style={[
-                  styles.imageUploadSubtext,
-                  {color: theme.colors.textSecondary},
-                ]}>
-                Upload photos to showcase your business
-              </Text>
+              onPress={handleImageUpload}
+              disabled={isProcessing}>
+              {isProcessing ? (
+                <View style={styles.uploadingContainer}>
+                  <ActivityIndicator
+                    size="small"
+                    color={theme.colors.primary}
+                  />
+                  <Text
+                    style={[
+                      styles.uploadingText,
+                      {color: theme.colors.primary},
+                    ]}>
+                    Uploading...
+                  </Text>
+                </View>
+              ) : (
+                <>
+                  <Icon
+                    name="add-a-photo"
+                    size={32}
+                    color={theme.colors.primary}
+                  />
+                  <Text
+                    style={[
+                      styles.imageUploadText,
+                      {color: theme.colors.text},
+                    ]}>
+                    Add Business Photos
+                  </Text>
+                  <Text
+                    style={[
+                      styles.imageUploadSubtext,
+                      {color: theme.colors.textSecondary},
+                    ]}>
+                    Upload photos to showcase your business
+                  </Text>
+                </>
+              )}
             </TouchableOpacity>
+
+            {/* Gallery Display */}
+            {businessData.gallery.length > 0 && (
+              <View style={styles.inputGroup}>
+                <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                  Uploaded Photos
+                </Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={styles.galleryContainer}>
+                  {businessData.gallery.map((imageUrl, index) => (
+                    <View key={index} style={styles.galleryItem}>
+                      <Image
+                        source={{uri: imageUrl}}
+                        style={styles.galleryImage}
+                      />
+                      <TouchableOpacity
+                        style={styles.removeImageButton}
+                        onPress={() => {
+                          setBusinessData(prev => ({
+                            ...prev,
+                            gallery: prev.gallery.filter((_, i) => i !== index),
+                          }));
+                        }}>
+                        <Icon name="close" size={16} color="#FFFFFF" />
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+                </ScrollView>
+              </View>
+            )}
+
+            {/* Social Links */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                Social Media Links
+              </Text>
+
+              <View style={styles.socialLinksContainer}>
+                <View style={styles.socialLinkItem}>
+                  <Text
+                    style={[
+                      styles.socialLinkLabel,
+                      {color: theme.colors.textSecondary},
+                    ]}>
+                    Facebook
+                  </Text>
+                  <TextInput
+                    style={[
+                      styles.textInput,
+                      {
+                        backgroundColor: theme.colors.background,
+                        color: theme.colors.text,
+                        borderColor: theme.colors.border,
+                      },
+                    ]}
+                    placeholder="Facebook URL"
+                    placeholderTextColor={theme.colors.textSecondary}
+                    value={businessData.socialLinks.facebook}
+                    onChangeText={text =>
+                      setBusinessData(prev => ({
+                        ...prev,
+                        socialLinks: {...prev.socialLinks, facebook: text},
+                      }))
+                    }
+                  />
+                </View>
+
+                <View style={styles.socialLinkItem}>
+                  <Text
+                    style={[
+                      styles.socialLinkLabel,
+                      {color: theme.colors.textSecondary},
+                    ]}>
+                    Instagram
+                  </Text>
+                  <TextInput
+                    style={[
+                      styles.textInput,
+                      {
+                        backgroundColor: theme.colors.background,
+                        color: theme.colors.text,
+                        borderColor: theme.colors.border,
+                      },
+                    ]}
+                    placeholder="Instagram URL"
+                    placeholderTextColor={theme.colors.textSecondary}
+                    value={businessData.socialLinks.instagram}
+                    onChangeText={text =>
+                      setBusinessData(prev => ({
+                        ...prev,
+                        socialLinks: {...prev.socialLinks, instagram: text},
+                      }))
+                    }
+                  />
+                </View>
+
+                <View style={styles.socialLinkItem}>
+                  <Text
+                    style={[
+                      styles.socialLinkLabel,
+                      {color: theme.colors.textSecondary},
+                    ]}>
+                    LinkedIn
+                  </Text>
+                  <TextInput
+                    style={[
+                      styles.textInput,
+                      {
+                        backgroundColor: theme.colors.background,
+                        color: theme.colors.text,
+                        borderColor: theme.colors.border,
+                      },
+                    ]}
+                    placeholder="LinkedIn URL"
+                    placeholderTextColor={theme.colors.textSecondary}
+                    value={businessData.socialLinks.linkedin}
+                    onChangeText={text =>
+                      setBusinessData(prev => ({
+                        ...prev,
+                        socialLinks: {...prev.socialLinks, linkedin: text},
+                      }))
+                    }
+                  />
+                </View>
+              </View>
+            </View>
+
+            {/* Intro Video */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                Intro Video URL (Optional)
+              </Text>
+              <TextInput
+                style={[
+                  styles.textInput,
+                  {
+                    backgroundColor: theme.colors.background,
+                    color: theme.colors.text,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+                placeholder="https://www.youtube.com/watch?v=..."
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.introVideo}
+                onChangeText={text =>
+                  setBusinessData(prev => ({...prev, introVideo: text}))
+                }
+                keyboardType="url"
+              />
+            </View>
+
+            {/* Service Areas */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                Service Areas
+              </Text>
+              <TextInput
+                style={[
+                  styles.textInput,
+                  {
+                    backgroundColor: theme.colors.background,
+                    color: theme.colors.text,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+                placeholder="e.g., Melbourne CBD, Docklands (comma separated)"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.serviceAreas.join(', ')}
+                onChangeText={text =>
+                  setBusinessData(prev => ({
+                    ...prev,
+                    serviceAreas: text
+                      .split(',')
+                      .map(area => area.trim())
+                      .filter(area => area),
+                  }))
+                }
+              />
+            </View>
+
+            {/* Keywords */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                Keywords & Tags
+              </Text>
+              <TextInput
+                style={[
+                  styles.textInput,
+                  {
+                    backgroundColor: theme.colors.background,
+                    color: theme.colors.text,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+                placeholder="e.g., restaurant, homemade, fresh food (comma separated)"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.keywords.join(', ')}
+                onChangeText={text =>
+                  setBusinessData(prev => ({
+                    ...prev,
+                    keywords: text
+                      .split(',')
+                      .map(keyword => keyword.trim())
+                      .filter(keyword => keyword),
+                  }))
+                }
+              />
+            </View>
+
+            {/* Services */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                Services Offered
+              </Text>
+              <TextInput
+                style={[
+                  styles.textInput,
+                  {
+                    backgroundColor: theme.colors.background,
+                    color: theme.colors.text,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+                placeholder="e.g., Dine-in, Takeaway, Catering (comma separated)"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.services.join(', ')}
+                onChangeText={text =>
+                  setBusinessData(prev => ({
+                    ...prev,
+                    services: text
+                      .split(',')
+                      .map(service => service.trim())
+                      .filter(service => service),
+                  }))
+                }
+              />
+            </View>
+
+            {/* Payment Methods */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                Payment Methods
+              </Text>
+              <TextInput
+                style={[
+                  styles.textInput,
+                  {
+                    backgroundColor: theme.colors.background,
+                    color: theme.colors.text,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+                placeholder="e.g., Cash, Credit Card, EFTPOS (comma separated)"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.paymentMethods.join(', ')}
+                onChangeText={text =>
+                  setBusinessData(prev => ({
+                    ...prev,
+                    paymentMethods: text
+                      .split(',')
+                      .map(method => method.trim())
+                      .filter(method => method),
+                  }))
+                }
+              />
+            </View>
+
+            {/* Certifications */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                Certifications
+              </Text>
+              <TextInput
+                style={[
+                  styles.textInput,
+                  {
+                    backgroundColor: theme.colors.background,
+                    color: theme.colors.text,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+                placeholder="e.g., Food Safety Certified (comma separated)"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.certifications.join(', ')}
+                onChangeText={text =>
+                  setBusinessData(prev => ({
+                    ...prev,
+                    certifications: text
+                      .split(',')
+                      .map(cert => cert.trim())
+                      .filter(cert => cert),
+                  }))
+                }
+              />
+            </View>
+
+            {/* Promotions */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                Promotions & Special Offers
+              </Text>
+              <TextInput
+                style={[
+                  styles.textAreaInput,
+                  {
+                    backgroundColor: theme.colors.background,
+                    color: theme.colors.text,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+                placeholder="e.g., Happy hour from 5pm to 7pm every Friday!"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.promotions}
+                onChangeText={text =>
+                  setBusinessData(prev => ({...prev, promotions: text}))
+                }
+                multiline
+                numberOfLines={3}
+                textAlignVertical="top"
+              />
+            </View>
           </View>
 
           {/* Listing Plans Section */}
@@ -788,6 +1918,8 @@ Thank you for joining Punjabi Pages community.`,
 
       {renderCategoryModal()}
       {renderSubcategoryModal()}
+      {renderHoursModal()}
+      {renderTimePickerModal()}
     </SafeAreaView>
   );
 };
@@ -850,9 +1982,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   inputLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 8,
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 10,
   },
   textInput: {
     borderWidth: 1,
@@ -1041,7 +2173,7 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'flex-end',
+    justifyContent: 'center',
   },
   modalContent: {
     borderTopLeftRadius: 20,
@@ -1069,6 +2201,182 @@ const styles = StyleSheet.create({
   categoryText: {
     fontSize: 16,
     marginLeft: 12,
+  },
+  rowInputs: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  galleryContainer: {
+    marginTop: 10,
+  },
+  galleryItem: {
+    position: 'relative',
+    marginRight: 10,
+  },
+  galleryImage: {
+    width: 80,
+    height: 80,
+    borderRadius: 8,
+  },
+  removeImageButton: {
+    position: 'absolute',
+    top: -5,
+    right: -5,
+    backgroundColor: '#FF4444',
+    borderRadius: 12,
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  socialLinksContainer: {
+    gap: 15,
+  },
+  socialLinkItem: {
+    marginBottom: 10,
+  },
+  socialLinkLabel: {
+    fontSize: 14,
+    marginBottom: 5,
+  },
+  inputSubtext: {
+    fontSize: 14,
+    marginBottom: 15,
+    opacity: 0.8,
+  },
+  hoursContainer: {
+    marginTop: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.02)',
+    borderRadius: 12,
+    paddingVertical: 8,
+    marginHorizontal: 4,
+  },
+  hoursRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  dayLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    minWidth: 80,
+  },
+  hoursInputs: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+    marginLeft: 20,
+  },
+  hoursInputContainer: {
+    flex: 1,
+    maxWidth: 100,
+  },
+  hoursTextInput: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    fontSize: 16,
+    borderWidth: 1,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hoursTextInputText: {
+    fontSize: 16,
+    fontWeight: '500',
+    textAlign: 'center',
+  },
+  hoursSeparator: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginHorizontal: 8,
+  },
+  toggleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 15,
+  },
+  toggleButton: {
+    width: 50,
+    height: 30,
+    borderRadius: 15,
+    padding: 2,
+  },
+  toggleThumb: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: '#FFFFFF',
+  },
+  modalBody: {
+    padding: 20,
+  },
+  timeInputContainer: {
+    gap: 20,
+  },
+  timeInput: {
+    gap: 8,
+  },
+  timeLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  timeInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
+  timeTextInput: {
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    fontSize: 16,
+    borderWidth: 0,
+  },
+  timePickerIcon: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+  },
+  modalActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 20,
+    gap: 10,
+  },
+  modalButton: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  modalButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  uploadingContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  uploadingText: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginTop: 8,
+  },
+  timePickerWrapper: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  timePicker: {
+    width: 200,
+    height: 150,
   },
 });
 

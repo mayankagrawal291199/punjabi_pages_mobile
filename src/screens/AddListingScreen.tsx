@@ -18,7 +18,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../contexts/ThemeContext';
 import { COLORS, SIZES, SHADOWS, ANIMATIONS, TYPESIZES } from '../constants/theme';
-import { categories, Category, SubCategory, getCategoryById, getSubcategoriesByCategoryId } from '../constants/categories';
+import Request from '../api/Request';
 
 interface AddListingScreenProps {
   navigation: any;
@@ -48,6 +48,61 @@ interface BusinessData {
   email: string;
   website: string;
   images: string[];
+  abn: string;
+  establishedYear: number;
+  contactPerson: string;
+  alternateContacts: {
+    phone: string;
+    email: string;
+  };
+  addressDetails: {
+    street: string;
+    city: string;
+    state: string;
+    postcode: string;
+  };
+  location: {
+    type: string;
+    coordinates: number[];
+  };
+  serviceAreas: string[];
+  hours: {
+    monday: { open: string; close: string };
+    tuesday: { open: string; close: string };
+    wednesday: { open: string; close: string };
+    thursday: { open: string; close: string };
+    friday: { open: string; close: string };
+    saturday: { open: string; close: string };
+    sunday: { open: string; close: string };
+    publicHolidayNotes: string;
+    is24x7: boolean;
+  };
+  logoUrl: string;
+  gallery: string[];
+  introVideo: string;
+  socialLinks: {
+    facebook: string;
+    instagram: string;
+    linkedin: string;
+    others: string[];
+  };
+  keywords: string[];
+  services: string[];
+  paymentMethods: string[];
+  certifications: string[];
+  promotions: string;
+}
+
+interface APICategory {
+  category: string;
+  subcategories: string[];
+}
+
+interface CategoriesResponse {
+  success: boolean;
+  data: {
+    categories: APICategory[];
+  };
 }
 
 const AddListingScreen: React.FC<AddListingScreenProps> = ({ navigation }) => {
@@ -63,17 +118,88 @@ const AddListingScreen: React.FC<AddListingScreenProps> = ({ navigation }) => {
     email: '',
     website: '',
     images: [],
+    abn: '',
+    establishedYear: 2024,
+    contactPerson: '',
+    alternateContacts: {
+      phone: '',
+      email: '',
+    },
+    addressDetails: {
+      street: '',
+      city: '',
+      state: '',
+      postcode: '',
+    },
+    location: {
+      type: 'Point',
+      coordinates: [144.9631, -37.8136],
+    },
+    serviceAreas: [],
+    hours: {
+      monday: { open: '', close: '' },
+      tuesday: { open: '', close: '' },
+      wednesday: { open: '', close: '' },
+      thursday: { open: '', close: '' },
+      friday: { open: '', close: '' },
+      saturday: { open: '', close: '' },
+      sunday: { open: '', close: '' },
+      publicHolidayNotes: '',
+      is24x7: false,
+    },
+    logoUrl: '',
+    gallery: [],
+    introVideo: '',
+    socialLinks: {
+      facebook: '',
+      instagram: '',
+      linkedin: '',
+      others: [],
+    },
+    keywords: [],
+    services: [],
+    paymentMethods: [],
+    certifications: [],
+    promotions: '',
   });
   const [isProcessing, setIsProcessing] = useState(false);
   const [agreeToTerms, setAgreeToTerms] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [showSubcategoryModal, setShowSubcategoryModal] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
-  const [selectedSubcategory, setSelectedSubcategory] = useState<SubCategory | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<APICategory | null>(null);
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
+  const [categories, setCategories] = useState<APICategory[]>([]);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(false);
+  const [showHoursModal, setShowHoursModal] = useState(false);
+  const [selectedDay, setSelectedDay] = useState<string>('');
+  const [tempHours, setTempHours] = useState<string>('');
+  const [showFeaturesModal, setShowFeaturesModal] = useState(false);
+  const [showServicesModal, setShowServicesModal] = useState(false);
+  const [showPaymentMethodsModal, setShowPaymentMethodsModal] = useState(false);
+  const [showCertificationsModal, setShowCertificationsModal] = useState(false);
+  const [showKeywordsModal, setShowKeywordsModal] = useState(false);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
   const scaleAnim = useRef(new Animated.Value(0.8)).current;
+
+  const daysOfWeek = [
+    { key: 'monday', label: 'Monday' },
+    { key: 'tuesday', label: 'Tuesday' },
+    { key: 'wednesday', label: 'Wednesday' },
+    { key: 'thursday', label: 'Thursday' },
+    { key: 'friday', label: 'Friday' },
+    { key: 'saturday', label: 'Saturday' },
+    { key: 'sunday', label: 'Sunday' },
+  ];
+
+  const quickHoursOptions = [
+    '9:00 AM - 5:00 PM',
+    '10:00 AM - 6:00 PM',
+    '8:00 AM - 8:00 PM',
+    '24 Hours',
+    'Closed',
+  ];
 
   const listingPlans: ListingPlan[] = [
     {
@@ -138,6 +264,27 @@ const AddListingScreen: React.FC<AddListingScreenProps> = ({ navigation }) => {
     },
   ];
 
+  // Fetch categories from API
+  const fetchCategories = async () => {
+    setIsLoadingCategories(true);
+    try {
+      const response = await Request.get('businesses/categories');
+      console.log('Categories response:', response);
+      
+      if (response && response.success && response.data && response.data.categories) {
+        setCategories(response.data.categories);
+      } else {
+        console.error('Invalid categories response:', response);
+        Alert.alert('Error', 'Failed to load categories. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      Alert.alert('Error', 'Failed to load categories. Please try again.');
+    } finally {
+      setIsLoadingCategories(false);
+    }
+  };
+
   useEffect(() => {
     const entranceAnimation = Animated.parallel([
       Animated.timing(fadeAnim, {
@@ -160,11 +307,14 @@ const AddListingScreen: React.FC<AddListingScreenProps> = ({ navigation }) => {
     ]);
 
     entranceAnimation.start();
+    
+    // Fetch categories when component mounts
+    fetchCategories();
   }, []);
 
   const handlePayment = async () => {
-    if (!businessData.name || !businessData.category || !businessData.address) {
-      Alert.alert('Missing Information', 'Please fill in all required fields (Name, Category, Address)');
+    if (!businessData.name || !businessData.category || !businessData.subcategory || !businessData.address) {
+      Alert.alert('Missing Information', 'Please fill in all required fields (Name, Category, Subcategory, Address)');
       return;
     }
 
@@ -189,8 +339,8 @@ Thank you for joining Punjabi Pages community.`,
   };
 
   const handleFreeListing = () => {
-    if (!businessData.name || !businessData.category || !businessData.address) {
-      Alert.alert('Missing Information', 'Please fill in all required fields (Name, Category, Address)');
+    if (!businessData.name || !businessData.category || !businessData.subcategory || !businessData.address) {
+      Alert.alert('Missing Information', 'Please fill in all required fields (Name, Category, Subcategory, Address)');
       return;
     }
 
@@ -201,16 +351,16 @@ Thank you for joining Punjabi Pages community.`,
     );
   };
 
-  const handleCategorySelect = (category: Category) => {
+  const handleCategorySelect = (category: APICategory) => {
     setSelectedCategory(category);
-    setBusinessData(prev => ({ ...prev, category: category.name, subcategory: '' }));
+    setBusinessData(prev => ({ ...prev, category: category.category, subcategory: '' }));
     setSelectedSubcategory(null);
     setShowCategoryModal(false);
   };
 
-  const handleSubcategorySelect = (subcategory: SubCategory) => {
+  const handleSubcategorySelect = (subcategory: string) => {
     setSelectedSubcategory(subcategory);
-    setBusinessData(prev => ({ ...prev, subcategory: subcategory.name }));
+    setBusinessData(prev => ({ ...prev, subcategory: subcategory }));
     setShowSubcategoryModal(false);
   };
 
@@ -219,11 +369,154 @@ Thank you for joining Punjabi Pages community.`,
       'Add Photos',
       'Choose how you want to add photos',
       [
-        { text: 'Camera', onPress: () => console.log('Camera selected') },
-        { text: 'Gallery', onPress: () => console.log('Gallery selected') },
+        { 
+          text: 'Camera', 
+          onPress: () => {
+            launchCamera({
+              mediaType: 'photo',
+              quality: 0.8,
+              includeBase64: false,
+            }, (response) => {
+              if (response.assets && response.assets[0]) {
+                uploadImage(response.assets[0]);
+              }
+            });
+          }
+        },
+        { 
+          text: 'Gallery', 
+          onPress: () => {
+            launchImageLibrary({
+              mediaType: 'photo',
+              quality: 0.8,
+              includeBase64: false,
+            }, (response) => {
+              if (response.assets && response.assets[0]) {
+                uploadImage(response.assets[0]);
+              }
+            });
+          }
+        },
         { text: 'Cancel', style: 'cancel' },
       ]
     );
+  };
+
+  const uploadImage = async (imageAsset: any) => {
+    try {
+      setIsProcessing(true);
+      
+      const formData = new FormData();
+      formData.append('files', {
+        uri: imageAsset.uri,
+        type: imageAsset.type || 'image/jpeg',
+        name: imageAsset.fileName || 'image.jpg',
+      } as any);
+
+      const response = await Request.post('upload', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      if (response && response.urls && response.urls[0]) {
+        setBusinessData(prev => ({
+          ...prev,
+          gallery: [...prev.gallery, response.urls[0]],
+        }));
+        Alert.alert('Success', 'Image uploaded successfully!');
+      } else {
+        Alert.alert('Error', 'Failed to upload image');
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      Alert.alert('Error', 'Failed to upload image. Please try again.');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleHoursEdit = (day: string) => {
+    setSelectedDay(day);
+    const dayHours = businessData.hours[day as keyof typeof businessData.hours];
+    setTempHours(dayHours ? `${dayHours.open} - ${dayHours.close}` : '');
+    setShowHoursModal(true);
+  };
+
+  const saveHours = () => {
+    const [open, close] = tempHours.split(' - ');
+    setBusinessData(prev => ({
+      ...prev,
+      hours: {
+        ...prev.hours,
+        [selectedDay]: { open: open || '', close: close || '' },
+      },
+    }));
+    setShowHoursModal(false);
+  };
+
+  const addFeature = (feature: string) => {
+    if (feature.trim() && !businessData.features.includes(feature.trim())) {
+      setBusinessData(prev => ({
+        ...prev,
+        features: [...prev.features, feature.trim()],
+      }));
+    }
+  };
+
+  const removeFeature = (feature: string) => {
+    setBusinessData(prev => ({
+      ...prev,
+      features: prev.features.filter(f => f !== feature),
+    }));
+  };
+
+  const addService = (service: string) => {
+    if (service.trim() && !businessData.services.includes(service.trim())) {
+      setBusinessData(prev => ({
+        ...prev,
+        services: [...prev.services, service.trim()],
+      }));
+    }
+  };
+
+  const removeService = (service: string) => {
+    setBusinessData(prev => ({
+      ...prev,
+      services: prev.services.filter(s => s !== service),
+    }));
+  };
+
+  const addPaymentMethod = (method: string) => {
+    if (method.trim() && !businessData.paymentMethods.includes(method.trim())) {
+      setBusinessData(prev => ({
+        ...prev,
+        paymentMethods: [...prev.paymentMethods, method.trim()],
+      }));
+    }
+  };
+
+  const removePaymentMethod = (method: string) => {
+    setBusinessData(prev => ({
+      ...prev,
+      paymentMethods: prev.paymentMethods.filter(m => m !== method),
+    }));
+  };
+
+  const addCertification = (cert: string) => {
+    if (cert.trim() && !businessData.certifications.includes(cert.trim())) {
+      setBusinessData(prev => ({
+        ...prev,
+        certifications: [...prev.certifications, cert.trim()],
+      }));
+    }
+  };
+
+  const removeCertification = (cert: string) => {
+    setBusinessData(prev => ({
+      ...prev,
+      certifications: prev.certifications.filter(c => c !== cert),
+    }));
   };
 
   const renderPlanCard = (plan: ListingPlan) => {
@@ -326,25 +619,33 @@ Thank you for joining Punjabi Pages community.`,
             </TouchableOpacity>
           </View>
           
-          <FlatList
-            data={categories}
-            keyExtractor={(item) => item.id}
-            style={styles.categoryModalList}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={styles.categoryModalItem}
-                onPress={() => handleCategorySelect(item)}
-              >
-                <View style={[styles.categoryModalIcon, { backgroundColor: `${item.color}20` }]}>
-                  <Icon name={item.icon} size={TYPESIZES.iconLarge} color={item.color} />
-                </View>
-                <View style={styles.categoryModalInfo}>
-                  <Text style={[styles.categoryModalName, { color: theme.colors.text }]}>{item.name}</Text>
-                  <Text style={[styles.categoryModalDesc, { color: theme.colors.textSecondary }]}>{item.description}</Text>
-                </View>
-              </TouchableOpacity>
-            )}
-          />
+          {isLoadingCategories ? (
+            <View style={styles.loadingContainer}>
+              <Text style={[styles.loadingText, { color: theme.colors.text }]}>Loading categories...</Text>
+            </View>
+          ) : (
+            <FlatList
+              data={categories}
+              keyExtractor={(item) => item.category}
+              style={styles.categoryModalList}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={styles.categoryModalItem}
+                  onPress={() => handleCategorySelect(item)}
+                >
+                  <View style={[styles.categoryModalIcon, { backgroundColor: `${theme.colors.primary}20` }]}>
+                    <Icon name="category" size={TYPESIZES.iconLarge} color={theme.colors.primary} />
+                  </View>
+                  <View style={styles.categoryModalInfo}>
+                    <Text style={[styles.categoryModalName, { color: theme.colors.text }]}>{item.category}</Text>
+                    <Text style={[styles.categoryModalDesc, { color: theme.colors.textSecondary }]}>
+                      {item.subcategories.length} subcategories available
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              )}
+            />
+          )}
         </View>
       </View>
     </Modal>
@@ -367,18 +668,206 @@ Thank you for joining Punjabi Pages community.`,
           </View>
           
           <FlatList
-            data={selectedCategory ? getSubcategoriesByCategoryId(selectedCategory.id) : []}
-            keyExtractor={(item) => item.id}
+            data={selectedCategory ? selectedCategory.subcategories : []}
+            keyExtractor={(item) => item}
             renderItem={({ item }) => (
               <TouchableOpacity
                 style={styles.subcategoryModalItem}
                 onPress={() => handleSubcategorySelect(item)}
               >
-                <Text style={[styles.subcategoryModalName, { color: theme.colors.text }]}>{item.name}</Text>
+                <Text style={[styles.subcategoryModalName, { color: theme.colors.text }]}>{item}</Text>
                 <Icon name="chevron-right" size={TYPESIZES.iconMedium} color={theme.colors.textSecondary} />
               </TouchableOpacity>
             )}
           />
+        </View>
+      </View>
+    </Modal>
+  );
+
+  const renderHoursModal = () => (
+    <Modal
+      visible={showHoursModal}
+      transparent
+      animationType="slide"
+      onRequestClose={() => setShowHoursModal(false)}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={[styles.modalContent, { backgroundColor: theme.colors.surface }]}>
+          <View style={styles.modalHeader}>
+            <Text style={[styles.modalTitle, { color: theme.colors.text }]}>
+              Edit {selectedDay.charAt(0).toUpperCase() + selectedDay.slice(1)} Hours
+            </Text>
+            <TouchableOpacity onPress={() => setShowHoursModal(false)}>
+              <Icon name="close" size={TYPESIZES.iconLarge} color={theme.colors.text} />
+            </TouchableOpacity>
+          </View>
+          
+          <View style={styles.modalBody}>
+            <TextInput
+              style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+              placeholder="e.g., 9:00 AM - 5:00 PM"
+              placeholderTextColor={theme.colors.textSecondary}
+              value={tempHours}
+              onChangeText={setTempHours}
+            />
+            
+            <View style={styles.quickHours}>
+              <Text style={[styles.quickHoursTitle, { color: theme.colors.text }]}>Quick Options:</Text>
+              {quickHoursOptions.map(hours => (
+                <TouchableOpacity
+                  key={hours}
+                  style={[styles.quickHoursButton, { backgroundColor: theme.colors.primaryLight }]}
+                  onPress={() => setTempHours(hours)}
+                >
+                  <Text style={[styles.quickHoursText, { color: theme.colors.primary }]}>{hours}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+          
+          <View style={styles.modalFooter}>
+            <TouchableOpacity
+              style={[styles.modalButton, { backgroundColor: theme.colors.textSecondary }]}
+              onPress={() => setShowHoursModal(false)}
+            >
+              <Text style={[styles.modalButtonText, { color: '#FFFFFF' }]}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.modalButton, { backgroundColor: theme.colors.primary }]}
+              onPress={saveHours}
+            >
+              <Text style={[styles.modalButtonText, { color: '#FFFFFF' }]}>Save</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+
+  const renderFeaturesModal = () => (
+    <Modal
+      visible={showFeaturesModal}
+      transparent
+      animationType="slide"
+      onRequestClose={() => setShowFeaturesModal(false)}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={[styles.modalContent, { backgroundColor: theme.colors.surface }]}>
+          <View style={styles.modalHeader}>
+            <Text style={[styles.modalTitle, { color: theme.colors.text }]}>Add Feature</Text>
+            <TouchableOpacity onPress={() => setShowFeaturesModal(false)}>
+              <Icon name="close" size={TYPESIZES.iconLarge} color={theme.colors.text} />
+            </TouchableOpacity>
+          </View>
+          
+          <View style={styles.modalBody}>
+            <TextInput
+              style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+              placeholder="Enter feature or amenity"
+              placeholderTextColor={theme.colors.textSecondary}
+              onSubmitEditing={(e) => {
+                addFeature(e.nativeEvent.text);
+                setShowFeaturesModal(false);
+              }}
+            />
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+
+  const renderServicesModal = () => (
+    <Modal
+      visible={showServicesModal}
+      transparent
+      animationType="slide"
+      onRequestClose={() => setShowServicesModal(false)}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={[styles.modalContent, { backgroundColor: theme.colors.surface }]}>
+          <View style={styles.modalHeader}>
+            <Text style={[styles.modalTitle, { color: theme.colors.text }]}>Add Service</Text>
+            <TouchableOpacity onPress={() => setShowServicesModal(false)}>
+              <Icon name="close" size={TYPESIZES.iconLarge} color={theme.colors.text} />
+            </TouchableOpacity>
+          </View>
+          
+          <View style={styles.modalBody}>
+            <TextInput
+              style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+              placeholder="Enter service offered"
+              placeholderTextColor={theme.colors.textSecondary}
+              onSubmitEditing={(e) => {
+                addService(e.nativeEvent.text);
+                setShowServicesModal(false);
+              }}
+            />
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+
+  const renderPaymentMethodsModal = () => (
+    <Modal
+      visible={showPaymentMethodsModal}
+      transparent
+      animationType="slide"
+      onRequestClose={() => setShowPaymentMethodsModal(false)}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={[styles.modalContent, { backgroundColor: theme.colors.surface }]}>
+          <View style={styles.modalHeader}>
+            <Text style={[styles.modalTitle, { color: theme.colors.text }]}>Add Payment Method</Text>
+            <TouchableOpacity onPress={() => setShowPaymentMethodsModal(false)}>
+              <Icon name="close" size={TYPESIZES.iconLarge} color={theme.colors.text} />
+            </TouchableOpacity>
+          </View>
+          
+          <View style={styles.modalBody}>
+            <TextInput
+              style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+              placeholder="Enter payment method"
+              placeholderTextColor={theme.colors.textSecondary}
+              onSubmitEditing={(e) => {
+                addPaymentMethod(e.nativeEvent.text);
+                setShowPaymentMethodsModal(false);
+              }}
+            />
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+
+  const renderCertificationsModal = () => (
+    <Modal
+      visible={showCertificationsModal}
+      transparent
+      animationType="slide"
+      onRequestClose={() => setShowCertificationsModal(false)}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={[styles.modalContent, { backgroundColor: theme.colors.surface }]}>
+          <View style={styles.modalHeader}>
+            <Text style={[styles.modalTitle, { color: theme.colors.text }]}>Add Certification</Text>
+            <TouchableOpacity onPress={() => setShowCertificationsModal(false)}>
+              <Icon name="close" size={TYPESIZES.iconLarge} color={theme.colors.text} />
+            </TouchableOpacity>
+          </View>
+          
+          <View style={styles.modalBody}>
+            <TextInput
+              style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+              placeholder="Enter certification"
+              placeholderTextColor={theme.colors.textSecondary}
+              onSubmitEditing={(e) => {
+                addCertification(e.nativeEvent.text);
+                setShowCertificationsModal(false);
+              }}
+            />
+          </View>
         </View>
       </View>
     </Modal>
@@ -526,6 +1015,137 @@ Thank you for joining Punjabi Pages community.`,
               />
             </View>
 
+            {/* ABN */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: theme.colors.text }]}>ABN (Optional)</Text>
+              <TextInput
+                style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+                placeholder="Enter your ABN"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.abn}
+                onChangeText={(text) => setBusinessData(prev => ({ ...prev, abn: text }))}
+                keyboardType="numeric"
+              />
+            </View>
+
+            {/* Established Year */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Established Year</Text>
+              <TextInput
+                style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+                placeholder="e.g., 2015"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.establishedYear.toString()}
+                onChangeText={(text) => setBusinessData(prev => ({ ...prev, establishedYear: parseInt(text) || 2024 }))}
+                keyboardType="numeric"
+              />
+            </View>
+
+            {/* Contact Person */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Contact Person</Text>
+              <TextInput
+                style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+                placeholder="Enter contact person name"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.contactPerson}
+                onChangeText={(text) => setBusinessData(prev => ({ ...prev, contactPerson: text }))}
+              />
+            </View>
+
+            {/* Alternate Contacts */}
+            <View style={styles.rowInputs}>
+              <View style={[styles.inputGroup, { flex: 1, marginRight: TYPESIZES.small }]}>
+                <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Alternate Phone</Text>
+                <TextInput
+                  style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+                  placeholder="Alternate phone"
+                  placeholderTextColor={theme.colors.textSecondary}
+                  value={businessData.alternateContacts.phone}
+                  onChangeText={(text) => setBusinessData(prev => ({ 
+                    ...prev, 
+                    alternateContacts: { ...prev.alternateContacts, phone: text }
+                  }))}
+                  keyboardType="phone-pad"
+                />
+              </View>
+              
+              <View style={[styles.inputGroup, { flex: 1, marginLeft: TYPESIZES.small }]}>
+                <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Alternate Email</Text>
+                <TextInput
+                  style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+                  placeholder="Alternate email"
+                  placeholderTextColor={theme.colors.textSecondary}
+                  value={businessData.alternateContacts.email}
+                  onChangeText={(text) => setBusinessData(prev => ({ 
+                    ...prev, 
+                    alternateContacts: { ...prev.alternateContacts, email: text }
+                  }))}
+                  keyboardType="email-address"
+                />
+              </View>
+            </View>
+
+            {/* Address Details */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Street Address</Text>
+              <TextInput
+                style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+                placeholder="Enter street address"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.addressDetails.street}
+                onChangeText={(text) => setBusinessData(prev => ({ 
+                  ...prev, 
+                  addressDetails: { ...prev.addressDetails, street: text }
+                }))}
+              />
+            </View>
+
+            <View style={styles.rowInputs}>
+              <View style={[styles.inputGroup, { flex: 1, marginRight: TYPESIZES.small }]}>
+                <Text style={[styles.inputLabel, { color: theme.colors.text }]}>City</Text>
+                <TextInput
+                  style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+                  placeholder="Enter city"
+                  placeholderTextColor={theme.colors.textSecondary}
+                  value={businessData.addressDetails.city}
+                  onChangeText={(text) => setBusinessData(prev => ({ 
+                    ...prev, 
+                    addressDetails: { ...prev.addressDetails, city: text }
+                  }))}
+                />
+              </View>
+              
+              <View style={[styles.inputGroup, { flex: 1, marginLeft: TYPESIZES.small }]}>
+                <Text style={[styles.inputLabel, { color: theme.colors.text }]}>State</Text>
+                <TextInput
+                  style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+                  placeholder="Enter state"
+                  placeholderTextColor={theme.colors.textSecondary}
+                  value={businessData.addressDetails.state}
+                  onChangeText={(text) => setBusinessData(prev => ({ 
+                    ...prev, 
+                    addressDetails: { ...prev.addressDetails, state: text }
+                  }))}
+                />
+              </View>
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Postcode</Text>
+              <TextInput
+                style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+                placeholder="Enter postcode"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.addressDetails.postcode}
+                onChangeText={(text) => setBusinessData(prev => ({ 
+                  ...prev, 
+                  addressDetails: { ...prev.addressDetails, postcode: text }
+                }))}
+                keyboardType="numeric"
+              />
+            </View>
+
             {/* Description */}
             <View style={styles.inputGroup}>
               <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Business Description</Text>
@@ -553,6 +1173,255 @@ Thank you for joining Punjabi Pages community.`,
                   Upload business photos to attract more customers
                 </Text>
               </TouchableOpacity>
+            </View>
+
+            {/* Gallery Display */}
+            {businessData.gallery.length > 0 && (
+              <View style={styles.inputGroup}>
+                <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Uploaded Photos</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.galleryContainer}>
+                  {businessData.gallery.map((imageUrl, index) => (
+                    <View key={index} style={styles.galleryItem}>
+                      <Image source={{ uri: imageUrl }} style={styles.galleryImage} />
+                      <TouchableOpacity
+                        style={styles.removeImageButton}
+                        onPress={() => {
+                          setBusinessData(prev => ({
+                            ...prev,
+                            gallery: prev.gallery.filter((_, i) => i !== index)
+                          }));
+                        }}
+                      >
+                        <Icon name="close" size={16} color="#FFFFFF" />
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+                </ScrollView>
+              </View>
+            )}
+
+            {/* Social Links */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Social Media Links</Text>
+              
+              <View style={styles.socialLinksContainer}>
+                <View style={styles.socialLinkItem}>
+                  <Text style={[styles.socialLinkLabel, { color: theme.colors.textSecondary }]}>Facebook</Text>
+                  <TextInput
+                    style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+                    placeholder="Facebook URL"
+                    placeholderTextColor={theme.colors.textSecondary}
+                    value={businessData.socialLinks.facebook}
+                    onChangeText={(text) => setBusinessData(prev => ({ 
+                      ...prev, 
+                      socialLinks: { ...prev.socialLinks, facebook: text }
+                    }))}
+                  />
+                </View>
+                
+                <View style={styles.socialLinkItem}>
+                  <Text style={[styles.socialLinkLabel, { color: theme.colors.textSecondary }]}>Instagram</Text>
+                  <TextInput
+                    style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+                    placeholder="Instagram URL"
+                    placeholderTextColor={theme.colors.textSecondary}
+                    value={businessData.socialLinks.instagram}
+                    onChangeText={(text) => setBusinessData(prev => ({ 
+                      ...prev, 
+                      socialLinks: { ...prev.socialLinks, instagram: text }
+                    }))}
+                  />
+                </View>
+                
+                <View style={styles.socialLinkItem}>
+                  <Text style={[styles.socialLinkLabel, { color: theme.colors.textSecondary }]}>LinkedIn</Text>
+                  <TextInput
+                    style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+                    placeholder="LinkedIn URL"
+                    placeholderTextColor={theme.colors.textSecondary}
+                    value={businessData.socialLinks.linkedin}
+                    onChangeText={(text) => setBusinessData(prev => ({ 
+                      ...prev, 
+                      socialLinks: { ...prev.socialLinks, linkedin: text }
+                    }))}
+                  />
+                </View>
+              </View>
+            </View>
+
+            {/* Intro Video */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Intro Video URL (Optional)</Text>
+              <TextInput
+                style={[styles.textInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+                placeholder="https://www.youtube.com/watch?v=..."
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.introVideo}
+                onChangeText={(text) => setBusinessData(prev => ({ ...prev, introVideo: text }))}
+                keyboardType="url"
+              />
+            </View>
+          </View>
+        </Animated.View>
+
+        {/* Business Hours Section */}
+        <Animated.View
+          style={[
+            styles.section,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateY: slideAnim }],
+            },
+          ]}
+        >
+          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Business Hours</Text>
+          <Text style={[styles.sectionSubtitle, { color: theme.colors.textSecondary }]}>
+            Set your business operating hours to help customers know when you're open
+          </Text>
+          
+          <View style={[styles.formContainer, { backgroundColor: theme.colors.surface }]}>
+            {daysOfWeek.map(day => (
+              <TouchableOpacity
+                key={day.key}
+                style={styles.hoursRow}
+                onPress={() => handleHoursEdit(day.key)}
+              >
+                <Text style={[styles.dayLabel, { color: theme.colors.text }]}>
+                  {day.label}
+                </Text>
+                <View style={styles.hoursValue}>
+                  <Text style={[styles.hoursText, { color: theme.colors.textSecondary }]}>
+                    {(() => {
+                      const dayHours = businessData.hours[day.key as keyof typeof businessData.hours];
+                      if (dayHours && dayHours.open && dayHours.close) {
+                        return `${dayHours.open} - ${dayHours.close}`;
+                      }
+                      return 'Closed';
+                    })()}
+                  </Text>
+                  <Icon name="edit" size={16} color={theme.colors.textSecondary} />
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </Animated.View>
+
+        {/* Features & Services Section */}
+        <Animated.View
+          style={[
+            styles.section,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateY: slideAnim }],
+            },
+          ]}
+        >
+          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Features & Services</Text>
+          <Text style={[styles.sectionSubtitle, { color: theme.colors.textSecondary }]}>
+            Add features, services, and other details to help customers find you
+          </Text>
+          
+          <View style={[styles.formContainer, { backgroundColor: theme.colors.surface }]}>
+            {/* Keywords */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Keywords & Tags</Text>
+              <View style={styles.featuresContainer}>
+                {businessData.keywords.map((keyword, index) => (
+                  <View key={index} style={[styles.featureChip, { backgroundColor: theme.colors.primaryLight }]}>
+                    <Text style={[styles.featureText, { color: theme.colors.primary }]}>{keyword}</Text>
+                    <TouchableOpacity onPress={() => removeKeyword(keyword)}>
+                      <Icon name="close" size={16} color={theme.colors.primary} />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+              <TouchableOpacity
+                style={[styles.addButton, { backgroundColor: theme.colors.primary }]}
+                onPress={() => setShowKeywordsModal(true)}
+              >
+                <Icon name="add" size={20} color="#FFFFFF" />
+                <Text style={[styles.addButtonText, { color: '#FFFFFF' }]}>Add Keyword</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Services */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Services Offered</Text>
+              <View style={styles.featuresContainer}>
+                {businessData.services.map((service, index) => (
+                  <View key={index} style={[styles.featureChip, { backgroundColor: theme.colors.primaryLight }]}>
+                    <Text style={[styles.featureText, { color: theme.colors.primary }]}>{service}</Text>
+                    <TouchableOpacity onPress={() => removeService(service)}>
+                      <Icon name="close" size={16} color={theme.colors.primary} />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+              <TouchableOpacity
+                style={[styles.addButton, { backgroundColor: theme.colors.primary }]}
+                onPress={() => setShowServicesModal(true)}
+              >
+                <Icon name="add" size={20} color="#FFFFFF" />
+                <Text style={[styles.addButtonText, { color: '#FFFFFF' }]}>Add Service</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Payment Methods */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Payment Methods</Text>
+              <View style={styles.featuresContainer}>
+                {businessData.paymentMethods.map((method, index) => (
+                  <View key={index} style={[styles.featureChip, { backgroundColor: theme.colors.primaryLight }]}>
+                    <Text style={[styles.featureText, { color: theme.colors.primary }]}>{method}</Text>
+                    <TouchableOpacity onPress={() => removePaymentMethod(method)}>
+                      <Icon name="close" size={16} color={theme.colors.primary} />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+              <TouchableOpacity
+                style={[styles.addButton, { backgroundColor: theme.colors.primary }]}
+                onPress={() => setShowPaymentMethodsModal(true)}
+              >
+                <Icon name="add" size={20} color="#FFFFFF" />
+                <Text style={[styles.addButtonText, { color: '#FFFFFF' }]}>Add Payment Method</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Certifications */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Certifications</Text>
+              <View style={styles.featuresContainer}>
+                {businessData.certifications.map((cert, index) => (
+                  <View key={index} style={[styles.featureChip, { backgroundColor: theme.colors.primaryLight }]}>
+                    <Text style={[styles.featureText, { color: theme.colors.primary }]}>{cert}</Text>
+                    <TouchableOpacity onPress={() => removeCertification(cert)}>
+                      <Icon name="close" size={16} color={theme.colors.primary} />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+              <TouchableOpacity
+                style={[styles.addButton, { backgroundColor: theme.colors.primary }]}
+                onPress={() => setShowCertificationsModal(true)}
+              >
+                <Icon name="add" size={20} color="#FFFFFF" />
+                <Text style={[styles.addButtonText, { color: '#FFFFFF' }]}>Add Certification</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Promotions */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Promotions & Offers</Text>
+              <TextInput
+                style={[styles.textInput, styles.textAreaInput, { backgroundColor: theme.colors.background, color: theme.colors.text }]}
+                placeholder="Describe any current promotions, special offers, or deals..."
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.promotions}
+                onChangeText={(text) => setBusinessData(prev => ({ ...prev, promotions: text }))}
+                multiline
+                numberOfLines={3}
+              />
             </View>
           </View>
         </Animated.View>
@@ -639,6 +1508,11 @@ Thank you for joining Punjabi Pages community.`,
       {/* Modals */}
       {renderCategoryModal()}
       {renderSubcategoryModal()}
+      {renderHoursModal()}
+      {renderFeaturesModal()}
+      {renderServicesModal()}
+      {renderPaymentMethodsModal()}
+      {renderCertificationsModal()}
     </View>
   );
 };
@@ -978,6 +1852,102 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
     borderTopColor: 'transparent',
     marginRight: TYPESIZES.small,
+  },
+  loadingText: {
+    fontSize: TYPESIZES.body1,
+    textAlign: 'center',
+    padding: TYPESIZES.large,
+  },
+  // Hours styles
+  hoursRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: TYPESIZES.medium,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E0E0E0',
+  },
+  dayLabel: {
+    fontSize: TYPESIZES.body1,
+    fontWeight: '600',
+  },
+  hoursValue: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  hoursText: {
+    fontSize: TYPESIZES.body1,
+    marginRight: TYPESIZES.small,
+  },
+  quickHours: {
+    marginTop: TYPESIZES.large,
+  },
+  quickHoursTitle: {
+    fontSize: TYPESIZES.body1,
+    fontWeight: '600',
+    marginBottom: TYPESIZES.small,
+  },
+  quickHoursButton: {
+    paddingHorizontal: TYPESIZES.medium,
+    paddingVertical: TYPESIZES.small,
+    borderRadius: TYPESIZES.radiusMedium,
+    marginBottom: TYPESIZES.small,
+  },
+  quickHoursText: {
+    fontSize: TYPESIZES.body2,
+  },
+  // Features and services styles
+  featuresContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: TYPESIZES.small,
+    marginBottom: TYPESIZES.medium,
+  },
+  featureChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: TYPESIZES.medium,
+    paddingVertical: TYPESIZES.small,
+    borderRadius: TYPESIZES.radiusMedium,
+    marginBottom: TYPESIZES.small,
+  },
+  featureText: {
+    fontSize: TYPESIZES.body2,
+    marginRight: TYPESIZES.small,
+  },
+  addButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: TYPESIZES.medium,
+    paddingVertical: TYPESIZES.small,
+    borderRadius: TYPESIZES.radiusMedium,
+  },
+  addButtonText: {
+    fontSize: TYPESIZES.body2,
+    fontWeight: '600',
+    marginLeft: TYPESIZES.small,
+  },
+  // Modal styles
+  modalBody: {
+    padding: TYPESIZES.large,
+  },
+  modalFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: TYPESIZES.large,
+    borderTopWidth: 1,
+    borderTopColor: '#E0E0E0',
+  },
+  modalButton: {
+    flex: 1,
+    paddingVertical: TYPESIZES.medium,
+    borderRadius: TYPESIZES.radiusMedium,
+    alignItems: 'center',
+    marginHorizontal: TYPESIZES.small,
+  },
+  modalButtonText: {
+    fontSize: TYPESIZES.body1,
+    fontWeight: '600',
   },
 });
 

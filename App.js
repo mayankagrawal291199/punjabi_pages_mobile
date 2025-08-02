@@ -10,9 +10,15 @@ import {ThemeProvider} from './src/contexts/ThemeContext';
 import Route from './src/navigation/Route';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
+// Enable debugging in development
+// if (__DEV__) {
+//   const {LogBox} = require('react-native');
+//   LogBox.ignoreLogs(['Warning:']); // Ignore specific warnings if needed
+// }
+
 const App = () => {
   return (
-    <SafeAreaView style={{flex:1}}>
+    <SafeAreaView style={{flex: 1}}>
       <ThemeProvider>
         <Route />
       </ThemeProvider>

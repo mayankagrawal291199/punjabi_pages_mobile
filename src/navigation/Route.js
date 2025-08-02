@@ -49,6 +49,8 @@ import AddListingScreen from '../screens/AddListingScreen';
 import AllListingsScreen from '../screens/AllListingsScreen';
 import CategoriesScreen from '../screens/CategoriesScreen';
 import AccountScreen from '../screens/AccountScreen';
+import EmailVerificationScreen from '../screens/EmailVerificationScreen';
+import ResetPasswordScreen from '../screens/ResetPasswordScreen';
 
 // Location and Cuisine Selection - Commented out (don't exist)
 // import SelectLocation from '../screens/SelectLocation';
@@ -340,6 +342,16 @@ const StackNavigator = () => {
         component={PersonalDetailsScreen}
         options={defaultScreenOptions}
       />
+      <Stack.Screen
+        name="EmailVerificationScreen"
+        component={EmailVerificationScreen}
+        options={defaultScreenOptions}
+      />
+      <Stack.Screen
+        name="ResetPasswordScreen"
+        component={ResetPasswordScreen}
+        options={defaultScreenOptions}
+      />
 
       {/* Main Tab Navigators */}
       <Stack.Screen
@@ -530,10 +542,10 @@ const StackNavigator = () => {
 
 // SplashScreen Wrapper to handle navigation
 const SplashScreenWrapper = ({navigation}) => {
-  const handleSplashComplete = () => {
-    // You can add any logic here to determine where to navigate
-    // For example, check if user is logged in, first time user, etc.
-    navigation.replace('LoginScreen');
+
+  const handleSplashComplete = (targetScreen = 'LoginScreen') => {
+    // Navigate to the target screen based on authentication status
+    navigation.replace(targetScreen);
   };
 
   return <SplashScreen onFinish={handleSplashComplete} />;

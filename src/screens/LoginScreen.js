@@ -13,6 +13,7 @@ import {
   ScrollView,
   Alert,
   Image,
+  ActivityIndicator,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -29,6 +30,11 @@ import {
   IMAGES,
 } from '../utils/AppManager';
 import {useTheme} from '../contexts/ThemeContext';
+import Request from '../api/Request';
+import SecureStorage, {STORAGE_KEYS} from '../utils/storage';
+import {storeAuthData} from '../utils/authUtils';
+// API Request removed - using mock data for now
+// API service removed - using mock data for now
 
 // Animation constants
 const ANIMATIONS = {
@@ -46,8 +52,8 @@ const SIZES = {
 
 export const LoginScreen = ({route, navigation}) => {
   const {theme} = useTheme();
-  const [email, setEmail] = useState('tt@gmail.com');
-  const [password, setPassword] = useState('tt');
+  const [email, setEmail] = useState('techteam.infolanze@gmail.com');
+  const [password, setPassword] = useState('Admin@123');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -138,12 +144,45 @@ export const LoginScreen = ({route, navigation}) => {
       }),
     ]).start();
 
-    // Simulate login API call
-    setTimeout(() => {
+    try {
+      let params = {
+        email: email,
+        password: password
+      };
+      
+      const response = await Request.post('auth/login', params);
+      console.log("responseresponse", response);
+      
+      // Check if login was successful
+      if (response && response.message === "Login successful" && response.token) {
+        // Store authentication token and user data securely
+        await storeAuthData(response.token, response.user);
+        
+        // Show success message
+        Alert.alert(
+          'Success', 
+          'Login successful! Welcome back.',
+          [
+            {
+              text: 'OK',
+              onPress: () => {
+                // Navigate to main app
+                navigation.replace('MainApp');
+              }
+            }
+          ]
+        );
+      } else {
+        // Handle unsuccessful login
+        Alert.alert('Error', response?.message || 'Login failed. Please try again.');
+      }
+      
+    } catch (error) {
+      console.error('Login error:', error);
+      Alert.alert('Error', error.message || 'Login failed. Please try again.');
+    } finally {
       setIsLoading(false);
-      // onLogin();
-      navigation.replace('MainApp');
-    }, 1500);
+    }
   };
 
   const handleSocialLogin = provider => {
@@ -189,7 +228,7 @@ export const LoginScreen = ({route, navigation}) => {
             {/* <PunjabiPagesLogo size={SIZES.logoMedium} showText={false} /> */}
             <Text
               style={[styles.welcomeText, {color: theme.colors.textInverse}]}>
-              Welcome Back!
+              Welcomes Back!
             </Text>
             <Text
               style={[styles.subtitleText, {color: theme.colors.textInverse}]}>
@@ -346,7 +385,7 @@ export const LoginScreen = ({route, navigation}) => {
               </Animated.View>
 
               {/* Divider */}
-              <View style={styles.dividerContainer}>
+              {/* <View style={styles.dividerContainer}>
                 <View
                   style={[
                     styles.dividerLine,
@@ -366,10 +405,10 @@ export const LoginScreen = ({route, navigation}) => {
                     {backgroundColor: theme.colors.border},
                   ]}
                 />
-              </View>
+              </View> */}
 
               {/* Social Login Buttons */}
-              <View style={styles.socialButtonsContainer}>
+              {/* <View style={styles.socialButtonsContainer}>
                 <TouchableOpacity
                   style={[
                     styles.socialButton,
@@ -409,7 +448,7 @@ export const LoginScreen = ({route, navigation}) => {
                     Facebook
                   </Text>
                 </TouchableOpacity>
-              </View>
+              </View> */}
             </View>
           </Animated.View>
 

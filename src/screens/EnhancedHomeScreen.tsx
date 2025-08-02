@@ -11,11 +11,13 @@ import {
   Image,
   Dimensions,
   Animated,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../contexts/ThemeContext';
 import { businessListings, featuredBusinesses, Business } from '../constants/businessData';
+import Request from '../api/Request';
 
 const {width: screenWidth} = Dimensions.get('window');
 
@@ -23,7 +25,13 @@ interface EnhancedHomeScreenProps {
   navigation: any;
 }
 
-const categories = [
+interface APICategory {
+  category: string;
+  subcategories: string[];
+}
+
+// Fallback categories in case API fails
+const fallbackCategories = [
   {id: '1', name: 'Food', icon: 'restaurant'},
   {id: '2', name: 'Services', icon: 'build'},
   {id: '3', name: 'Clothing', icon: 'checkroom'},
@@ -191,7 +199,7 @@ const CategoryItem = ({
   index,
   navigation,
 }: {
-  category: {id: string; name: string; icon: string};
+  category: APICategory | {id: string; name: string; icon: string};
   index: number;
   navigation: any;
 }) => {
@@ -199,40 +207,49 @@ const CategoryItem = ({
   const scaleAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    const delay = index * 100;
     Animated.spring(scaleAnim, {
       toValue: 1,
-      delay,
-      tension: 50,
+      delay: index * 100,
+      tension: 100,
       friction: 8,
       useNativeDriver: true,
     }).start();
   }, []);
 
   const handleCategoryPress = () => {
-    navigation.navigate('CategoryDetail', { 
-      category: {
-        id: category.id,
-        name: category.name,
-        icon: category.icon,
-        color: theme.colors.primary,
-        description: `Discover the best ${category.name.toLowerCase()} businesses in your area`,
-      }
-    });
+    // Handle both API categories and fallback categories
+    if ('category' in category) {
+      // API category
+      navigation.navigate('CategoryDetail', {
+        category: category.category,
+        subcategories: category.subcategories,
+      });
+    } else {
+      // Fallback category
+      navigation.navigate('CategoryDetail', { category });
+    }
   };
 
+  // Get category name and icon
+  const categoryName = 'category' in category ? category.category : category.name;
+  const categoryIcon = 'icon' in category ? category.icon : 'category';
+
   return (
-    <Animated.View style={{transform: [{scale: scaleAnim}]}}>
-      <TouchableOpacity
-        style={[styles.categoryItem, {}]}
-        onPress={handleCategoryPress}>
+    <Animated.View
+      style={[
+        styles.categoryItem,
+        {
+          transform: [{scale: scaleAnim}],
+        },
+      ]}>
+      <TouchableOpacity activeOpacity={0.8} onPress={handleCategoryPress}>
         <LinearGradient
           colors={theme.colors.gradientPrimary}
           style={styles.categoryIcon}>
-          <Icon name={category.icon} size={24} color="#FFFFFF" />
+          <Icon name={categoryIcon} size={24} color="#FFFFFF" />
         </LinearGradient>
-        <Text style={[styles.categoryText, {color: theme.colors.text}]}>
-          {category.name}
+        <Text style={[styles.categoryName, {color: theme.colors.text}]} numberOfLines={2}>
+          {categoryName}
         </Text>
       </TouchableOpacity>
     </Animated.View>
@@ -242,29 +259,62 @@ const CategoryItem = ({
 const EnhancedHomeScreen: React.FC<EnhancedHomeScreenProps> = ({ navigation }) => {
   const { theme } = useTheme();
   const [searchQuery, setSearchQuery] = useState('');
-  const [businesses, setBusinesses] = useState<Business[]>(featuredBusinesses);
-  const headerAnim = useRef(new Animated.Value(-100)).current;
-  const contentAnim = useRef(new Animated.Value(0)).current;
+  const [categories, setCategories] = useState<APICategory[]>([]);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(true);
+  const [featuredBusinessesData, setFeaturedBusinessesData] = useState<Business[]>(featuredBusinesses);
+  const [recentBusinessesData, setRecentBusinessesData] = useState<Business[]>(businessListings.slice(0, 6));
+  
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(50)).current;
+
+  // Fetch categories from API
+  const fetchCategories = async () => {
+    setIsLoadingCategories(true);
+    try {
+      const response = await Request.get('businesses/categories');
+      console.log('Categories response:', response);
+      
+      if (response && response.success && response.data && response.data.categories) {
+        setCategories(response.data.categories);
+      } else {
+        console.error('Invalid categories response:', response);
+        // Use fallback categories if API fails
+        setCategories(fallbackCategories as any);
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      // Use fallback categories if API fails
+      setCategories(fallbackCategories as any);
+    } finally {
+      setIsLoadingCategories(false);
+    }
+  };
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(headerAnim, {
-        toValue: 0,
+    const entranceAnimation = Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
         duration: 800,
         useNativeDriver: true,
       }),
-      Animated.timing(contentAnim, {
-        toValue: 1,
-        duration: 1000,
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 600,
+        easing: Animated.Easing.out(Animated.Easing.back(1.2)),
         useNativeDriver: true,
       }),
-    ]).start();
+    ]);
+
+    entranceAnimation.start();
+    
+    // Fetch categories when component mounts
+    fetchCategories();
   }, []);
 
   const handleSearch = (text: string) => {
     setSearchQuery(text);
     if (text.trim() === '') {
-      setBusinesses(featuredBusinesses);
+      setFeaturedBusinessesData(featuredBusinesses);
     } else {
       const filtered = businessListings.filter(business =>
         business.name.toLowerCase().includes(text.toLowerCase()) ||
@@ -272,7 +322,7 @@ const EnhancedHomeScreen: React.FC<EnhancedHomeScreenProps> = ({ navigation }) =
         business.city.toLowerCase().includes(text.toLowerCase()) ||
         business.description.toLowerCase().includes(text.toLowerCase())
       );
-      setBusinesses(filtered);
+      setFeaturedBusinessesData(filtered);
     }
   };
 
@@ -287,7 +337,7 @@ const EnhancedHomeScreen: React.FC<EnhancedHomeScreenProps> = ({ navigation }) =
       <Animated.View
         style={[
           styles.header,
-          {transform: [{translateY: headerAnim}]},
+          {transform: [{translateY: fadeAnim}]},
         ]}>
         <LinearGradient colors={theme.colors.gradientPrimary} style={styles.headerGradient}>
           <View style={styles.headerContent}>
@@ -333,24 +383,41 @@ const EnhancedHomeScreen: React.FC<EnhancedHomeScreenProps> = ({ navigation }) =
           </View>
 
 
-        <Animated.View style={{opacity: contentAnim}}>
+        <Animated.View style={{opacity: slideAnim}}>
           {/* Quick Categories */}
           <View style={[styles.section, {backgroundColor: theme.colors.background}]}>
-            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
-              Quick Categories
-            </Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <View style={styles.categoriesGrid}>
-              {categories.map((category, index) => (
-                <CategoryItem
-                  key={category.id}
-                  category={category}
-                  index={index}
-                  navigation={navigation}
-                />
-              ))}
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
+                Browse Categories
+              </Text>
+              <TouchableOpacity onPress={() => navigation.navigate('Categories')}>
+                <Text style={[styles.seeAllText, {color: theme.colors.primary}]}>
+                  See All
+                </Text>
+              </TouchableOpacity>
             </View>
-            </ScrollView>
+            
+            {isLoadingCategories ? (
+              <View style={styles.loadingContainer}>
+                <Text style={[styles.loadingText, {color: theme.colors.text}]}>
+                  Loading categories...
+                </Text>
+              </View>
+            ) : (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.categoriesContainer}>
+                {categories.slice(0, 8).map((category, index) => (
+                  <CategoryItem
+                    key={'category' in category ? category.category : category.id}
+                    category={category}
+                    index={index}
+                    navigation={navigation}
+                  />
+                ))}
+              </ScrollView>
+            )}
           </View>
 
           {/* Featured Businesses */}
@@ -371,7 +438,7 @@ const EnhancedHomeScreen: React.FC<EnhancedHomeScreenProps> = ({ navigation }) =
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.businessesContainer}>
-              {businesses.map((business, index) => (
+              {featuredBusinessesData.map((business, index) => (
                 <BusinessCard
                   key={business.id}
                   business={business}
@@ -476,7 +543,7 @@ const styles = StyleSheet.create({
     // shadowOpacity: 0.2,
     // shadowRadius: 4,
   },
-  categoryText: {
+  categoryName: {
     fontSize: 12,
     fontWeight: '600',
     textAlign: 'center',
@@ -609,6 +676,22 @@ const styles = StyleSheet.create({
   },
   headerGradient: {
     flex: 1,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  categoriesContainer: {
+    padding: 10,
+  },
+  seeAllText: {
+    fontSize: 14,
+    fontWeight: 'bold',
   },
 });
 

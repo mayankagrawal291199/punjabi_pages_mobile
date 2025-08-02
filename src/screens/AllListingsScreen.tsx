@@ -13,17 +13,30 @@ import {
   Animated,
   FlatList,
   Modal,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../contexts/ThemeContext';
 import { SIZES } from '../constants/theme';
 import { businessListings, searchBusinesses, Business } from '../constants/businessData';
+import Request from '../api/Request';
 
 const { width } = Dimensions.get('window');
 
 interface AllListingsScreenProps {
   navigation: any;
+}
+
+interface APICategory {
+  category: string;
+  subcategories: string[];
+}
+
+interface CategoryFilter {
+  id: string;
+  name: string;
+  count: number;
 }
 
 const BusinessCard = ({business, index, navigation}: {business: Business; index: number; navigation: any}) => {
@@ -158,20 +171,12 @@ const AllListingsScreen: React.FC<AllListingsScreenProps> = ({ navigation }) => 
   const [selectedSort, setSelectedSort] = useState('name');
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [categories, setCategories] = useState<APICategory[]>([]);
+  const [categoryFilters, setCategoryFilters] = useState<CategoryFilter[]>([]);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(true);
   
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
-
-  const categories = [
-    { id: 'all', name: 'All', count: businessListings.length },
-    { id: 'Food', name: 'Food', count: businessListings.filter(b => b.category === 'Food').length },
-    { id: 'Beauty', name: 'Beauty', count: businessListings.filter(b => b.category === 'Beauty').length },
-    { id: 'Clothing', name: 'Clothing', count: businessListings.filter(b => b.category === 'Clothing').length },
-    { id: 'Health', name: 'Health', count: businessListings.filter(b => b.category === 'Health').length },
-    { id: 'Legal', name: 'Legal', count: businessListings.filter(b => b.category === 'Legal').length },
-    { id: 'Fitness', name: 'Fitness', count: businessListings.filter(b => b.category === 'Fitness').length },
-    { id: 'Community', name: 'Community', count: businessListings.filter(b => b.category === 'Community').length },
-  ];
 
   const sortOptions = [
     { id: 'name', name: 'Name (A-Z)', icon: 'sort-by-alpha' },
@@ -179,6 +184,66 @@ const AllListingsScreen: React.FC<AllListingsScreenProps> = ({ navigation }) => 
     { id: 'newest', name: 'Newest First', icon: 'schedule' },
     { id: 'featured', name: 'Featured First', icon: 'featured-play-list' },
   ];
+
+  // Fetch categories from API
+  const fetchCategories = async () => {
+    setIsLoadingCategories(true);
+    try {
+      const response = await Request.get('businesses/categories');
+      console.log('Categories response:', response);
+      
+      if (response && response.success && response.data && response.data.categories) {
+        const apiCategories = response.data.categories;
+        setCategories(apiCategories);
+        
+        // Create category filters from API categories
+        const filters: CategoryFilter[] = [
+          { id: 'all', name: 'All', count: businessListings.length }
+        ];
+        
+        apiCategories.forEach(apiCat => {
+          const count = businessListings.filter(b => b.category === apiCat.category).length;
+          filters.push({
+            id: apiCat.category,
+            name: apiCat.category,
+            count: count
+          });
+        });
+        
+        setCategoryFilters(filters);
+      } else {
+        console.error('Invalid categories response:', response);
+        // Use fallback categories if API fails
+        const fallbackFilters = [
+          { id: 'all', name: 'All', count: businessListings.length },
+          { id: 'Food', name: 'Food', count: businessListings.filter(b => b.category === 'Food').length },
+          { id: 'Beauty', name: 'Beauty', count: businessListings.filter(b => b.category === 'Beauty').length },
+          { id: 'Clothing', name: 'Clothing', count: businessListings.filter(b => b.category === 'Clothing').length },
+          { id: 'Health', name: 'Health', count: businessListings.filter(b => b.category === 'Health').length },
+          { id: 'Legal', name: 'Legal', count: businessListings.filter(b => b.category === 'Legal').length },
+          { id: 'Fitness', name: 'Fitness', count: businessListings.filter(b => b.category === 'Fitness').length },
+          { id: 'Community', name: 'Community', count: businessListings.filter(b => b.category === 'Community').length },
+        ];
+        setCategoryFilters(fallbackFilters);
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      // Use fallback categories if API fails
+      const fallbackFilters = [
+        { id: 'all', name: 'All', count: businessListings.length },
+        { id: 'Food', name: 'Food', count: businessListings.filter(b => b.category === 'Food').length },
+        { id: 'Beauty', name: 'Beauty', count: businessListings.filter(b => b.category === 'Beauty').length },
+        { id: 'Clothing', name: 'Clothing', count: businessListings.filter(b => b.category === 'Clothing').length },
+        { id: 'Health', name: 'Health', count: businessListings.filter(b => b.category === 'Health').length },
+        { id: 'Legal', name: 'Legal', count: businessListings.filter(b => b.category === 'Legal').length },
+        { id: 'Fitness', name: 'Fitness', count: businessListings.filter(b => b.category === 'Fitness').length },
+        { id: 'Community', name: 'Community', count: businessListings.filter(b => b.category === 'Community').length },
+      ];
+      setCategoryFilters(fallbackFilters);
+    } finally {
+      setIsLoadingCategories(false);
+    }
+  };
 
   useEffect(() => {
     Animated.parallel([
@@ -193,6 +258,9 @@ const AllListingsScreen: React.FC<AllListingsScreenProps> = ({ navigation }) => 
         useNativeDriver: true,
       }),
     ]).start();
+    
+    // Fetch categories when component mounts
+    fetchCategories();
   }, []);
 
   useEffect(() => {
@@ -252,7 +320,7 @@ const AllListingsScreen: React.FC<AllListingsScreenProps> = ({ navigation }) => 
 
   const renderCategoryFilter = () => (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryFilter}>
-      {categories.map((category) => (
+      {categoryFilters.map((category) => (
         <TouchableOpacity
           key={category.id}
           style={[

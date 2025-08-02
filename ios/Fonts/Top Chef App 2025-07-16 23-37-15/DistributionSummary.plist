@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Top Chef App.ipa</key>
+	<array>
+		<dict>
+			<key>architectures</key>
+			<array>
+				<string>arm64</string>
+			</array>
+			<key>buildNumber</key>
+			<string>1</string>
+			<key>certificate</key>
+			<dict>
+				<key>SHA1</key>
+				<string>853D8C55100C4833F351CA957E7C6C1D05B2DB57</string>
+				<key>dateExpires</key>
+				<string>23/05/26</string>
+				<key>type</key>
+				<string>Apple Development</string>
+			</dict>
+			<key>entitlements</key>
+			<dict>
+				<key>application-identifier</key>
+				<string>NTY47N34HL.com.topchef.iosapp</string>
+				<key>aps-environment</key>
+				<string>development</string>
+				<key>com.apple.developer.team-identifier</key>
+				<string>NTY47N34HL</string>
+				<key>get-task-allow</key>
+				<true/>
+			</dict>
+			<key>name</key>
+			<string>TopStaff.app</string>
+			<key>profile</key>
+			<dict>
+				<key>UUID</key>
+				<string>91557f81-f1b1-4843-8d26-d6024283bfd3</string>
+				<key>dateExpires</key>
+				<string>16/07/26</string>
+				<key>name</key>
+				<string>iOS Team Provisioning Profile: com.topchef.iosapp</string>
+			</dict>
+			<key>team</key>
+			<dict>
+				<key>id</key>
+				<string>NTY47N34HL</string>
+				<key>name</key>
+				<string>TopStaff Group Ltd</string>
+			</dict>
+			<key>versionNumber</key>
+			<string>2</string>
+		</dict>
+	</array>
+</dict>
+</plist>

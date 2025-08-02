@@ -16,6 +16,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { COLORS, SIZES, SHADOWS, ANIMATIONS, TYPESIZES } from '../constants/theme';
+import Request from '../api/Request';
 
 interface AddBusinessModalProps {
   visible: boolean;
@@ -26,6 +27,7 @@ interface AddBusinessModalProps {
 interface BusinessFormData {
   name: string;
   category: string;
+  subcategory: string;
   address: string;
   phone: string;
   email: string;
@@ -33,20 +35,19 @@ interface BusinessFormData {
   description: string;
 }
 
-const categories = [
-  'Restaurant',
-  'Religious',
-  'Grocery',
-  'Education',
-  'Healthcare',
-  'Services',
-  'Entertainment',
-  'Shopping',
-  'Beauty & Wellness',
-  'Real Estate',
-  'Professional Services',
-  'Other',
-];
+interface Category {
+  category: string;
+  subcategories: string[];
+}
+
+interface CategoriesResponse {
+  success: boolean;
+  data: {
+    categories: Category[];
+  };
+}
+
+// Categories will be loaded from API
 
 export const AddBusinessModal: React.FC<AddBusinessModalProps> = ({
   visible,
@@ -56,6 +57,7 @@ export const AddBusinessModal: React.FC<AddBusinessModalProps> = ({
   const [formData, setFormData] = useState<BusinessFormData>({
     name: '',
     category: '',
+    subcategory: '',
     address: '',
     phone: '',
     email: '',
@@ -63,12 +65,36 @@ export const AddBusinessModal: React.FC<AddBusinessModalProps> = ({
     description: '',
   });
 
+  const [categories, setCategories] = useState<Category[]>([]);
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+  const [showSubcategoryDropdown, setShowSubcategoryDropdown] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(false);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
   const scaleAnim = useRef(new Animated.Value(0.8)).current;
+
+  // Fetch categories from API
+  const fetchCategories = async () => {
+    setIsLoadingCategories(true);
+    try {
+      const response = await Request.get('businesses/categories');
+      console.log('Categories response:', response);
+      
+      if (response && response.success && response.data && response.data.categories) {
+        setCategories(response.data.categories);
+      } else {
+        console.error('Invalid categories response:', response);
+        Alert.alert('Error', 'Failed to load categories. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      Alert.alert('Error', 'Failed to load categories. Please try again.');
+    } finally {
+      setIsLoadingCategories(false);
+    }
+  };
 
   useEffect(() => {
     if (visible) {
@@ -93,6 +119,9 @@ export const AddBusinessModal: React.FC<AddBusinessModalProps> = ({
       ]);
 
       entranceAnimation.start();
+      
+      // Fetch categories when modal opens
+      fetchCategories();
     } else {
       fadeAnim.setValue(0);
       slideAnim.setValue(50);
@@ -101,6 +130,7 @@ export const AddBusinessModal: React.FC<AddBusinessModalProps> = ({
       setFormData({
         name: '',
         category: '',
+        subcategory: '',
         address: '',
         phone: '',
         email: '',
@@ -108,6 +138,7 @@ export const AddBusinessModal: React.FC<AddBusinessModalProps> = ({
         description: '',
       });
       setShowCategoryDropdown(false);
+      setShowSubcategoryDropdown(false);
     }
   }, [visible]);
 
@@ -116,7 +147,7 @@ export const AddBusinessModal: React.FC<AddBusinessModalProps> = ({
   };
 
   const validateForm = () => {
-    const { name, category, address } = formData;
+    const { name, category, subcategory, address } = formData;
     
     if (!name.trim()) {
       Alert.alert('Validation Error', 'Business name is required');
@@ -124,6 +155,10 @@ export const AddBusinessModal: React.FC<AddBusinessModalProps> = ({
     }
     if (!category.trim()) {
       Alert.alert('Validation Error', 'Please select a category');
+      return false;
+    }
+    if (!subcategory.trim()) {
+      Alert.alert('Validation Error', 'Please select a subcategory');
       return false;
     }
     if (!address.trim()) {
@@ -151,7 +186,19 @@ export const AddBusinessModal: React.FC<AddBusinessModalProps> = ({
 
   const handleCategorySelect = (category: string) => {
     updateFormData('category', category);
+    updateFormData('subcategory', ''); // Reset subcategory when category changes
     setShowCategoryDropdown(false);
+    setShowSubcategoryDropdown(false);
+  };
+
+  const handleSubcategorySelect = (subcategory: string) => {
+    updateFormData('subcategory', subcategory);
+    setShowSubcategoryDropdown(false);
+  };
+
+  const getSelectedCategorySubcategories = () => {
+    const selectedCategory = categories.find(cat => cat.category === formData.category);
+    return selectedCategory ? selectedCategory.subcategories : [];
   };
 
   return (
@@ -222,10 +269,11 @@ export const AddBusinessModal: React.FC<AddBusinessModalProps> = ({
                 <TouchableOpacity
                   style={styles.inputContainer}
                   onPress={() => setShowCategoryDropdown(!showCategoryDropdown)}
+                  disabled={isLoadingCategories}
                 >
                   <Icon name="category" size={SIZES.iconMedium} color={COLORS.gray} style={styles.inputIcon} />
                   <Text style={[styles.textInput, !formData.category && styles.placeholder]}>
-                    {formData.category || 'Select a category'}
+                    {isLoadingCategories ? 'Loading categories...' : (formData.category || 'Select a category')}
                   </Text>
                   <Icon 
                     name={showCategoryDropdown ? "keyboard-arrow-up" : "keyboard-arrow-down"} 
@@ -238,16 +286,53 @@ export const AddBusinessModal: React.FC<AddBusinessModalProps> = ({
                   <View style={styles.dropdown}>
                     {categories.map((category) => (
                       <TouchableOpacity
-                        key={category}
+                        key={category.category}
                         style={styles.dropdownItem}
-                        onPress={() => handleCategorySelect(category)}
+                        onPress={() => handleCategorySelect(category.category)}
                       >
-                        <Text style={styles.dropdownText}>{category}</Text>
+                        <Text style={styles.dropdownText}>{category.category}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
                 )}
               </View>
+
+              {/* Subcategory */}
+              {formData.category && (
+                <View style={styles.inputGroup}>
+                  <Text style={styles.inputLabel}>
+                    Subcategory <Text style={styles.required}>*</Text>
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.inputContainer}
+                    onPress={() => setShowSubcategoryDropdown(!showSubcategoryDropdown)}
+                  >
+                    <Icon name="subdirectory-arrow-right" size={SIZES.iconMedium} color={COLORS.gray} style={styles.inputIcon} />
+                    <Text style={[styles.textInput, !formData.subcategory && styles.placeholder]}>
+                      {formData.subcategory || 'Select a subcategory'}
+                    </Text>
+                    <Icon 
+                      name={showSubcategoryDropdown ? "keyboard-arrow-up" : "keyboard-arrow-down"} 
+                      size={SIZES.iconMedium} 
+                      color={COLORS.gray} 
+                    />
+                  </TouchableOpacity>
+                  
+                  {showSubcategoryDropdown && (
+                    <View style={styles.dropdown}>
+                      {getSelectedCategorySubcategories().map((subcategory) => (
+                        <TouchableOpacity
+                          key={subcategory}
+                          style={styles.dropdownItem}
+                          onPress={() => handleSubcategorySelect(subcategory)}
+                        >
+                          <Text style={styles.dropdownText}>{subcategory}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  )}
+                </View>
+              )}
 
               {/* Address */}
               <View style={styles.inputGroup}>

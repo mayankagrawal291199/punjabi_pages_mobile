@@ -21,9 +21,9 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { COLORS, SIZES, SHADOWS, ANIMATIONS, TYPESIZES } from '../constants/theme';
-import { categories, Category, SubCategory, getCategoryById, getSubcategoriesByCategoryId } from '../constants/categories';
 import { useTheme } from '../contexts/ThemeContext';
 import { businessListings, searchBusinesses, Business } from '../constants/businessData';
+import Request from '../api/Request';
 
 interface BusinessListingScreenProps {
   navigation: any;
@@ -118,6 +118,11 @@ interface BusinessData {
   images: string[];
 }
 
+interface APICategory {
+  category: string;
+  subcategories: string[];
+}
+
 const BusinessListingScreen: React.FC<BusinessListingScreenProps> = ({ navigation }) => {
   const { theme } = useTheme();
   const [selectedPlan, setSelectedPlan] = useState('featured');
@@ -136,8 +141,10 @@ const BusinessListingScreen: React.FC<BusinessListingScreenProps> = ({ navigatio
   const [agreeToTerms, setAgreeToTerms] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [showSubcategoryModal, setShowSubcategoryModal] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
-  const [selectedSubcategory, setSelectedSubcategory] = useState<SubCategory | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<APICategory | null>(null);
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
+  const [categories, setCategories] = useState<APICategory[]>([]);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(true);
   const [businesses, setBusinesses] = useState<Business[]>(businessListings);
   const [filteredBusinesses, setFilteredBusinesses] = useState<Business[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -175,11 +182,35 @@ const BusinessListingScreen: React.FC<BusinessListingScreenProps> = ({ navigatio
     
     // Initialize with business data
     setBusinesses(businessListings);
+    
+    // Fetch categories from API
+    fetchCategories();
   }, []);
 
   useEffect(() => {
     filterBusinesses();
   }, [searchQuery, selectedFilter, selectedStatus]);
+
+  // Fetch categories from API
+  const fetchCategories = async () => {
+    setIsLoadingCategories(true);
+    try {
+      const response = await Request.get('businesses/categories');
+      console.log('Categories response:', response);
+      
+      if (response && response.success && response.data && response.data.categories) {
+        setCategories(response.data.categories);
+      } else {
+        console.error('Invalid categories response:', response);
+        Alert.alert('Error', 'Failed to load categories. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      Alert.alert('Error', 'Failed to load categories. Please try again.');
+    } finally {
+      setIsLoadingCategories(false);
+    }
+  };
 
   const handlePayment = async () => {
     if (!agreeToTerms) {
@@ -243,16 +274,16 @@ Thank you for joining Punjabi Pages community.`,
     );
   };
 
-  const handleCategorySelect = (category: Category) => {
+  const handleCategorySelect = (category: APICategory) => {
     setSelectedCategory(category);
-    setBusinessData(prev => ({ ...prev, category: category.name, subcategory: '' }));
+    setBusinessData(prev => ({ ...prev, category: category.category, subcategory: '' }));
     setSelectedSubcategory(null);
     setShowCategoryModal(false);
   };
 
-  const handleSubcategorySelect = (subcategory: SubCategory) => {
+  const handleSubcategorySelect = (subcategory: string) => {
     setSelectedSubcategory(subcategory);
-    setBusinessData(prev => ({ ...prev, subcategory: subcategory.name }));
+    setBusinessData(prev => ({ ...prev, subcategory: subcategory }));
     setShowSubcategoryModal(false);
   };
 
@@ -426,65 +457,85 @@ Thank you for joining Punjabi Pages community.`,
   };
 
   const renderCategoryModal = () => (
-    <Modal visible={showCategoryModal} transparent animationType="slide">
+    <Modal
+      visible={showCategoryModal}
+      animationType="slide"
+      transparent={true}
+      onRequestClose={() => setShowCategoryModal(false)}
+    >
       <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
+        <View style={[styles.modalContent, { backgroundColor: theme.colors.background }]}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Select Category</Text>
+            <Text style={[styles.modalTitle, { color: theme.colors.text }]}>Select Category</Text>
             <TouchableOpacity onPress={() => setShowCategoryModal(false)}>
-              <Icon name="close" size={SIZES.iconLarge} color={COLORS.text} />
+              <Icon name="close" size={SIZES.iconLarge} color={theme.colors.text} />
             </TouchableOpacity>
           </View>
           
-          <FlatList
-            data={categories}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={styles.categoryModalItem}
-                onPress={() => handleCategorySelect(item)}
-              >
-                <View style={[styles.categoryModalIcon, { backgroundColor: `${item.color}20` }]}>
-                  <Icon name={item.icon} size={SIZES.iconMedium} color={item.color} />
-                </View>
-                <View style={styles.categoryModalInfo}>
-                  <Text style={styles.categoryModalName}>{item.name}</Text>
-                  <Text style={styles.categoryModalDesc}>{item.description}</Text>
-                </View>
-                <Icon name="chevron-right" size={SIZES.iconMedium} color={COLORS.gray} />
-              </TouchableOpacity>
-            )}
-            style={styles.categoryModalList}
-          />
+          {isLoadingCategories ? (
+            <View style={styles.loadingContainer}>
+              <Text style={[styles.loadingText, { color: theme.colors.text }]}>
+                Loading categories...
+              </Text>
+            </View>
+          ) : (
+            <FlatList
+              data={categories}
+              keyExtractor={(item) => item.category}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={styles.categoryModalItem}
+                  onPress={() => handleCategorySelect(item)}
+                >
+                  <View style={[styles.categoryModalIcon, { backgroundColor: `${COLORS.primary}20` }]}>
+                    <Icon name="category" size={SIZES.iconMedium} color={COLORS.primary} />
+                  </View>
+                  <View style={styles.categoryModalInfo}>
+                    <Text style={[styles.categoryModalName, { color: theme.colors.text }]}>{item.category}</Text>
+                    <Text style={[styles.categoryModalDesc, { color: theme.colors.textSecondary }]}>
+                      {item.subcategories.length} subcategories
+                    </Text>
+                  </View>
+                  <Icon name="chevron-right" size={SIZES.iconMedium} color={COLORS.gray} />
+                </TouchableOpacity>
+              )}
+              showsVerticalScrollIndicator={false}
+            />
+          )}
         </View>
       </View>
     </Modal>
   );
 
   const renderSubcategoryModal = () => (
-    <Modal visible={showSubcategoryModal} transparent animationType="slide">
+    <Modal
+      visible={showSubcategoryModal}
+      animationType="slide"
+      transparent={true}
+      onRequestClose={() => setShowSubcategoryModal(false)}
+    >
       <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
+        <View style={[styles.modalContent, { backgroundColor: theme.colors.background }]}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Select Subcategory</Text>
+            <Text style={[styles.modalTitle, { color: theme.colors.text }]}>Select Subcategory</Text>
             <TouchableOpacity onPress={() => setShowSubcategoryModal(false)}>
-              <Icon name="close" size={SIZES.iconLarge} color={COLORS.text} />
+              <Icon name="close" size={SIZES.iconLarge} color={theme.colors.text} />
             </TouchableOpacity>
           </View>
           
           <FlatList
             data={selectedCategory?.subcategories || []}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item) => item}
             renderItem={({ item }) => (
               <TouchableOpacity
                 style={styles.subcategoryModalItem}
                 onPress={() => handleSubcategorySelect(item)}
               >
-                <Text style={styles.subcategoryModalName}>{item.name}</Text>
+                <Text style={[styles.subcategoryModalName, { color: theme.colors.text }]}>{item}</Text>
                 <Icon name="chevron-right" size={SIZES.iconMedium} color={COLORS.gray} />
               </TouchableOpacity>
             )}
-            style={styles.categoryModalList}
+            showsVerticalScrollIndicator={false}
           />
         </View>
       </View>
@@ -1208,6 +1259,15 @@ const styles = StyleSheet.create({
   emptyStateSubtext: {
     fontSize: SIZES.body2,
     color: COLORS.textTertiary,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: SIZES.h4,
+    fontWeight: 'bold',
   },
 });
 

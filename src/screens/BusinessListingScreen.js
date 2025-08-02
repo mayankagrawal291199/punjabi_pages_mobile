@@ -27,13 +27,9 @@ import {
   ANIMATIONS,
   TYPESIZES,
 } from '../constants/theme';
-import {
-  categories,
-  getCategoryById,
-  getSubcategoriesByCategoryId,
-} from '../constants/categories';
 import {useTheme} from '../contexts/ThemeContext';
 import {businessListings, searchBusinesses} from '../constants/businessData';
+import Request from '../api/Request';
 
 const listingPlans = [
   {
@@ -118,6 +114,8 @@ const BusinessListingScreen = ({navigation}) => {
   const [showSubcategoryModal, setShowSubcategoryModal] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(true);
   const [businesses, setBusinesses] = useState(businessListings);
   const [filteredBusinesses, setFilteredBusinesses] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -155,11 +153,40 @@ const BusinessListingScreen = ({navigation}) => {
 
     // Initialize with business data
     setBusinesses(businessListings);
+
+    // Fetch categories when component mounts
+    fetchCategories();
   }, []);
 
   useEffect(() => {
     filterBusinesses();
   }, [searchQuery, selectedFilter, selectedStatus]);
+
+  // Fetch categories from API
+  const fetchCategories = async () => {
+    setIsLoadingCategories(true);
+    try {
+      const response = await Request.get('businesses/categories');
+      console.log('Categories response:', response);
+
+      if (
+        response &&
+        response.success &&
+        response.data &&
+        response.data.categories
+      ) {
+        setCategories(response.data.categories);
+      } else {
+        console.error('Invalid categories response:', response);
+        Alert.alert('Error', 'Failed to load categories. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      Alert.alert('Error', 'Failed to load categories. Please try again.');
+    } finally {
+      setIsLoadingCategories(false);
+    }
+  };
 
   const handlePayment = async () => {
     if (!agreeToTerms) {
@@ -200,22 +227,29 @@ const BusinessListingScreen = ({navigation}) => {
 
   const handleFreeListing = () => {
     Alert.alert(
-      'Free Listing Created!',
-      'Your business has been listed successfully.',
+      'Free Listing Submitted!',
+      'Your basic listing has been submitted successfully.',
       [{text: 'OK', onPress: () => navigation.goBack()}],
     );
   };
 
   const handleCategorySelect = category => {
     setSelectedCategory(category);
-    setBusinessData(prev => ({...prev, category: category.name}));
+    setBusinessData(prev => ({
+      ...prev,
+      category: category.category,
+      subcategory: '',
+    }));
+    setSelectedSubcategory(null);
     setShowCategoryModal(false);
-    setShowSubcategoryModal(true);
   };
 
   const handleSubcategorySelect = subcategory => {
     setSelectedSubcategory(subcategory);
-    setBusinessData(prev => ({...prev, subcategory: subcategory.name}));
+    setBusinessData(prev => ({
+      ...prev,
+      subcategory: subcategory,
+    }));
     setShowSubcategoryModal(false);
   };
 

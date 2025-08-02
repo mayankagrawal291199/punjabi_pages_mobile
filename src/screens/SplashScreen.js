@@ -22,6 +22,7 @@ import {
   IMAGES,
 } from '../utils/AppManager';
 import {useTheme} from '../contexts/ThemeContext';
+import {isUserLoggedIn} from '../utils/authUtils';
 
 // Animation constants
 const ANIMATIONS = {
@@ -46,6 +47,22 @@ export const SplashScreen = ({onFinish}) => {
   const dotOpacity1 = useRef(new Animated.Value(0.3)).current;
   const dotOpacity2 = useRef(new Animated.Value(0.3)).current;
   const dotOpacity3 = useRef(new Animated.Value(0.3)).current;
+
+  // Check authentication status when component mounts
+  useEffect(() => {
+    const checkAuthStatus = async () => {
+      try {
+        const isLoggedIn = await isUserLoggedIn();
+        // Store the auth status for use in the animation completion
+        SplashScreen.authStatus = isLoggedIn;
+      } catch (error) {
+        console.error('Error checking auth status:', error);
+        SplashScreen.authStatus = false;
+      }
+    };
+    
+    checkAuthStatus();
+  }, []);
 
   useEffect(() => {
     const splashSequence = Animated.sequence([
@@ -147,7 +164,9 @@ export const SplashScreen = ({onFinish}) => {
     };
 
     splashSequence.start(() => {
-      onFinish();
+      // Determine navigation target based on authentication status
+      const targetScreen = SplashScreen.authStatus ? 'MainApp' : 'LoginScreen';
+      onFinish(targetScreen);
     });
 
     // Start dot animation after a delay

@@ -30,69 +30,129 @@ const BusinessDetailScreen = ({route, navigation}) => {
   const [isFavorite, setIsFavorite] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
-  const business = route.params?.business || {
-    id: '1',
-    name: 'Sample Business',
-    description: 'This is a sample business description.',
-    category: 'Restaurant',
-    subcategory: 'Fine Dining',
-    image: 'https://via.placeholder.com/400x300',
-    rating: 4.5,
-    reviewCount: 123,
-    phone: '+1 234 567 8900',
-    email: 'info@business.com',
-    website: 'https://business.com',
-    address: '123 Main St',
-    city: 'Sample City',
-    country: 'Sample Country',
-    postalCode: '12345',
-    hours: {
-      monday: '9:00 AM - 6:00 PM',
-      tuesday: '9:00 AM - 6:00 PM',
-      wednesday: '9:00 AM - 6:00 PM',
-      thursday: '9:00 AM - 6:00 PM',
-      friday: '9:00 AM - 6:00 PM',
-      saturday: '10:00 AM - 4:00 PM',
-      sunday: 'Closed',
-    },
-    price: '$$',
-    features: ['WiFi', 'Parking', 'Wheelchair Accessible'],
-    gallery: [
-      'https://via.placeholder.com/400x300',
-      'https://via.placeholder.com/400x300/ff0000',
-      'https://via.placeholder.com/400x300/00ff00',
-    ],
-    services: ['Service 1', 'Service 2'],
-    isVerified: false,
-    isPremium: false,
-    isFeatured: false,
-    status: 'active',
-    dateAdded: '2024-01-01',
-    owner: {
-      name: 'Sample Owner',
-      phone: '+1 234 567 8900',
-      email: 'owner@business.com',
-    },
-    socialMedia: {},
+  // Get business data from route params and map API structure to expected format
+  const apiBusiness = route.params?.business || {};
+
+  // Debug: Log the API business data
+  console.log('API Business Data:', JSON.stringify(apiBusiness, null, 2));
+
+  // Map API business data to the expected format
+  const business = {
+    id: String(apiBusiness.id || apiBusiness._id || ''),
+    name: String(
+      apiBusiness.name || apiBusiness.businessName || 'Unknown Business',
+    ),
+    description: String(apiBusiness.description || 'No description available'),
+    category: String(apiBusiness.category || 'Unknown'),
+    subcategory: String(
+      apiBusiness.subcategory || apiBusiness.subCategory || 'Unknown',
+    ),
+    image: String(
+      apiBusiness.image ||
+        apiBusiness.logoUrl ||
+        'https://via.placeholder.com/400x300?text=No+Image',
+    ),
+    rating: 0, // API doesn't provide rating yet
+    reviewCount: 0, // API doesn't provide review count yet
+    phone: String(apiBusiness.phone || ''),
+    email: String(apiBusiness.email || ''),
+    website: String(apiBusiness.website || ''),
+    address: String(
+      apiBusiness.address?.street ||
+        apiBusiness.address ||
+        'Address not provided',
+    ),
+    city: String(
+      apiBusiness.address?.suburb ||
+        apiBusiness.city ||
+        'Location not provided',
+    ),
+    state: String(apiBusiness.address?.state || ''),
+    postcode: String(apiBusiness.address?.postcode || ''),
+    country: 'Australia', // Default for this app
+    postalCode: String(apiBusiness.address?.postcode || ''),
+    hours: apiBusiness.hours || {},
+    price: '$',
+    features: Array.isArray(apiBusiness.features) ? apiBusiness.features : [],
+    services: Array.isArray(apiBusiness.services) ? apiBusiness.services : [],
+    gallery:
+      Array.isArray(apiBusiness.gallery) && apiBusiness.gallery.length > 0
+        ? apiBusiness.gallery
+        : [
+            apiBusiness.logoUrl ||
+              'https://via.placeholder.com/400x300?text=No+Image',
+          ],
+    isVerified: Boolean(apiBusiness.status),
+    isPremium: Boolean(apiBusiness.status),
+    isFeatured: Boolean(apiBusiness.status),
+    status: String(apiBusiness.status || 'inactive'),
+    dateAdded: String(apiBusiness.createdAt || ''),
+    contactPerson: String(apiBusiness.contactPerson || ''),
+    establishedYear: apiBusiness.establishedYear || null,
+    serviceAreas: Array.isArray(apiBusiness.serviceAreas)
+      ? apiBusiness.serviceAreas
+      : [],
+    paymentMethods: Array.isArray(apiBusiness.paymentMethods)
+      ? apiBusiness.paymentMethods
+      : [],
+    certifications: Array.isArray(apiBusiness.certifications)
+      ? apiBusiness.certifications
+      : [],
+    promotions: String(apiBusiness.promotions || ''),
+    socialLinks: apiBusiness.socialLinks || {},
+    keywords: Array.isArray(apiBusiness.keywords) ? apiBusiness.keywords : [],
+    introVideo: String(apiBusiness.introVideo || ''),
+    owner: apiBusiness.owner || {},
+    socialMedia: apiBusiness.socialLinks || {},
     reviewsList: [],
   };
 
+  // Debug: Log the mapped business data
+  console.log('Mapped Business Data:', {
+    name: business.name,
+    description: business.description,
+    category: business.category,
+    subcategory: business.subcategory,
+    services: business.services,
+    serviceAreas: business.serviceAreas,
+    paymentMethods: business.paymentMethods,
+    certifications: business.certifications,
+    promotions: business.promotions,
+    socialLinks: business.socialLinks,
+  });
+
   const handleCall = () => {
-    Linking.openURL(`tel:${business.phone}`);
+    if (business.phone) {
+      Linking.openURL(`tel:${business.phone}`);
+    } else {
+      Alert.alert(
+        'No Phone Number',
+        'Phone number is not available for this business.',
+      );
+    }
   };
 
   const handleEmail = () => {
-    Linking.openURL(`mailto:${business.email}`);
+    if (business.email) {
+      Linking.openURL(`mailto:${business.email}`);
+    } else {
+      Alert.alert(
+        'No Email',
+        'Email address is not available for this business.',
+      );
+    }
   };
 
   const handleWebsite = () => {
-    if (business.website) {
+    if (business.website && business.website !== '') {
       Linking.openURL(business.website);
+    } else {
+      Alert.alert('No Website', 'Website is not available for this business.');
     }
   };
 
   const handleDirections = () => {
-    const fullAddress = `${business.address}, ${business.city}, ${business.country} ${business.postalCode}`;
+    const fullAddress = `${business.address}, ${business.city}, ${business.state} ${business.postcode}`;
     const url = `maps://app?daddr=${encodeURIComponent(fullAddress)}`;
     Linking.openURL(url).catch(() => {
       // Fallback to Google Maps web
@@ -104,8 +164,9 @@ const BusinessDetailScreen = ({route, navigation}) => {
 
   const handleShare = async () => {
     try {
+      const shareMessage = `${business.name}\n${business.description}\n\nContact: ${business.phone}\nEmail: ${business.email}\nWebsite: ${business.website}`;
       await Share.share({
-        message: `Check out ${business.name} - ${business.description}`,
+        message: shareMessage,
         url: business.website || '',
       });
     } catch (error) {
@@ -135,6 +196,10 @@ const BusinessDetailScreen = ({route, navigation}) => {
 
   const formatHours = () => {
     try {
+      if (!business.hours || Object.keys(business.hours).length === 0) {
+        return 'Hours not available';
+      }
+
       const today = new Date();
       const weekdays = [
         'sunday',
@@ -147,11 +212,28 @@ const BusinessDetailScreen = ({route, navigation}) => {
       ];
       const todayKey = weekdays[today.getDay()];
       const todayHours = business.hours[todayKey];
-      return todayHours || 'Hours not available';
+
+      if (todayHours && todayHours.open && todayHours.close) {
+        return `${todayHours.open} - ${todayHours.close}`;
+      } else if (business.hours.is24x7) {
+        return 'Open 24/7';
+      } else {
+        return 'Hours not available';
+      }
     } catch (error) {
       console.error('Error formatting hours:', error);
       return 'Hours not available';
     }
+  };
+
+  const formatFullAddress = () => {
+    const parts = [
+      business.address,
+      business.city,
+      business.state,
+      business.postcode,
+    ].filter(Boolean);
+    return parts.join(', ');
   };
 
   return (
@@ -221,22 +303,42 @@ const BusinessDetailScreen = ({route, navigation}) => {
           />
 
           {/* Image Indicators */}
-          <View style={styles.imageIndicators}>
-            {business.gallery.map((_, index) => (
-              <TouchableOpacity
-                key={index}
-                style={[
-                  styles.indicator,
-                  {
-                    backgroundColor:
-                      index === selectedImageIndex
-                        ? theme.colors.primary
-                        : theme.colors.textTertiary,
-                  },
-                ]}
-                onPress={() => setSelectedImageIndex(index)}
-              />
-            ))}
+          {business.gallery.length > 1 && (
+            <View style={styles.imageIndicators}>
+              {business.gallery.map((_, index) => (
+                <TouchableOpacity
+                  key={index}
+                  style={[
+                    styles.indicator,
+                    {
+                      backgroundColor:
+                        index === selectedImageIndex
+                          ? theme.colors.primary
+                          : theme.colors.textTertiary,
+                    },
+                  ]}
+                  onPress={() => setSelectedImageIndex(index)}
+                />
+              ))}
+            </View>
+          )}
+
+          {/* Business Status Badges */}
+          <View style={styles.businessBadges}>
+            {business.isPremium && (
+              <View
+                style={[styles.badge, {backgroundColor: theme.colors.warning}]}>
+                <Icon name="star" size={12} color="#FFFFFF" />
+                <Text style={styles.badgeText}>Premium</Text>
+              </View>
+            )}
+            {business.isVerified && (
+              <View
+                style={[styles.badge, {backgroundColor: theme.colors.success}]}>
+                <Icon name="verified" size={12} color="#FFFFFF" />
+                <Text style={styles.badgeText}>Verified</Text>
+              </View>
+            )}
           </View>
         </View>
 
@@ -252,12 +354,21 @@ const BusinessDetailScreen = ({route, navigation}) => {
             </Text>
             <Text
               style={[styles.category, {color: theme.colors.textSecondary}]}>
-              {business.category} • {business.subcategory} • {business.price}
+              {business.category} • {business.subcategory}
             </Text>
+            {business.establishedYear && (
+              <Text
+                style={[
+                  styles.establishedYear,
+                  {color: theme.colors.textSecondary},
+                ]}>
+                Established {business.establishedYear}
+              </Text>
+            )}
           </View>
 
-          {/* Rating */}
-          <View style={styles.ratingSection}>
+          {/* Rating - Hidden for now since API doesn't provide ratings */}
+          {/* <View style={styles.ratingSection}>
             <View style={styles.starsContainer}>
               {renderStars(business.rating)}
             </View>
@@ -265,40 +376,170 @@ const BusinessDetailScreen = ({route, navigation}) => {
               style={[styles.ratingText, {color: theme.colors.textSecondary}]}>
               {business.rating} ({business.reviewCount} reviews)
             </Text>
-          </View>
+          </View> */}
 
           {/* Description */}
-          <Text
-            style={[styles.description, {color: theme.colors.textSecondary}]}>
-            {business.description}
-          </Text>
+          <View style={styles.descriptionSection}>
+            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
+              About
+            </Text>
+            <Text
+              style={[styles.description, {color: theme.colors.textSecondary}]}>
+              {business.description !== 'No description available'
+                ? business.description
+                : `Welcome to ${business.name}! We are a ${business.category} business specializing in ${business.subcategory}. Contact us for more information about our services.`}
+            </Text>
+          </View>
 
-          {/* Features */}
+          {/* Services */}
           <View style={styles.featuresSection}>
             <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
-              Features
+              Services
             </Text>
-            <View style={styles.featuresContainer}>
-              {business.features.map((feature, index) => (
-                // <LinearGradient
-                //   colors={theme.colors.gradientPrimary}
-                //   style={styles.featureTag}
-                //   start={{x: 0, y: 0}}
-                //   end={{x: 1, y: 1}}>
+            {business.services.length > 0 ? (
+              <View style={styles.featuresContainer}>
+                {business.services.map((service, index) => (
                   <View
                     key={index}
                     style={[
                       styles.featureTag,
                       {backgroundColor: theme.colors.primary},
                     ]}>
-                    <Text
-                      style={[styles.featureText, {color: theme.colors.text}]}>
-                      {feature}
+                    <Text style={[styles.featureText, {color: '#FFFFFF'}]}>
+                      {service}
                     </Text>
                   </View>
-                // </LinearGradient>
-              ))}
-            </View>
+                ))}
+              </View>
+            ) : (
+              <Text
+                style={[
+                  styles.noDataText,
+                  {color: theme.colors.textSecondary},
+                ]}>
+                No services listed yet
+              </Text>
+            )}
+          </View>
+
+          {/* Service Areas */}
+          <View style={styles.featuresSection}>
+            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
+              Service Areas
+            </Text>
+            {business.serviceAreas.length > 0 ? (
+              <View style={styles.featuresContainer}>
+                {business.serviceAreas.map((area, index) => (
+                  <View
+                    key={index}
+                    style={[
+                      styles.featureTag,
+                      {backgroundColor: theme.colors.secondary},
+                    ]}>
+                    <Text style={[styles.featureText, {color: '#FFFFFF'}]}>
+                      {area}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text
+                style={[
+                  styles.noDataText,
+                  {color: theme.colors.textSecondary},
+                ]}>
+                Service areas not specified
+              </Text>
+            )}
+          </View>
+
+          {/* Payment Methods */}
+          <View style={styles.featuresSection}>
+            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
+              Payment Methods
+            </Text>
+            {business.paymentMethods.length > 0 ? (
+              <View style={styles.featuresContainer}>
+                {business.paymentMethods.map((method, index) => (
+                  <View
+                    key={index}
+                    style={[
+                      styles.featureTag,
+                      {backgroundColor: theme.colors.success},
+                    ]}>
+                    <Text style={[styles.featureText, {color: '#FFFFFF'}]}>
+                      {method}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text
+                style={[
+                  styles.noDataText,
+                  {color: theme.colors.textSecondary},
+                ]}>
+                Payment methods not specified
+              </Text>
+            )}
+          </View>
+
+          {/* Certifications */}
+          <View style={styles.featuresSection}>
+            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
+              Certifications
+            </Text>
+            {business.certifications.length > 0 ? (
+              <View style={styles.featuresContainer}>
+                {business.certifications.map((cert, index) => (
+                  <View
+                    key={index}
+                    style={[
+                      styles.featureTag,
+                      {backgroundColor: theme.colors.warning},
+                    ]}>
+                    <Text style={[styles.featureText, {color: '#FFFFFF'}]}>
+                      {cert}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text
+                style={[
+                  styles.noDataText,
+                  {color: theme.colors.textSecondary},
+                ]}>
+                No certifications listed
+              </Text>
+            )}
+          </View>
+
+          {/* Promotions */}
+          <View style={styles.promotionsSection}>
+            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
+              Special Offers
+            </Text>
+            {business.promotions && business.promotions.trim() !== '' ? (
+              <View
+                style={[
+                  styles.promotionCard,
+                  {backgroundColor: theme.colors.primary},
+                ]}>
+                <Icon name="local-offer" size={20} color="#FFFFFF" />
+                <Text style={[styles.promotionText, {color: '#FFFFFF'}]}>
+                  {business.promotions}
+                </Text>
+              </View>
+            ) : (
+              <Text
+                style={[
+                  styles.noDataText,
+                  {color: theme.colors.textSecondary},
+                ]}>
+                No special offers available at the moment
+              </Text>
+            )}
           </View>
 
           {/* Contact Info */}
@@ -307,44 +548,96 @@ const BusinessDetailScreen = ({route, navigation}) => {
               Contact Information
             </Text>
 
-            <TouchableOpacity style={styles.contactItem} onPress={handleCall}>
-              <Icon name="phone" size={20} color={theme.colors.primaryblue} />
-              <Text style={[styles.contactText, {color: theme.colors.text}]}>
-                {business.phone}
-              </Text>
-            </TouchableOpacity>
+            {business.contactPerson && (
+              <View style={styles.contactItem}>
+                <Icon name="person" size={20} color={theme.colors.primary} />
+                <Text style={[styles.contactText, {color: theme.colors.text}]}>
+                  Contact: {business.contactPerson}
+                </Text>
+              </View>
+            )}
 
-            <TouchableOpacity style={styles.contactItem} onPress={handleEmail}>
-              <Icon name="email" size={20} color={theme.colors.primaryblue} />
-              <Text style={[styles.contactText, {color: theme.colors.text}]}>
-                {business.email}
-              </Text>
-            </TouchableOpacity>
+            {business.phone && (
+              <TouchableOpacity style={styles.contactItem} onPress={handleCall}>
+                <Icon name="phone" size={20} color={theme.colors.primary} />
+                <Text style={[styles.contactText, {color: theme.colors.text}]}>
+                  {business.phone}
+                </Text>
+              </TouchableOpacity>
+            )}
 
-            <TouchableOpacity
-              style={styles.contactItem}
-              onPress={handleWebsite}>
-              <Icon name="language" size={20} color={theme.colors.primaryblue} />
-              <Text style={[styles.contactText, {color: theme.colors.text}]}>
-                {business.website}
-              </Text>
-            </TouchableOpacity>
+            {business.email && (
+              <TouchableOpacity
+                style={styles.contactItem}
+                onPress={handleEmail}>
+                <Icon name="email" size={20} color={theme.colors.primary} />
+                <Text style={[styles.contactText, {color: theme.colors.text}]}>
+                  {business.email}
+                </Text>
+              </TouchableOpacity>
+            )}
+
+            {business.website && business.website.trim() !== '' && (
+              <TouchableOpacity
+                style={styles.contactItem}
+                onPress={handleWebsite}>
+                <Icon name="language" size={20} color={theme.colors.primary} />
+                <Text style={[styles.contactText, {color: theme.colors.text}]}>
+                  {business.website}
+                </Text>
+              </TouchableOpacity>
+            )}
 
             <TouchableOpacity
               style={styles.contactItem}
               onPress={handleDirections}>
-              <Icon name="location-on" size={20} color={theme.colors.primaryblue} />
+              <Icon name="location-on" size={20} color={theme.colors.primary} />
               <Text style={[styles.contactText, {color: theme.colors.text}]}>
-                {business.address}, {business.city}, {business.country}
+                {formatFullAddress()}
               </Text>
             </TouchableOpacity>
 
             <View style={styles.contactItem}>
-              <Icon name="access-time" size={20} color={theme.colors.primaryblue} />
+              <Icon name="access-time" size={20} color={theme.colors.primary} />
               <Text style={[styles.contactText, {color: theme.colors.text}]}>
                 {formatHours()}
               </Text>
             </View>
+          </View>
+
+          {/* Social Links */}
+          <View style={styles.socialSection}>
+            <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
+              Social Media
+            </Text>
+            {business.socialLinks &&
+            Object.keys(business.socialLinks).length > 0 ? (
+              <View style={styles.socialLinksContainer}>
+                {business.socialLinks.facebook && (
+                  <TouchableOpacity style={styles.socialLink}>
+                    <Icon name="facebook" size={24} color="#1877F2" />
+                  </TouchableOpacity>
+                )}
+                {business.socialLinks.instagram && (
+                  <TouchableOpacity style={styles.socialLink}>
+                    <Icon name="camera" size={24} color="#E4405F" />
+                  </TouchableOpacity>
+                )}
+                {business.socialLinks.linkedin && (
+                  <TouchableOpacity style={styles.socialLink}>
+                    <Icon name="business" size={24} color="#0A66C2" />
+                  </TouchableOpacity>
+                )}
+              </View>
+            ) : (
+              <Text
+                style={[
+                  styles.noDataText,
+                  {color: theme.colors.textSecondary},
+                ]}>
+                No social media links available
+              </Text>
+            )}
           </View>
         </View>
       </ScrollView>
@@ -352,54 +645,48 @@ const BusinessDetailScreen = ({route, navigation}) => {
       {/* Bottom Action Buttons */}
       <View
         style={[styles.bottomActions, {backgroundColor: theme.colors.surface}]}>
-             <LinearGradient
-          colors={theme.colors.gradientPrimary}
-          style={styles.primaryActionButton}>
-        <TouchableOpacity
-          style={[
-            styles.actionButton,
-            // {backgroundColor: theme.colors.background},
-          ]}
-          onPress={handleCall}>
-          <Icon name="phone" size={24} color={theme.colors.textInverse} />
-          <Text
-            style={[styles.actionButtonText, {color: theme.colors.textInverse}]}>
-            Call
-          </Text>
-        </TouchableOpacity>
-        </LinearGradient>
         <LinearGradient
-          colors={theme.colors.gradientPrimary}
+          colors={['#FF6B35', '#FF8A5C']}
+          style={styles.primaryActionButton}>
+          <TouchableOpacity style={styles.actionButton} onPress={handleCall}>
+            <Icon name="phone" size={24} color="#FFFFFF" />
+            <Text style={[styles.actionButtonText, {color: '#FFFFFF'}]}>
+              Call
+            </Text>
+          </TouchableOpacity>
+        </LinearGradient>
+
+        <LinearGradient
+          colors={['#FF6B35', '#FF8A5C']}
           style={styles.primaryActionButton}>
           <TouchableOpacity
-            style={[
-              styles.actionButton,
-              // {backgroundColor: theme.colors.background},
-            ]}
+            style={styles.actionButton}
             onPress={handleDirections}>
-            <Icon name="directions" size={24} color={theme.colors.textInverse} />
-            <Text
-              style={[styles.actionButtonText, {color: theme.colors.textInverse}]}>
+            <Icon
+              name="directions"
+              size={24}
+              color={theme.colors.textInverse}
+            />
+            <Text style={[styles.actionButtonText, {color: theme.colors.text}]}>
               Directions
             </Text>
           </TouchableOpacity>
         </LinearGradient>
-        <LinearGradient
-          colors={theme.colors.gradientPrimary}
-          style={styles.primaryActionButton}>
-          <TouchableOpacity
-            style={styles.primaryActionButtonInner}
-            onPress={handleWebsite}>
-            <Icon name="language" size={24} color={theme.colors.textInverse} />
-            <Text
-              style={[
-                styles.primaryActionButtonText,
-                {color: theme.colors.textInverse},
-              ]}>
-              Visit Website
-            </Text>
-          </TouchableOpacity>
-        </LinearGradient>
+
+        {/* {business.website && business.website.trim() !== '' && (
+          <LinearGradient
+            colors={['#FF6B35', '#FF8A5C']}
+            style={styles.primaryActionButton}>
+            <TouchableOpacity
+              style={styles.actionButton}
+              onPress={handleWebsite}>
+              <Icon name="language" size={24} color="#FFFFFF" />
+              <Text style={[styles.actionButtonText, {color: '#FFFFFF'}]}>
+                Website
+              </Text>
+            </TouchableOpacity>
+          </LinearGradient>
+        )} */}
       </View>
     </View>
   );
@@ -469,6 +756,31 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: 4,
   },
+  businessBadges: {
+    position: 'absolute',
+    top: SIZES.medium,
+    left: SIZES.medium,
+    flexDirection: 'column',
+    gap: SIZES.xs,
+  },
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: SIZES.xs,
+    paddingVertical: SIZES.xs,
+    borderRadius: SIZES.radiusSmall,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+  },
+  badgeText: {
+    color: '#FFFFFF',
+    fontSize: SIZES.body3,
+    fontWeight: 'bold',
+    marginLeft: SIZES.xs,
+  },
   infoContainer: {
     flex: 1,
     padding: SIZES.large,
@@ -487,6 +799,10 @@ const styles = StyleSheet.create({
   category: {
     fontSize: SIZES.body1,
   },
+  establishedYear: {
+    fontSize: SIZES.body2,
+    marginTop: SIZES.xs,
+  },
   ratingSection: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -500,10 +816,18 @@ const styles = StyleSheet.create({
   ratingText: {
     fontSize: SIZES.body2,
   },
+  descriptionSection: {
+    marginBottom: SIZES.large,
+  },
   description: {
     fontSize: SIZES.body1,
     lineHeight: 24,
     marginBottom: SIZES.large,
+  },
+  noDataText: {
+    fontSize: SIZES.body2,
+    fontStyle: 'italic',
+    marginTop: SIZES.small,
   },
   featuresSection: {
     marginBottom: SIZES.large,
@@ -540,6 +864,38 @@ const styles = StyleSheet.create({
     fontSize: SIZES.body1,
     flex: 1,
   },
+  promotionsSection: {
+    marginBottom: TYPESIZES.extraLarge,
+  },
+  promotionCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: SIZES.medium,
+    borderRadius: SIZES.radiusMedium,
+    gap: SIZES.small,
+  },
+  promotionText: {
+    fontSize: SIZES.body1,
+    fontWeight: 'bold',
+  },
+  socialSection: {
+    marginTop: TYPESIZES.extraLarge,
+    marginBottom: SIZES.large,
+  },
+  socialLinksContainer: {
+    flexDirection: 'row',
+    gap: SIZES.medium,
+    marginTop: SIZES.small,
+  },
+  socialLink: {
+    padding: SIZES.small,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: SIZES.radiusSmall,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 44,
+    minHeight: 44,
+  },
   bottomActions: {
     flexDirection: 'row',
     padding: SIZES.medium,
@@ -549,33 +905,35 @@ const styles = StyleSheet.create({
     shadowOffset: {width: 0, height: -2},
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    marginBottom:'10%'
+    marginBottom: 20,
   },
   actionButton: {
-    flex: 1,
+    // flex: 1,
+    // height: 45,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: SIZES.medium,
+    flexDirection: 'row',
     borderRadius: SIZES.radiusMedium,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 1},
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
+    // elevation: 2,
+    // shadowColor: '#000',
+    // shadowOffset: {width: 0, height: 1},
+    // shadowOpacity: 0.1,
+    // shadowRadius: 2,
   },
   actionButtonText: {
     fontSize: SIZES.body2,
     fontWeight: '500',
-    marginTop: SIZES.xs,
+    // marginTop: SIZES.xs,
   },
   primaryActionButton: {
-    flex: 2,
+    flex: 1,
     borderRadius: SIZES.radiusMedium,
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
+    // elevation: 4,
+    // shadowColor: '#000',
+    // shadowOffset: {width: 0, height: 2},
+    // shadowOpacity: 0.2,
+    // shadowRadius: 4,
   },
   primaryActionButtonInner: {
     alignItems: 'center',

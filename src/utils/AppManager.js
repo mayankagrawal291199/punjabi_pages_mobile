@@ -1222,10 +1222,13 @@ export const Utils = {
     return re.test(email);
   },
 
-  // Validate phone
+  // Validate phone (supports international format)
   validatePhone: phone => {
-    const re = /^[0-9]{10,}$/;
-    return re.test(phone.replace(/\s+/g, ''));
+    // Remove all non-digit characters except + at the beginning
+    const cleaned = phone.replace(/[^\d+]/g, '');
+    // Check if it starts with + and has 10+ digits, or just has 10+ digits
+    const re = /^(\+\d{1,3})?[0-9]{10,}$/;
+    return re.test(cleaned);
   },
 
   // Capitalize first letter

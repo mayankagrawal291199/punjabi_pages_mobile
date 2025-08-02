@@ -13,6 +13,7 @@ import {
   ScrollView,
   Alert,
   Image,
+  ActivityIndicator,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -29,6 +30,7 @@ import {
   IMAGES,
 } from '../utils/AppManager';
 import {useTheme} from '../contexts/ThemeContext';
+import Request from '../api/Request';
 
 // Animation constants
 const ANIMATIONS = {
@@ -47,17 +49,36 @@ const SIZES = {
 export const SignUpScreen = ({onSignUp, onNavigateToLogin, navigation}) => {
   const {theme} = useTheme();
   const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    phone: '',
-    password: '',
-    confirmPassword: '',
+    name: 'Test',
+    email: 'mayank@gmail.com',
+    phone: '+9189839434343',
+    password: 'Test@123',
+    confirmPassword: 'Test@123',
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [agreedToTerms, setAgreedToTerms] = useState(true);
+  const [passwordStrength, setPasswordStrength] = useState(null);
+
+  // Password strength validation function
+  const validatePasswordStrength = password => {
+    const hasUpperCase = /[A-Z]/.test(password);
+    const hasLowerCase = /[a-z]/.test(password);
+    const hasNumbers = /\d/.test(password);
+    const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+
+    const isValid =
+      hasUpperCase && hasLowerCase && hasNumbers && hasSpecialChar;
+
+    return {
+      isValid,
+      hasUpperCase,
+      hasLowerCase,
+      hasNumbers,
+      hasSpecialChar,
+    };
+  };
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
@@ -98,18 +119,40 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin, navigation}) => {
 
   const updateFormData = (field, value) => {
     setFormData(prev => ({...prev, [field]: value}));
+
+    // Check password strength when password changes
+    if (field === 'password') {
+      const strength = validatePasswordStrength(value);
+      setPasswordStrength(strength);
+    }
+  };
+
+  // Format phone number as user types
+  const formatPhoneNumber = text => {
+    // Remove all non-digit characters
+    const cleaned = text.replace(/\D/g, '');
+
+    // If it starts with 91 (India), add +91
+    if (cleaned.startsWith('91') && cleaned.length >= 12) {
+      return `+${cleaned}`;
+    }
+    // If it's 10 digits and doesn't start with +, assume it's Indian number
+    else if (cleaned.length === 10 && !text.startsWith('+')) {
+      return `+91${cleaned}`;
+    }
+    // If it already starts with +, keep as is
+    else if (text.startsWith('+')) {
+      return text;
+    }
+    // Otherwise, just return the cleaned number
+    return cleaned;
   };
 
   const validateForm = () => {
-    const {firstName, lastName, email, phone, password, confirmPassword} =
-      formData;
+    const {name, email, phone, password, confirmPassword} = formData;
 
-    if (!firstName.trim()) {
-      Alert.alert('Validation Error', 'First name is required');
-      return false;
-    }
-    if (!lastName.trim()) {
-      Alert.alert('Validation Error', 'Last name is required');
+    if (!name.trim()) {
+      Alert.alert('Validation Error', 'Name is required');
       return false;
     }
 
@@ -131,6 +174,16 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin, navigation}) => {
       );
       return false;
     }
+
+    // Check password strength
+    if (passwordStrength && !passwordStrength.isValid) {
+      Alert.alert(
+        'Validation Error',
+        'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character',
+      );
+      return false;
+    }
+
     if (password !== confirmPassword) {
       Alert.alert('Validation Error', 'Passwords do not match');
       return false;
@@ -165,19 +218,56 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin, navigation}) => {
       }),
     ]).start();
 
-    // Simulate signup API call
-    setTimeout(() => {
+    try {
+      const userData = {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+        phone: formData.phone,
+      };
+
+      console.log('SignUp request data:', userData);
+
+      const response = await Request.post('auth/register', userData);
+      console.log('SignUp response:', response);
+
+      // Check if registration was successful (status 201)
+      if (response && response.user) {
+        Alert.alert(
+          'Success',
+          response.message ||
+            'Account created successfully! Please check your email for verification.',
+          [
+            {
+              text: 'OK',
+              onPress: () => {
+                // Navigate to email verification screen
+                if (navigation) {
+                  navigation.navigate('EmailVerificationScreen', {
+                    email: formData.email,
+                    userId: response.user.id,
+                  });
+                }
+              },
+            },
+          ],
+        );
+      } else {
+        // Handle unsuccessful registration
+        Alert.alert(
+          'Error',
+          response?.message || 'Failed to create account. Please try again.',
+        );
+      }
+    } catch (error) {
+      console.error('SignUp error:', error);
+      Alert.alert(
+        'Error',
+        error.message || 'Failed to create account. Please try again.',
+      );
+    } finally {
       setIsLoading(false);
-      Alert.alert('Success', 'Account created successfully!', [
-        {
-          text: 'OK',
-          onPress: () => {
-            if (onSignUp) onSignUp();
-            if (navigation) navigation.navigate('LoginScreen');
-          },
-        },
-      ]);
-    }, 2000);
+    }
   };
 
   const handleBackToLogin = () => {
@@ -249,41 +339,22 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin, navigation}) => {
                 styles.formContainer,
                 {backgroundColor: theme.colors.surface},
               ]}>
-              {/* Name Row */}
-              <View style={styles.nameRow}>
-                <View style={[styles.inputContainer, styles.halfWidth]}>
-                  <Icon
-                    name="person"
-                    size={SIZES.iconMedium}
-                    color={COLORS.grayShade7}
-                    style={styles.inputIcon}
-                  />
-                  <TextInput
-                    style={[styles.textInput, {color: theme.colors.text}]}
-                    placeholder="First Name"
-                    placeholderTextColor={COLORS.grayShade7}
-                    value={formData.firstName}
-                    onChangeText={text => updateFormData('firstName', text)}
-                    autoCapitalize="words"
-                  />
-                </View>
-
-                <View style={[styles.inputContainer, styles.halfWidth]}>
-                  <Icon
-                    name="person"
-                    size={SIZES.iconMedium}
-                    color={COLORS.grayShade7}
-                    style={styles.inputIcon}
-                  />
-                  <TextInput
-                    style={[styles.textInput, {color: theme.colors.text}]}
-                    placeholder="Last Name"
-                    placeholderTextColor={COLORS.grayShade7}
-                    value={formData.lastName}
-                    onChangeText={text => updateFormData('lastName', text)}
-                    autoCapitalize="words"
-                  />
-                </View>
+              {/* Name Input */}
+              <View style={styles.inputContainer}>
+                <Icon
+                  name="person"
+                  size={SIZES.iconMedium}
+                  color={COLORS.grayShade7}
+                  style={styles.inputIcon}
+                />
+                <TextInput
+                  style={[styles.textInput, {color: COLORS.black}]}
+                  placeholder="Full Name"
+                  placeholderTextColor={COLORS.grayShade7}
+                  value={formData.name}
+                  onChangeText={text => updateFormData('name', text)}
+                  autoCapitalize="words"
+                />
               </View>
 
               {/* Email Input */}
@@ -295,7 +366,7 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin, navigation}) => {
                   style={styles.inputIcon}
                 />
                 <TextInput
-                  style={[styles.textInput, {color: theme.colors.text}]}
+                  style={[styles.textInput, {color: COLORS.black}]}
                   placeholder="Email Address"
                   placeholderTextColor={COLORS.grayShade7}
                   value={formData.email}
@@ -314,11 +385,13 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin, navigation}) => {
                   style={styles.inputIcon}
                 />
                 <TextInput
-                  style={[styles.textInput, {color: theme.colors.text}]}
-                  placeholder="Phone Number"
+                  style={[styles.textInput, {color: COLORS.black}]}
+                  placeholder="Phone Number (e.g., +9189839434343)"
                   placeholderTextColor={COLORS.grayShade7}
                   value={formData.phone}
-                  onChangeText={text => updateFormData('phone', text)}
+                  onChangeText={text =>
+                    updateFormData('phone', formatPhoneNumber(text))
+                  }
                   keyboardType="phone-pad"
                 />
               </View>
@@ -332,7 +405,7 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin, navigation}) => {
                   style={styles.inputIcon}
                 />
                 <TextInput
-                  style={[styles.textInput, {color: theme.colors.text}]}
+                  style={[styles.textInput, {color: COLORS.black}]}
                   placeholder="Password"
                   placeholderTextColor={COLORS.grayShade7}
                   value={formData.password}
@@ -350,6 +423,35 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin, navigation}) => {
                 </TouchableOpacity>
               </View>
 
+              {/* Password Strength Indicator */}
+              {formData.password && passwordStrength && (
+                <View style={styles.passwordStrengthContainer}>
+                  <Text
+                    style={[
+                      styles.passwordStrengthText,
+                      {color: theme.colors.text},
+                    ]}>
+                    Password Strength: {passwordStrength.strengthText}
+                  </Text>
+                  <View style={styles.strengthBar}>
+                    <View
+                      style={[
+                        styles.strengthFill,
+                        {
+                          width: `${(passwordStrength.strength / 5) * 100}%`,
+                          backgroundColor:
+                            passwordStrength.strength <= 2
+                              ? '#FF3B30'
+                              : passwordStrength.strength <= 4
+                              ? '#FF9500'
+                              : '#34C759',
+                        },
+                      ]}
+                    />
+                  </View>
+                </View>
+              )}
+
               {/* Confirm Password Input */}
               <View style={styles.inputContainer}>
                 <Icon
@@ -359,7 +461,7 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin, navigation}) => {
                   style={styles.inputIcon}
                 />
                 <TextInput
-                  style={[styles.textInput, {color: theme.colors.text}]}
+                  style={[styles.textInput, {color: COLORS.black}]}
                   placeholder="Confirm Password"
                   placeholderTextColor={COLORS.grayShade7}
                   value={formData.confirmPassword}
@@ -558,6 +660,24 @@ const styles = StyleSheet.create({
   },
   normalText: {
     fontSize: sp(16),
+  },
+  passwordStrengthContainer: {
+    marginBottom: hp(15),
+    paddingHorizontal: wp(5),
+  },
+  passwordStrengthText: {
+    fontSize: sp(12),
+    marginBottom: hp(5),
+  },
+  strengthBar: {
+    height: hp(4),
+    backgroundColor: COLORS.border,
+    borderRadius: wp(2),
+    overflow: 'hidden',
+  },
+  strengthFill: {
+    height: '100%',
+    borderRadius: wp(2),
   },
 });
 

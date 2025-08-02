@@ -14,6 +14,9 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
 import {useTheme} from '../contexts/ThemeContext';
 import {useNavigation} from '@react-navigation/native';
+import {logoutUser, getCurrentUser} from '../utils/authUtils';
+import Request from '../api/Request';
+import SecureStorage, {STORAGE_KEYS} from '../utils/storage';
 
 const MenuItemComponent = ({item, index}) => {
   const {theme} = useTheme();
@@ -71,10 +74,55 @@ const MenuItemComponent = ({item, index}) => {
 
 const AccountScreen = () => {
   const {theme, isDarkMode, toggleTheme} = useTheme();
-  const [userEmail] = useState('user@punjabiPages.com');
+  const [userEmail, setUserEmail] = useState('user@punjabiPages.com');
+  const [userName, setUserName] = useState('User');
   const headerAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const navigation = useNavigation();
+
+  // Load current user data
+  useEffect(() => {
+    const loadUserData = async () => {
+      try {
+        // Get user ID from storage
+        const userDetails = await SecureStorage.getObject(
+          STORAGE_KEYS.USER_DATA,
+        );
+        const userId = userDetails?.id || '6849a2e58c3a3b9adfc41748';
+
+        // Call API to get user profile
+        const response = await Request.get(`businesses/user/${userId}`);
+        console.log('AccountScreen userData', response);
+
+        if (response && response.success) {
+          const userData = response.data;
+          setUserEmail(userData.email || 'user@punjabiPages.com');
+          setUserName(userData.name || 'User');
+        } else {
+          // Fallback to local storage data
+          const userData = await getCurrentUser();
+          if (userData) {
+            setUserEmail(userData.email || 'user@punjabiPages.com');
+            setUserName(userData.name || 'User');
+          }
+        }
+      } catch (error) {
+        console.error('Error loading user data:', error);
+        // Fallback to local storage data
+        try {
+          const userData = await getCurrentUser();
+          if (userData) {
+            setUserEmail(userData.email || 'user@punjabiPages.com');
+            setUserName(userData.name || 'User');
+          }
+        } catch (fallbackError) {
+          console.error('Error loading fallback user data:', fallbackError);
+        }
+      }
+    };
+
+    loadUserData();
+  }, []);
 
   useEffect(() => {
     Animated.parallel([
@@ -118,9 +166,9 @@ const AccountScreen = () => {
       case 'favourites':
         navigation.navigate('Favourites');
         break;
-      case 'support':
-        navigation.navigate('Support');
-        break;
+      // case 'support':
+      //   navigation.navigate('Support');
+      //   break;
       case 'share':
         Alert.alert('Share', 'Share the app with friends');
         break;
@@ -143,7 +191,23 @@ const AccountScreen = () => {
       case 'logout':
         Alert.alert('Log Out', 'Are you sure you want to log out?', [
           {text: 'Cancel', style: 'cancel'},
-          {text: 'Log Out', style: 'destructive'},
+          {
+            text: 'Log Out',
+            style: 'destructive',
+            onPress: async () => {
+              try {
+                await logoutUser();
+                // Navigate back to login screen
+                navigation.reset({
+                  index: 0,
+                  routes: [{name: 'LoginScreen'}],
+                });
+              } catch (error) {
+                console.error('Error during logout:', error);
+                Alert.alert('Error', 'Failed to log out. Please try again.');
+              }
+            },
+          },
         ]);
         break;
       default:
@@ -164,12 +228,12 @@ const AccountScreen = () => {
       icon: 'person',
       onPress: () => handleMenuPress('personal-details'),
     },
-    {
-      id: '3',
-      title: 'My Location',
-      icon: 'location-on',
-      onPress: () => handleMenuPress('location'),
-    },
+    // {
+    //   id: '3',
+    //   title: 'My Location',
+    //   icon: 'location-on',
+    //   onPress: () => handleMenuPress('location'),
+    // },
     {
       id: '4',
       title: 'My Listings',
@@ -182,12 +246,12 @@ const AccountScreen = () => {
       icon: 'card-membership',
       onPress: () => handleMenuPress('subscriptions'),
     },
-    {
-      id: '6',
-      title: 'My Leads',
-      icon: 'trending-up',
-      onPress: () => handleMenuPress('leads'),
-    },
+    // {
+    //   id: '6',
+    //   title: 'My Leads',
+    //   icon: 'trending-up',
+    //   onPress: () => handleMenuPress('leads'),
+    // },
     {
       id: '7',
       title: 'My Favourites',
@@ -203,12 +267,12 @@ const AccountScreen = () => {
       icon: isDarkMode ? 'light-mode' : 'dark-mode',
       onPress: () => handleMenuPress('theme'),
     },
-    {
-      id: '9',
-      title: 'Support',
-      icon: 'help',
-      onPress: () => handleMenuPress('support'),
-    },
+    // {
+    //   id: '9',
+    //   title: 'Support',
+    //   icon: 'help',
+    //   onPress: () => handleMenuPress('support'),
+    // },
     {
       id: '10',
       title: 'Share PunjabiPages',
@@ -268,7 +332,7 @@ const AccountScreen = () => {
             <View style={styles.profileInfo}>
               <Text
                 style={[styles.userName, {color: theme.colors.textInverse}]}>
-                Welcome Back!
+                Welcome Back, {userName}!
               </Text>
               <Text
                 style={[styles.userEmail, {color: theme.colors.textInverse}]}>
