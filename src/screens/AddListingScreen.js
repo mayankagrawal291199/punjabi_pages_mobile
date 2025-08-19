@@ -37,38 +37,77 @@ import {
   getSubcategoriesByCategoryId,
 } from '../constants/categories';
 
-const AddListingScreen = ({navigation}) => {
+// URL validation function
+const validateURL = (url, type = 'general') => {
+  if (!url || url.trim() === '') return {isValid: true, message: ''};
+
+  const urlRegex = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/;
+  const urlToCheck = url.trim();
+
+  if (!urlRegex.test(urlToCheck)) {
+    return {isValid: false, message: 'Please enter a valid URL'};
+  }
+
+  // Specific validation for different platforms
+  switch (type) {
+    case 'linkedin':
+      if (!urlToCheck.toLowerCase().includes('linkedin.com')) {
+        return {isValid: false, message: 'Please enter a valid LinkedIn URL'};
+      }
+      break;
+    case 'facebook':
+      if (!urlToCheck.toLowerCase().includes('facebook.com')) {
+        return {isValid: false, message: 'Please enter a valid Facebook URL'};
+      }
+      break;
+    case 'instagram':
+      if (!urlToCheck.toLowerCase().includes('instagram.com')) {
+        return {isValid: false, message: 'Please enter a valid Instagram URL'};
+      }
+      break;
+    case 'website':
+      // Already validated by urlRegex
+      break;
+  }
+
+  return {isValid: true, message: ''};
+};
+
+const AddListingScreen = ({navigation, route}) => {
   const {theme} = useTheme();
+  const {listing} = route.params || {};
+  const isEditing = !!listing;
+
   const [selectedPlan, setSelectedPlan] = useState('featured');
   const [businessData, setBusinessData] = useState({
-    name: '',
-    category: '',
-    subcategory: '',
-    description: '',
-    address: '',
-    phone: '',
-    email: '',
-    website: '',
+    name: listing?.businessName || listing?.name || '',
+    category: listing?.category || '',
+    subcategory: listing?.subCategory || listing?.subcategory || '',
+    description: listing?.description || '',
+    address: listing?.address?.street || listing?.address || '',
+    phone: listing?.phone || '',
+    email: listing?.email || '',
+    website: listing?.website || '',
     images: [],
-    abn: '',
-    establishedYear: 2024,
-    contactPerson: '',
-    alternateContacts: {
+    abn: listing?.abn || '',
+    establishedYear: listing?.establishedYear || 2024,
+    contactPerson: listing?.contactPerson || '',
+    alternateContacts: listing?.alternateContacts || {
       phone: '',
       email: '',
     },
     addressDetails: {
-      street: '',
-      city: '',
-      state: '',
-      postcode: '',
+      street: listing?.address?.street || '',
+      city: listing?.address?.suburb || listing?.address?.city || '',
+      state: listing?.address?.state || '',
+      postcode: listing?.address?.postcode || '',
     },
-    location: {
+    location: listing?.location || {
       type: 'Point',
       coordinates: [144.9631, -37.8136],
     },
-    serviceAreas: [],
-    hours: {
+    serviceAreas: listing?.serviceAreas || [],
+    hours: listing?.hours || {
       monday: {open: '', close: ''},
       tuesday: {open: '', close: ''},
       wednesday: {open: '', close: ''},
@@ -79,20 +118,20 @@ const AddListingScreen = ({navigation}) => {
       publicHolidayNotes: '',
       is24x7: false,
     },
-    logoUrl: '',
-    gallery: [],
-    introVideo: '',
-    socialLinks: {
+    logoUrl: listing?.logoUrl || '',
+    gallery: listing?.gallery || [],
+    introVideo: listing?.introVideo || '',
+    socialLinks: listing?.socialLinks || {
       facebook: '',
       instagram: '',
       linkedin: '',
       others: [],
     },
-    keywords: [],
-    services: [],
-    paymentMethods: [],
-    certifications: [],
-    promotions: '',
+    keywords: listing?.keywords || [],
+    services: listing?.services || [],
+    paymentMethods: listing?.paymentMethods || [],
+    certifications: listing?.certifications || [],
+    promotions: listing?.promotions || '',
   });
   const [isProcessing, setIsProcessing] = useState(false);
   const [agreeToTerms, setAgreeToTerms] = useState(false);
@@ -106,6 +145,15 @@ const AddListingScreen = ({navigation}) => {
   const [showTimePicker, setShowTimePicker] = useState(false);
   const [timePickerMode, setTimePickerMode] = useState('open');
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('card');
+  const [urlErrors, setUrlErrors] = useState({
+    website: '',
+    facebook: '',
+    instagram: '',
+    linkedin: '',
+    logoUrl: '',
+  });
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
@@ -138,50 +186,50 @@ const AddListingScreen = ({navigation}) => {
       color: [theme.colors.textSecondary, theme.colors.textTertiary],
       badge: 'FREE',
     },
-    {
-      id: 'featured',
-      name: 'Featured Business',
-      price: 39.99,
-      originalPrice: 49.99,
-      duration: 'month',
-      features: [
-        'Everything in Basic',
-        'Featured placement in search',
-        'Business photo gallery (10 photos)',
-        'Priority customer support',
-        'Social media links',
-        'Business website link',
-        'Enhanced business profile',
-        'Monthly analytics report',
-      ],
-      color: theme.colors.gradientPrimary,
-      popular: true,
-      badge: 'MOST POPULAR',
-      savings: 'Save $10/month',
-    },
-    {
-      id: 'premium',
-      name: 'Premium Business',
-      price: 69.99,
-      originalPrice: 99.99,
-      duration: 'month',
-      features: [
-        'Everything in Featured',
-        'Top banner placement',
-        'Unlimited photo gallery',
-        'Video content support',
-        'Advanced analytics dashboard',
-        'Custom business page design',
-        'Priority customer support 24/7',
-        'Special event promotions',
-        'SEO optimization',
-        'Social media integration',
-      ],
-      color: theme.colors.gradientSecondary,
-      recommended: true,
-      badge: 'BEST VALUE',
-      savings: 'Save $30/month',
-    },
+    // {
+    //   id: 'featured',
+    //   name: 'Featured Business',
+    //   price: 39.99,
+    //   originalPrice: 49.99,
+    //   duration: 'month',
+    //   features: [
+    //     'Everything in Basic',
+    //     'Featured placement in search',
+    //     'Business photo gallery (10 photos)',
+    //     'Priority customer support',
+    //     'Social media links',
+    //     'Business website link',
+    //     'Enhanced business profile',
+    //     'Monthly analytics report',
+    //   ],
+    //   color: theme.colors.gradientPrimary,
+    //   popular: true,
+    //   badge: 'MOST POPULAR',
+    //   savings: 'Save $10/month',
+    // },
+    // {
+    //   id: 'premium',
+    //   name: 'Premium Business',
+    //   price: 69.99,
+    //   originalPrice: 99.99,
+    //   duration: 'month',
+    //   features: [
+    //     'Everything in Featured',
+    //     'Top banner placement',
+    //     'Unlimited photo gallery',
+    //     'Video content support',
+    //     'Advanced analytics dashboard',
+    //     'Custom business page design',
+    //     'Priority customer support 24/7',
+    //     'Special event promotions',
+    //     'SEO optimization',
+    //     'Social media integration',
+    //   ],
+    //   color: theme.colors.gradientSecondary,
+    //   recommended: true,
+    //   badge: 'BEST VALUE',
+    //   savings: 'Save $30/month',
+    // },
   ];
 
   useEffect(() => {
@@ -208,22 +256,125 @@ const AddListingScreen = ({navigation}) => {
     entranceAnimation.start();
   }, []);
 
+  const validateBusinessData = () => {
+    const errors = [];
+
+    // Required fields validation
+    if (!businessData.name?.trim()) {
+      errors.push('Business Name is required');
+    }
+    if (!businessData.category?.trim()) {
+      errors.push('Category is required');
+    }
+    if (!businessData.phone?.trim()) {
+      errors.push('Phone Number is required');
+    }
+    if (!businessData.email?.trim()) {
+      errors.push('Email is required');
+    }
+    if (!businessData.address?.trim()) {
+      errors.push('Address is required');
+    }
+    if (!businessData.contactPerson?.trim()) {
+      errors.push('Contact Person is required');
+    }
+
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (businessData.email && !emailRegex.test(businessData.email)) {
+      errors.push('Please enter a valid email address');
+    }
+    if (
+      businessData.alternateContacts?.email &&
+      !emailRegex.test(businessData.alternateContacts.email)
+    ) {
+      errors.push('Please enter a valid alternate email address');
+    }
+
+    // Phone validation
+    const phoneRegex = /^[0-9+\-\s()]*$/;
+    if (businessData.phone && !phoneRegex.test(businessData.phone)) {
+      errors.push('Please enter a valid phone number');
+    }
+    if (
+      businessData.alternateContacts?.phone &&
+      !phoneRegex.test(businessData.alternateContacts.phone)
+    ) {
+      errors.push('Please enter a valid alternate phone number');
+    }
+
+    // URL validations
+    const urlRegex =
+      /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/;
+
+    if (businessData.website && !urlRegex.test(businessData.website)) {
+      errors.push('Please enter a valid website URL');
+    }
+
+    // Logo URL validation
+    if (businessData.logoUrl && !urlRegex.test(businessData.logoUrl)) {
+      errors.push('Please provide a valid logo URL');
+    }
+
+    // Social media URL validations
+    if (
+      businessData.socialLinks?.facebook &&
+      !businessData.socialLinks.facebook.includes('facebook.com')
+    ) {
+      errors.push('Please enter a valid Facebook URL');
+    }
+    if (
+      businessData.socialLinks?.instagram &&
+      !businessData.socialLinks.instagram.includes('instagram.com')
+    ) {
+      errors.push('Please enter a valid Instagram URL');
+    }
+    if (
+      businessData.socialLinks?.linkedin &&
+      !businessData.socialLinks.linkedin.includes('linkedin.com')
+    ) {
+      errors.push('Please enter a valid LinkedIn URL');
+    }
+
+    // Established year validation
+    const currentYear = new Date().getFullYear();
+    if (
+      businessData.establishedYear &&
+      (businessData.establishedYear < 1800 ||
+        businessData.establishedYear > currentYear)
+    ) {
+      errors.push(`Established year must be between 1800 and ${currentYear}`);
+    }
+
+    // ABN validation (if provided)
+    if (
+      businessData.abn &&
+      !/^\d{11}$/.test(businessData.abn.replace(/\s/g, ''))
+    ) {
+      errors.push('Please enter a valid 11-digit ABN');
+    }
+
+    return errors;
+  };
+
   const handlePayment = async () => {
-    if (!businessData.name || !businessData.category || !businessData.address) {
-      Alert.alert(
-        'Missing Information',
-        'Please fill in all required fields (Name, Category, Address)',
-      );
+    const validationErrors = validateBusinessData();
+
+    if (validationErrors.length > 0) {
+      Alert.alert('Validation Error', validationErrors.join('\n\n'));
       return;
     }
 
     setIsProcessing(true);
 
     // Simulate payment processing
-    setTimeout(() => {
+    setTimeout(async () => {
       setIsProcessing(false);
 
       if (selectedPlan !== 'basic') {
+        // Create business after successful payment
+        await createBusiness();
+
         Alert.alert(
           '🎉 Payment Successful!',
           `Your ${
@@ -235,24 +386,210 @@ Your business listing will be reviewed and published within 2-4 hours.
 Thank you for joining Punjabi Pages community.`,
           [{text: 'OK', onPress: () => navigation.navigate('BusinessListing')}],
         );
+      } else {
+        // For basic plan, just create the business
+        await createBusiness();
       }
     }, 2000);
   };
 
+  const createBusiness = async () => {
+    try {
+      setIsProcessing(true);
+      console.log('Creating business with data:', businessData);
+
+      // Validate required fields
+      if (
+        !businessData.name ||
+        !businessData.category ||
+        !businessData.address
+      ) {
+        Alert.alert(
+          'Missing Information',
+          'Please fill in all required fields (Business Name, Category, Address)',
+        );
+        return;
+      }
+
+      console.log(' businessData.hours?.monday', businessData.hours?.monday);
+
+      // Prepare the business data for API with proper structure
+      const businessPayload = {
+        businessName: businessData.name || '',
+        abn: businessData.abn || null,
+        category: businessData.category || '',
+        subCategory: businessData.subcategory || '',
+        description: businessData.description || '',
+        establishedYear: businessData.establishedYear || 2024,
+        contactPerson: businessData.contactPerson || '',
+        phone: businessData.phone || '',
+        email: businessData.email || '',
+        website: businessData.website || '',
+        alternateContacts: {
+          phone: businessData.alternateContacts?.phone || '',
+          email: businessData.alternateContacts?.email || '',
+        },
+        address: {
+          street:
+            businessData.addressDetails?.street || businessData.address || '',
+          suburb: businessData.addressDetails?.city || '',
+          state: businessData.addressDetails?.state || '',
+          postcode: businessData.addressDetails?.postcode || '',
+        },
+        location: {
+          type: businessData.location?.type || 'Point',
+          coordinates:
+            businessData.location?.coordinates?.length === 2 &&
+            !isNaN(businessData.location.coordinates[0]) &&
+            !isNaN(businessData.location.coordinates[1])
+              ? businessData.location.coordinates
+              : [144.9631, -37.8136],
+        },
+        serviceAreas:
+          Array.isArray(businessData.serviceAreas) &&
+          businessData.serviceAreas.length
+            ? businessData.serviceAreas
+            : [],
+        hours: {
+          monday:
+            businessData.hours?.monday?.open && businessData.hours.monday.close
+              ? businessData.hours.monday
+              : {open: '09:00', close: '21:00'},
+          tuesday:
+            businessData.hours?.tuesday?.open &&
+            businessData.hours.tuesday.close
+              ? businessData.hours.tuesday
+              : {open: '09:00', close: '21:00'},
+          wednesday:
+            businessData.hours?.wednesday?.open &&
+            businessData.hours.wednesday.close
+              ? businessData.hours.wednesday
+              : {open: '09:00', close: '21:00'},
+          thursday:
+            businessData.hours?.thursday?.open &&
+            businessData.hours.thursday.close
+              ? businessData.hours.thursday
+              : {open: '09:00', close: '21:00'},
+          friday:
+            businessData.hours?.friday?.open && businessData.hours.friday.close
+              ? businessData.hours.friday
+              : {open: '09:00', close: '22:00'},
+          saturday:
+            businessData.hours?.saturday?.open &&
+            businessData.hours.saturday.close
+              ? businessData.hours.saturday
+              : {open: '10:00', close: '22:00'},
+          sunday:
+            businessData.hours?.sunday?.open && businessData.hours.sunday.close
+              ? businessData.hours.sunday
+              : {open: '10:00', close: '20:00'},
+          publicHolidayNotes:
+            businessData.hours?.publicHolidayNotes ||
+            'Closed on public holidays',
+          is24x7: businessData.hours?.is24x7 ?? false,
+        },
+        logoUrl: businessData.logoUrl || '',
+        gallery:
+          Array.isArray(businessData.gallery) && businessData.gallery.length
+            ? businessData.gallery
+            : [],
+        introVideo: businessData.introVideo || '',
+        socialLinks: {
+          facebook: businessData.socialLinks?.facebook || '',
+          instagram: businessData.socialLinks?.instagram || '',
+          linkedin: businessData.socialLinks?.linkedin || '',
+          others: businessData.socialLinks?.others || [],
+        },
+        keywords:
+          Array.isArray(businessData.keywords) && businessData.keywords.length
+            ? businessData.keywords
+            : [],
+        services:
+          Array.isArray(businessData.services) && businessData.services.length
+            ? businessData.services
+            : [],
+        paymentMethods:
+          Array.isArray(businessData.paymentMethods) &&
+          businessData.paymentMethods.length
+            ? businessData.paymentMethods
+            : [],
+        certifications:
+          Array.isArray(businessData.certifications) &&
+          businessData.certifications.length
+            ? businessData.certifications
+            : [],
+        promotions: businessData.promotions || '',
+      };
+
+      console.log('Submitting business data:', businessPayload);
+
+      let response;
+      if (isEditing) {
+        // Editing existing business
+        const businessId = listing._id || listing.id;
+        if (!businessId) {
+          throw new Error('Business ID not found for editing');
+        }
+        response = await Request.PATCH(
+          `businesses/${businessId}`,
+          businessPayload,
+        );
+        console.log('Edit API response:', response);
+      } else {
+        // Creating new business
+        response = await Request.post('businesses/', businessPayload);
+        console.log('Create API response:', response);
+      }
+
+      if (
+        response.success ||
+        response.message == 'Business created successfully' ||
+        response.message == 'Business updated successfully'
+      ) {
+        const successMessage = isEditing
+          ? 'Business updated successfully!'
+          : 'Business created successfully!';
+        Alert.alert('Success', successMessage, [
+          {
+            text: 'OK',
+            onPress: () => {
+              navigation.goBack();
+              // navigation.navigate('Home');
+            },
+          },
+        ]);
+        console.log(
+          isEditing ? 'Business updated:' : 'Business created:',
+          response.data,
+        );
+      } else {
+        console.log('Error', response);
+
+        Alert.alert(
+          'Error',
+          response ||
+            response.message ||
+            `Failed to ${isEditing ? 'update' : 'create'} business`,
+        );
+      }
+    } catch (error) {
+      console.error('Create business error:', error);
+      Alert.alert('Error', 'Failed to create business. Please try again.');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   const handleFreeListing = () => {
-    if (!businessData.name || !businessData.category || !businessData.address) {
-      Alert.alert(
-        'Missing Information',
-        'Please fill in all required fields (Name, Category, Address)',
-      );
+    const validationErrors = validateBusinessData();
+
+    if (validationErrors.length > 0) {
+      Alert.alert('Validation Error', validationErrors.join('\n\n'));
       return;
     }
 
-    Alert.alert(
-      '✅ Free Listing Submitted!',
-      'Your basic listing has been submitted successfully. It will be reviewed and published within 24-48 hours.',
-      [{text: 'OK', onPress: () => navigation.navigate('BusinessListing')}],
-    );
+    // Create business with proper payload structure
+    createBusiness();
   };
 
   const handleCategorySelect = category => {
@@ -821,7 +1158,7 @@ Thank you for joining Punjabi Pages community.`,
           <Icon name="arrow-back" size={24} color={theme.colors.text} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, {color: theme.colors.text}]}>
-          Add Your Business
+          {isEditing ? 'Edit Listing' : 'Add Your Business'}
         </Text>
         <View style={styles.headerRight} />
       </View>
@@ -1037,18 +1374,65 @@ Thank you for joining Punjabi Pages community.`,
                   {
                     backgroundColor: theme.colors.background,
                     color: theme.colors.text,
-                    borderColor: theme.colors.border,
+                    borderColor: urlErrors.website
+                      ? theme.colors.error
+                      : theme.colors.border,
                   },
                 ]}
                 placeholder="Enter your website URL"
                 placeholderTextColor={theme.colors.textSecondary}
                 value={businessData.website}
-                onChangeText={text =>
-                  setBusinessData(prev => ({...prev, website: text}))
-                }
+                onChangeText={text => {
+                  setBusinessData(prev => ({...prev, website: text}));
+                  const validation = validateURL(text, 'website');
+                  setUrlErrors(prev => ({
+                    ...prev,
+                    website: validation.message,
+                  }));
+                }}
                 keyboardType="url"
                 autoCapitalize="none"
               />
+              {urlErrors.website ? (
+                <Text style={[styles.errorText, {color: theme.colors.error}]}>
+                  {urlErrors.website}
+                </Text>
+              ) : null}
+            </View>
+
+            {/* Logo URL */}
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+                Logo URL (Optional)
+              </Text>
+              <TextInput
+                style={[
+                  styles.textInput,
+                  {
+                    backgroundColor: theme.colors.background,
+                    color: theme.colors.text,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+                placeholder="https://example.com/logo.png"
+                placeholderTextColor={theme.colors.textSecondary}
+                value={businessData.logoUrl}
+                onChangeText={text => {
+                  setBusinessData(prev => ({...prev, logoUrl: text}));
+                  const validation = validateURL(text, 'website');
+                  setUrlErrors(prev => ({
+                    ...prev,
+                    logoUrl: validation.message,
+                  }));
+                }}
+                keyboardType="url"
+                autoCapitalize="none"
+              />
+              {urlErrors.logoUrl ? (
+                <Text style={[styles.errorText, {color: theme.colors.error}]}>
+                  {urlErrors.logoUrl}
+                </Text>
+              ) : null}
             </View>
 
             {/* ABN */}
@@ -1537,19 +1921,34 @@ Thank you for joining Punjabi Pages community.`,
                       {
                         backgroundColor: theme.colors.background,
                         color: theme.colors.text,
-                        borderColor: theme.colors.border,
+                        borderColor: urlErrors.facebook
+                          ? theme.colors.error
+                          : theme.colors.border,
                       },
                     ]}
                     placeholder="Facebook URL"
                     placeholderTextColor={theme.colors.textSecondary}
                     value={businessData.socialLinks.facebook}
-                    onChangeText={text =>
+                    onChangeText={text => {
                       setBusinessData(prev => ({
                         ...prev,
                         socialLinks: {...prev.socialLinks, facebook: text},
-                      }))
-                    }
+                      }));
+                      const validation = validateURL(text, 'facebook');
+                      setUrlErrors(prev => ({
+                        ...prev,
+                        facebook: validation.message,
+                      }));
+                    }}
+                    keyboardType="url"
+                    autoCapitalize="none"
                   />
+                  {urlErrors.facebook ? (
+                    <Text
+                      style={[styles.errorText, {color: theme.colors.error}]}>
+                      {urlErrors.facebook}
+                    </Text>
+                  ) : null}
                 </View>
 
                 <View style={styles.socialLinkItem}>
@@ -1566,19 +1965,34 @@ Thank you for joining Punjabi Pages community.`,
                       {
                         backgroundColor: theme.colors.background,
                         color: theme.colors.text,
-                        borderColor: theme.colors.border,
+                        // borderColor: urlErrors.instagram
+                        //   ? theme.colors.error
+                        //   : theme.colors.border,
                       },
                     ]}
                     placeholder="Instagram URL"
                     placeholderTextColor={theme.colors.textSecondary}
                     value={businessData.socialLinks.instagram}
-                    onChangeText={text =>
+                    onChangeText={text => {
                       setBusinessData(prev => ({
                         ...prev,
                         socialLinks: {...prev.socialLinks, instagram: text},
-                      }))
-                    }
+                      }));
+                      const validation = validateURL(text, 'instagram');
+                      setUrlErrors(prev => ({
+                        ...prev,
+                        instagram: validation.message,
+                      }));
+                    }}
+                    keyboardType="url"
+                    autoCapitalize="none"
                   />
+                  {urlErrors.instagram ? (
+                    <Text
+                      style={[styles.errorText, {color: theme.colors.error}]}>
+                      {urlErrors.instagram}
+                    </Text>
+                  ) : null}
                 </View>
 
                 <View style={styles.socialLinkItem}>
@@ -1595,19 +2009,34 @@ Thank you for joining Punjabi Pages community.`,
                       {
                         backgroundColor: theme.colors.background,
                         color: theme.colors.text,
-                        borderColor: theme.colors.border,
+                        // borderColor: urlErrors.linkedin
+                        //   ? theme.colors.error
+                        //   : theme.colors.border,
                       },
                     ]}
                     placeholder="LinkedIn URL"
                     placeholderTextColor={theme.colors.textSecondary}
                     value={businessData.socialLinks.linkedin}
-                    onChangeText={text =>
+                    onChangeText={text => {
                       setBusinessData(prev => ({
                         ...prev,
                         socialLinks: {...prev.socialLinks, linkedin: text},
-                      }))
-                    }
+                      }));
+                      const validation = validateURL(text, 'linkedin');
+                      setUrlErrors(prev => ({
+                        ...prev,
+                        linkedin: validation.message,
+                      }));
+                    }}
+                    keyboardType="url"
+                    autoCapitalize="none"
                   />
+                  {urlErrors.linkedin ? (
+                    <Text
+                      style={[styles.errorText, {color: theme.colors.error}]}>
+                      {urlErrors.linkedin}
+                    </Text>
+                  ) : null}
                 </View>
               </View>
             </View>
@@ -1809,7 +2238,7 @@ Thank you for joining Punjabi Pages community.`,
           </View>
 
           {/* Listing Plans Section */}
-          <View
+          {/* <View
             style={[styles.section, {backgroundColor: theme.colors.surface}]}>
             <Text style={[styles.sectionTitle, {color: theme.colors.text}]}>
               Choose Your Listing Plan
@@ -1825,7 +2254,7 @@ Thank you for joining Punjabi Pages community.`,
             <View style={styles.plansContainer}>
               {listingPlans.map(renderPlanCard)}
             </View>
-          </View>
+          </View> */}
 
           {/* Terms and Conditions */}
           <View style={styles.termsContainer}>
@@ -1859,8 +2288,22 @@ Thank you for joining Punjabi Pages community.`,
             </TouchableOpacity>
           </View>
 
+          <TouchableOpacity
+            style={[
+              styles.submitButton,
+              {
+                backgroundColor: agreeToTerms
+                  ? theme.colors.success
+                  : theme.colors.textSecondary,
+                opacity: agreeToTerms ? 1 : 0.6,
+              },
+            ]}
+            onPress={handleFreeListing}
+            disabled={!agreeToTerms}>
+            <Text style={styles.submitButtonText}>Submit </Text>
+          </TouchableOpacity>
           {/* Submit Button */}
-          <View style={styles.submitContainer}>
+          {/* <View style={styles.submitContainer}>
             {selectedPlan === 'basic' ? (
               <TouchableOpacity
                 style={[
@@ -1912,7 +2355,7 @@ Thank you for joining Punjabi Pages community.`,
                 </TouchableOpacity>
               </LinearGradient>
             )}
-          </View>
+          </View> */}
         </ScrollView>
       </Animated.View>
 
@@ -2149,6 +2592,10 @@ const styles = StyleSheet.create({
   submitButton: {
     borderRadius: 12,
     overflow: 'hidden',
+    height: 45,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 80,
   },
   submitButtonContent: {
     paddingVertical: 16,
@@ -2377,6 +2824,10 @@ const styles = StyleSheet.create({
   timePicker: {
     width: 200,
     height: 150,
+  },
+  errorText: {
+    fontSize: 14,
+    marginTop: 5,
   },
 });
 

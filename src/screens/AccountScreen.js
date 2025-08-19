@@ -9,6 +9,9 @@ import {
   StatusBar,
   Alert,
   Animated,
+  Modal,
+  TextInput,
+  Share,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
@@ -76,6 +79,9 @@ const AccountScreen = () => {
   const {theme, isDarkMode, toggleTheme} = useTheme();
   const [userEmail, setUserEmail] = useState('user@punjabiPages.com');
   const [userName, setUserName] = useState('User');
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
   const headerAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const navigation = useNavigation();
@@ -154,9 +160,9 @@ const AccountScreen = () => {
       case 'location':
         navigation.navigate('MyLocation');
         break;
-      case 'listings':
-        navigation.navigate('MyListings');
-        break;
+      // case 'listings':
+      //   navigation.navigate('MyListings');
+      //   break;
       case 'subscriptions':
         navigation.navigate('MySubscriptions');
         break;
@@ -170,6 +176,7 @@ const AccountScreen = () => {
       //   navigation.navigate('Support');
       //   break;
       case 'share':
+        // Share.share
         Alert.alert('Share', 'Share the app with friends');
         break;
       case 'privacy':
@@ -179,14 +186,7 @@ const AccountScreen = () => {
         navigation.navigate('TermsConditions');
         break;
       case 'delete':
-        Alert.alert(
-          'Delete Account',
-          'Are you sure you want to delete your account? This action cannot be undone.',
-          [
-            {text: 'Cancel', style: 'cancel'},
-            {text: 'Delete', style: 'destructive'},
-          ],
-        );
+        setShowDeleteModal(true);
         break;
       case 'logout':
         Alert.alert('Log Out', 'Are you sure you want to log out?', [
@@ -215,6 +215,57 @@ const AccountScreen = () => {
     }
   };
 
+  const handleDeleteAccount = async () => {
+    if (!deletePassword.trim()) {
+      Alert.alert('Error', 'Please enter your password');
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      const response = await Request.deleteRequest('auth/delete-account', {
+        password: deletePassword,
+      });
+
+      if (response && response.success) {
+        Alert.alert(
+          'Account Deleted',
+          'Your account has been successfully deleted.',
+          [
+            {
+              text: 'OK',
+              onPress: async () => {
+                try {
+                  await logoutUser();
+                  // Navigate back to login screen
+                  navigation.reset({
+                    index: 0,
+                    routes: [{name: 'LoginScreen'}],
+                  });
+                } catch (error) {
+                  console.error('Error during logout after deletion:', error);
+                  navigation.reset({
+                    index: 0,
+                    routes: [{name: 'LoginScreen'}],
+                  });
+                }
+              },
+            },
+          ],
+        );
+      } else {
+        Alert.alert('Error', response?.message || 'Failed to delete account');
+      }
+    } catch (error) {
+      console.error('Error deleting account:', error);
+      Alert.alert('Error', 'Failed to delete account. Please try again.');
+    } finally {
+      setIsDeleting(false);
+      setShowDeleteModal(false);
+      setDeletePassword('');
+    }
+  };
+
   const businessMenuItems = [
     {
       id: '1',
@@ -234,18 +285,18 @@ const AccountScreen = () => {
     //   icon: 'location-on',
     //   onPress: () => handleMenuPress('location'),
     // },
-    {
-      id: '4',
-      title: 'My Listings',
-      icon: 'store',
-      onPress: () => handleMenuPress('listings'),
-    },
-    {
-      id: '5',
-      title: 'My Subscriptions',
-      icon: 'card-membership',
-      onPress: () => handleMenuPress('subscriptions'),
-    },
+    // {
+    //   id: '4',
+    //   title: 'My Listings',
+    //   icon: 'store',
+    //   onPress: () => handleMenuPress('listings'),
+    // },
+    // {
+    //   id: '5',
+    //   title: 'My Subscriptions',
+    //   icon: 'card-membership',
+    //   onPress: () => handleMenuPress('subscriptions'),
+    // },
     // {
     //   id: '6',
     //   title: 'My Leads',
@@ -309,6 +360,84 @@ const AccountScreen = () => {
       onPress: () => handleMenuPress('logout'),
     },
   ];
+
+  const renderDeleteModal = () => (
+    <Modal
+      visible={showDeleteModal}
+      transparent
+      animationType="fade"
+      onRequestClose={() => setShowDeleteModal(false)}>
+      <View style={styles.modalOverlay}>
+        <View
+          style={[
+            styles.modalContainer,
+            {backgroundColor: theme.colors.surface},
+          ]}>
+          <View style={styles.modalHeader}>
+            <Icon name="warning" size={32} color={theme.colors.error} />
+            <Text style={[styles.modalTitle, {color: theme.colors.textColor}]}>
+              Delete Account
+            </Text>
+            <Text style={[styles.modalSubtitle, {color: theme.colors.primary}]}>
+              This action cannot be undone. Please enter your password to
+              confirm.
+            </Text>
+          </View>
+
+          <View style={styles.modalBody}>
+            <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
+              Password
+            </Text>
+            <TextInput
+              style={[
+                styles.passwordInput,
+                {
+                  backgroundColor: theme.colors.background,
+                  color: theme.colors.text,
+                  borderColor: theme.colors.border,
+                },
+              ]}
+              placeholder="Enter your password"
+              placeholderTextColor={theme.colors.textSecondary}
+              value={deletePassword}
+              onChangeText={setDeletePassword}
+              secureTextEntry
+              autoCapitalize="none"
+            />
+          </View>
+
+          <View style={styles.modalActions}>
+            <TouchableOpacity
+              style={[styles.modalButton, styles.cancelButton]}
+              onPress={() => {
+                setShowDeleteModal(false);
+                setDeletePassword('');
+              }}
+              disabled={isDeleting}>
+              <Text
+                style={[styles.modalButtonText, {color: theme.colors.text}]}>
+                Cancel
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.modalButton, styles.deleteButton]}
+              onPress={handleDeleteAccount}
+              disabled={isDeleting}>
+              {isDeleting ? (
+                <Text style={[styles.modalButtonText, {color: '#FFFFFF'}]}>
+                  Deleting...
+                </Text>
+              ) : (
+                <Text style={[styles.modalButtonText, {color: '#FFFFFF'}]}>
+                  Delete Account
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
 
   return (
     <SafeAreaView
@@ -407,6 +536,7 @@ const AccountScreen = () => {
           <View style={styles.bottomPadding} />
         </ScrollView>
       </Animated.View>
+      {renderDeleteModal()}
     </SafeAreaView>
   );
 };
@@ -496,6 +626,81 @@ const styles = StyleSheet.create({
   },
   bottomPadding: {
     height: 100,
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  modalContainer: {
+    width: '80%',
+    borderRadius: 16,
+    overflow: 'hidden',
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+  },
+  modalHeader: {
+    padding: 20,
+    alignItems: 'center',
+    backgroundColor: '#FFF4F4', // Light red background for warning
+  },
+  modalTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginTop: 10,
+    textAlign: 'center',
+  },
+  modalSubtitle: {
+    fontSize: 16,
+    marginTop: 5,
+    textAlign: 'center',
+    paddingHorizontal: 20,
+  },
+  modalBody: {
+    padding: 20,
+  },
+  inputLabel: {
+    fontSize: 16,
+    fontWeight: '500',
+    marginBottom: 8,
+  },
+  passwordInput: {
+    height: 50,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 15,
+    fontSize: 16,
+    marginBottom: 20,
+  },
+  modalActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    padding: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#E0E0E0',
+  },
+  modalButton: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancelButton: {
+    backgroundColor: '#E0E0E0',
+    marginRight: 10,
+  },
+  deleteButton: {
+    backgroundColor: '#FF6B6B', // Red color for delete
+  },
+  modalButtonText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    paddingHorizontal: 5,
   },
 });
 

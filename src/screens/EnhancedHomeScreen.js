@@ -44,13 +44,13 @@ const BusinessCard = ({
   const {theme} = useTheme();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
-
+  console.log('businessbusiness', business);
   // Add comprehensive data validation to prevent rendering objects as React children
   if (!business || typeof business !== 'object' || !business.id) {
     console.warn('Invalid business data passed to BusinessCard:', business);
     return null;
   }
-  console.log('businessbusiness', business?.id);
+  console.log('businessbusiness', business?.name);
 
   // Ensure all required properties exist and are of correct type with fallbacks
   const safeBusiness = {
@@ -88,6 +88,7 @@ const BusinessCard = ({
     isPremium: Boolean(business.isPremium),
     isVerified: Boolean(business.isVerified),
     isFeatured: Boolean(business.isFeatured),
+    isFavorite: Boolean(business.isFavorite),
     status: business.status || 'active',
     dateAdded: String(
       business.dateAdded || new Date().toISOString().split('T')[0],
@@ -140,7 +141,7 @@ const BusinessCard = ({
         {
           backgroundColor: theme.colors.surface,
           opacity: fadeAnim,
-          transform: [{translateY: slideAnim}],
+          // transform: [{translateY: slideAnim}],
         },
       ]}>
       <TouchableOpacity onPress={handleBusinessPress}>
@@ -159,14 +160,6 @@ const BusinessCard = ({
             <Icon name="verified" size={12} color="#FFFFFF" />
             <Text style={styles.badgeText}>Verified</Text>
           </View>
-          {/* )} */}
-          {/* {safeBusiness.isVerified && (
-            <View
-              style={[styles.badge, {backgroundColor: theme.colors.success}]}>
-              <Icon name="verified" size={12} color="#FFFFFF" />
-              <Text style={styles.badgeText}>Verified</Text>
-            </View>
-          )} */}
         </View>
 
         <TouchableOpacity
@@ -181,16 +174,16 @@ const BusinessCard = ({
 
         <View style={styles.businessInfo}>
           <Text
-            style={[styles.businessName, {color: '#FFFFFF'}]}
+            style={[styles.businessName, {color: theme.colors.text}]}
             numberOfLines={2}>
             {safeBusiness.name}
           </Text>
           {console.log('Business Card Data:', safeBusiness)}
-          <Text style={[styles.businessCategory, {color: '#CCCCCC'}]}>
+          <Text style={[styles.businessCategory, {color: theme.colors.text}]}>
             {safeBusiness.category} - {safeBusiness.subcategory}
           </Text>
           <Text
-            style={[styles.businessDescription, {color: '#CCCCCC'}]}
+            style={[styles.businessDescription, {color:  theme.colors.text}]}
             numberOfLines={2}>
             {safeBusiness.description}
           </Text>
@@ -198,13 +191,13 @@ const BusinessCard = ({
           <View style={styles.locationContainer}>
             <Icon name="location-on" size={14} color="#CCCCCC" />
             <Text
-              style={[styles.locationText, {color: '#CCCCCC'}]}
+              style={[styles.locationText, {color:  theme.colors.text}]}
               numberOfLines={1}>
               {safeBusiness.city}
             </Text>
           </View>
 
-          <View style={styles.ratingContainer}>
+          {/* <View style={styles.ratingContainer}>
             <Icon name="star" size={16} color="#FFD700" />
             <Text style={[styles.rating, {color: '#FFFFFF'}]}>
               {safeBusiness.rating ? safeBusiness.rating.toFixed(1) : '0.0'}
@@ -215,7 +208,7 @@ const BusinessCard = ({
             <Text style={[styles.price, {color: '#FF6B35'}]}>
               {safeBusiness.price}
             </Text>
-          </View>
+          </View> */}
 
           <View style={styles.tagsContainer}>
             {safeBusiness.features.slice(0, 2).map((feature, idx) => (
@@ -370,6 +363,7 @@ const EnhancedHomeScreen = ({navigation}) => {
             services: business.services || [],
             isPremium: business.isPremium || false,
             isVerified: business.isVerified || false,
+            isFavorite: business.isFavorite || false,
             isFeatured: business.isFeature || business.isFeatured || true,
             status: business.status || 'active',
             dateAdded:
@@ -393,6 +387,15 @@ const EnhancedHomeScreen = ({navigation}) => {
           return transformed;
         });
         setBusinesses(transformedBusinesses);
+
+        // Update favorites based on the isFavorite property from API
+        const newFavorites = new Set();
+        transformedBusinesses.forEach(business => {
+          if (business.isFavorite) {
+            newFavorites.add(business.id);
+          }
+        });
+        setFavorites(newFavorites);
       } else {
         console.error('Invalid featured businesses response:', response);
         // Use fallback businesses if API fails
@@ -426,17 +429,42 @@ const EnhancedHomeScreen = ({navigation}) => {
     fetchFeaturedBusinesses();
   }, []);
 
+  // Refresh data when screen comes into focus
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      // Refresh the listing when user comes to this screen
+      fetchFeaturedBusinesses();
+    });
+
+    return unsubscribe;
+  }, [navigation]);
+
   const handleAddToFavorites = async businessId => {
+    console.log('businessIdbusinessId', businessId);
+
     try {
-      console.log('Adding to favorites:', businessId);
-      const response = await Request.put(`favorites/${businessId}`);
+      const isCurrentlyFavorited = favorites.has(businessId);
+      console.log(
+        `${isCurrentlyFavorited ? 'Removing from' : 'Adding to'} favorites:`,
+        businessId,
+      );
+
+      let response;
+      if (isCurrentlyFavorited) {
+        // Remove from favorites using PUT
+        response = await Request.put(`favorites/remove/${businessId}`);
+      } else {
+        // Add to favorites using PUT
+        response = await Request.put(`favorites/add/${businessId}`);
+      }
+
       console.log('Favorite response:', response);
 
-      if (response && response.message) {
+      if (response && response.success) {
         // Update local favorites state
         setFavorites(prev => {
           const newFavorites = new Set(prev);
-          if (newFavorites.has(businessId)) {
+          if (isCurrentlyFavorited) {
             newFavorites.delete(businessId);
             Alert.alert('Success', 'Removed from favorites!');
           } else {
@@ -445,9 +473,20 @@ const EnhancedHomeScreen = ({navigation}) => {
           }
           return newFavorites;
         });
+
+        // Update the business data to reflect the favorite status
+        setBusinesses(prevBusinesses =>
+          prevBusinesses.map(business =>
+            business.id === businessId
+              ? {...business, isFavorite: !isCurrentlyFavorited}
+              : business,
+          ),
+        );
+      } else {
+        Alert.alert('Error', 'Failed to update favorites. Please try again.');
       }
     } catch (error) {
-      console.error('Error adding to favorites:', error);
+      console.error('Error updating favorites:', error);
       Alert.alert('Error', 'Failed to update favorites. Please try again.');
     }
   };
@@ -709,9 +748,12 @@ const styles = StyleSheet.create({
     marginBottom: 40,
   },
   businessCard: {
-    width: '20%',
+    // width: '20%',
     height: '100%',
+    width: 220,
+    borderWidth:StyleSheet.hairlineWidth,
     borderRadius: 16,
+    borderColor:"gray",
     marginBottom: 20,
     overflow: 'hidden',
     elevation: 4,

@@ -13,6 +13,9 @@ import {
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
 import {useTheme} from '../contexts/ThemeContext';
+import Request from '../api/Request';
+import SecureStorage, {STORAGE_KEYS} from '../utils/storage';
+import {useIsFocused} from '@react-navigation/native';
 
 const mockFavorites = [
   {
@@ -41,7 +44,7 @@ const mockFavorites = [
   },
 ];
 
-const FavoriteItem = ({business, index, onRemove}) => {
+const FavoriteItem = ({business, index, onRemove, navigation}) => {
   const {theme} = useTheme();
   const slideAnim = useRef(new Animated.Value(100)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -75,6 +78,16 @@ const FavoriteItem = ({business, index, onRemove}) => {
     );
   };
 
+  const handleBusinessPress = () => {
+    console.log('Navigating to BusinessDetail with business:', {
+      id: business.id,
+      name: business.name,
+      isFavorite: business.isFavorite,
+      category: business.category,
+    });
+    navigation.navigate('BusinessDetail', {business});
+  };
+
   return (
     <Animated.View
       style={[
@@ -85,7 +98,7 @@ const FavoriteItem = ({business, index, onRemove}) => {
           opacity: fadeAnim,
         },
       ]}>
-      <TouchableOpacity activeOpacity={0.9}>
+      <TouchableOpacity activeOpacity={0.9} onPress={handleBusinessPress}>
         <View style={styles.businessInfo}>
           <View style={styles.businessHeader}>
             <Text style={[styles.businessName, {color: theme.colors.text}]}>
@@ -100,7 +113,8 @@ const FavoriteItem = ({business, index, onRemove}) => {
 
           <Text
             style={[styles.businessCategory, {color: theme.colors.primary}]}>
-            {business.category}
+            {business.category}{' '}
+            {business.subcategory ? `• ${business.subcategory}` : ''}
           </Text>
 
           <View style={styles.locationContainer}>
@@ -119,21 +133,6 @@ const FavoriteItem = ({business, index, onRemove}) => {
           </View>
 
           <View style={styles.businessFooter}>
-            <View style={styles.ratingContainer}>
-              {[...Array(5)].map((_, starIndex) => (
-                <Icon
-                  key={starIndex}
-                  name="star"
-                  size={16}
-                  color={
-                    starIndex < business.rating
-                      ? theme.colors.accent
-                      : theme.colors.border
-                  }
-                />
-              ))}
-            </View>
-
             {business.isVerified && (
               <View
                 style={[
@@ -151,6 +150,20 @@ const FavoriteItem = ({business, index, onRemove}) => {
                     {color: theme.colors.secondary},
                   ]}>
                   Verified
+                </Text>
+              </View>
+            )}
+
+            {business.isFeature && (
+              <View
+                style={[
+                  styles.featuredBadge,
+                  {backgroundColor: `${theme.colors.warning}20`},
+                ]}>
+                <Icon name="star" size={14} color={theme.colors.warning} />
+                <Text
+                  style={[styles.featuredText, {color: theme.colors.warning}]}>
+                  Featured
                 </Text>
               </View>
             )}
@@ -225,22 +238,157 @@ const EmptyState = () => {
   );
 };
 
-const FavouritesScreen = () => {
+const FavouritesScreen = ({navigation}) => {
   const {theme, isDarkMode} = useTheme();
-  const [favorites, setFavorites] = useState(mockFavorites);
+  const [favorites, setFavorites] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
   const headerAnim = useRef(new Animated.Value(0)).current;
 
+  // Function to fetch favorites from API
+  const fetchFavorites = async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+
+      console.log('Fetching favorites from API...');
+
+      // Call API to get user's favorites using the new endpoint
+      const response = await Request.get('favorites/');
+      console.log('Favorites API response:', response);
+
+      if (response && response.success) {
+        const favoritesData = response.data || [];
+        console.log('Favorites data:', favoritesData[0]);
+
+        // Transform API data to match our component structure based on the new response format
+        const transformedFavorites = favoritesData.map(favorite => {
+          const transformed = {
+            id: favorite._id || favorite.id,
+            name: favorite.businessName || 'Unknown Business',
+            category: favorite.category || 'Unknown Category',
+            subcategory: favorite.subCategory || '',
+            location: formatLocation(favorite.address), // Use formatted address for display
+            rating: 0, // API doesn't provide rating yet
+            isVerified: favorite.status || false,
+            isFavorite: true, // All items from favorites API are favorites
+            description: favorite.description || '',
+            image: favorite.logoUrl || favorite.gallery?.[0] || '',
+            // Additional fields from the new API structure
+            phone: favorite.phone || '',
+            email: favorite.email || '',
+            website: favorite.website || '',
+            contactPerson: favorite.contactPerson || '',
+            establishedYear: favorite.establishedYear || null,
+            serviceAreas: Array.isArray(favorite.serviceAreas)
+              ? favorite.serviceAreas
+              : [],
+            paymentMethods: Array.isArray(favorite.paymentMethods)
+              ? favorite.paymentMethods
+              : [],
+            certifications: Array.isArray(favorite.certifications)
+              ? favorite.certifications
+              : [],
+            promotions: favorite.promotions || '',
+            hours: favorite.hours || {},
+            socialLinks: favorite.socialLinks || {},
+            gallery: Array.isArray(favorite.gallery) ? favorite.gallery : [],
+            introVideo: favorite.introVideo || '',
+            keywords: Array.isArray(favorite.keywords) ? favorite.keywords : [],
+            status: favorite.status || false,
+            isFeature: favorite.isFeature || false,
+            popular: favorite.popular || false,
+            createdAt: favorite.createdAt || '',
+            owner: favorite.owner || {},
+            alternateContacts: favorite.alternateContacts || {},
+            locationCoordinates: favorite.location || {}, // Keep raw location object separate
+            abn: favorite.abn || null,
+          };
+
+          console.log(
+            `Transformed business ${transformed.name} with isFavorite:`,
+            transformed.isFavorite,
+          );
+          return transformed;
+        });
+
+        console.log(
+          'transformedFavorites with isFavorite:',
+          transformedFavorites.map(fav => ({
+            id: fav.id,
+            name: fav.name,
+            isFavorite: fav.isFavorite,
+          })),
+        );
+
+        setFavorites(transformedFavorites);
+      } else {
+        console.error('Failed to fetch favorites:', response);
+        setError('Failed to load favorites');
+        setFavorites([]);
+      }
+    } catch (error) {
+      console.error('Error fetching favorites:', error);
+      setError('Failed to load favorites. Please try again.');
+      setFavorites([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Helper function to format location from address object
+  const formatLocation = address => {
+    if (!address) return 'Location not available';
+
+    const parts = [
+      address.street,
+      address.suburb || address.city,
+      address.state,
+      address.postcode,
+    ].filter(Boolean);
+
+    return parts.join(', ') || 'Location not available';
+  };
+
+  // Function to remove favorite
+  const handleRemoveFavorite = async businessId => {
+    try {
+      console.log('Removing favorite:', businessId);
+
+      // Call API to remove favorite
+      const response = await Request.put(`favorites/remove/${businessId}`);
+
+      if (response && (response.success || response.message)) {
+        // Remove from local state
+        setFavorites(prev => prev.filter(fav => fav.id !== businessId));
+        Alert.alert('Success', 'Removed from favorites!');
+      } else {
+        console.error('Failed to remove favorite:', response);
+        Alert.alert(
+          'Error',
+          'Failed to remove from favorites. Please try again.',
+        );
+      }
+    } catch (error) {
+      console.error('Error removing favorite:', error);
+      Alert.alert(
+        'Error',
+        'Failed to remove from favorites. Please try again.',
+      );
+    }
+  };
+  let isfocused = useIsFocused();
   useEffect(() => {
     Animated.timing(headerAnim, {
       toValue: 1,
       duration: 600,
       useNativeDriver: true,
     }).start();
-  }, []);
-
-  const handleRemoveFavorite = businessId => {
-    setFavorites(prev => prev.filter(fav => fav.id !== businessId));
-  };
+    if (isfocused) {
+      fetchFavorites();
+    }
+    // Fetch favorites when component mounts
+  }, [isfocused]);
 
   return (
     <SafeAreaView
@@ -272,7 +420,35 @@ const FavouritesScreen = () => {
       </Animated.View>
 
       {/* Content */}
-      {favorites.length === 0 ? (
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
+          <Icon
+            name="hourglass-empty"
+            size={48}
+            color={theme.colors.textSecondary}
+          />
+          <Text style={[styles.loadingText, {color: theme.colors.text}]}>
+            Loading favorites...
+          </Text>
+        </View>
+      ) : error ? (
+        <View style={styles.errorContainer}>
+          <Icon name="error-outline" size={48} color={theme.colors.error} />
+          <Text style={[styles.errorText, {color: theme.colors.text}]}>
+            {error}
+          </Text>
+          <TouchableOpacity
+            style={[
+              styles.retryButton,
+              {backgroundColor: theme.colors.primary},
+            ]}
+            onPress={fetchFavorites}>
+            <Text style={[styles.retryButtonText, {color: '#FFFFFF'}]}>
+              Retry
+            </Text>
+          </TouchableOpacity>
+        </View>
+      ) : favorites.length === 0 ? (
         <EmptyState />
       ) : (
         <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
@@ -283,6 +459,7 @@ const FavouritesScreen = () => {
                 business={business}
                 index={index}
                 onRemove={() => handleRemoveFavorite(business.id)}
+                navigation={navigation}
               />
             ))}
           </View>
@@ -388,6 +565,18 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginLeft: 4,
   },
+  featuredBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  featuredText: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginLeft: 4,
+  },
   emptyState: {
     flex: 1,
     justifyContent: 'center',
@@ -425,6 +614,37 @@ const styles = StyleSheet.create({
   },
   bottomPadding: {
     height: 100,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 40,
+  },
+  loadingText: {
+    fontSize: 18,
+    marginTop: 10,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 40,
+  },
+  errorText: {
+    fontSize: 18,
+    marginTop: 10,
+    textAlign: 'center',
+  },
+  retryButton: {
+    paddingHorizontal: 30,
+    paddingVertical: 15,
+    borderRadius: 25,
+    marginTop: 20,
+  },
+  retryButtonText: {
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });
 

@@ -5,9 +5,9 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  StatusBar,
   Image,
   Dimensions,
-  StatusBar,
   Linking,
   Alert,
   Share,
@@ -22,6 +22,7 @@ import {
   ANIMATIONS,
   TYPESIZES,
 } from '../constants/theme';
+import Request from '../api/Request';
 
 const {width, height} = Dimensions.get('window');
 
@@ -121,14 +122,27 @@ const BusinessDetailScreen = ({route, navigation}) => {
     socialLinks: business.socialLinks,
   });
 
+  // Check initial favorite status when component mounts
+  useEffect(() => {
+    const checkFavoriteStatus = async () => {
+      try {
+        // You might want to add an API endpoint to check if a business is favorited
+        // For now, we'll assume it's not favorited initially
+        // This could be enhanced with a GET request to check favorite status
+        setIsFavorite(false);
+      } catch (error) {
+        console.error('Error checking favorite status:', error);
+      }
+    };
+
+    checkFavoriteStatus();
+  }, [business.id]);
+
   const handleCall = () => {
     if (business.phone) {
       Linking.openURL(`tel:${business.phone}`);
     } else {
-      Alert.alert(
-        'No Phone Number',
-        'Phone number is not available for this business.',
-      );
+      Alert.alert('No phone number available');
     }
   };
 
@@ -136,37 +150,33 @@ const BusinessDetailScreen = ({route, navigation}) => {
     if (business.email) {
       Linking.openURL(`mailto:${business.email}`);
     } else {
-      Alert.alert(
-        'No Email',
-        'Email address is not available for this business.',
-      );
+      Alert.alert('No email address available');
     }
   };
 
   const handleWebsite = () => {
-    if (business.website && business.website !== '') {
+    if (business.website) {
       Linking.openURL(business.website);
     } else {
-      Alert.alert('No Website', 'Website is not available for this business.');
+      Alert.alert('No website available');
     }
   };
 
   const handleDirections = () => {
-    const fullAddress = `${business.address}, ${business.city}, ${business.state} ${business.postcode}`;
-    const url = `maps://app?daddr=${encodeURIComponent(fullAddress)}`;
-    Linking.openURL(url).catch(() => {
-      // Fallback to Google Maps web
+    const address = formatFullAddress();
+    if (address) {
       Linking.openURL(
-        `https://maps.google.com/?q=${encodeURIComponent(fullAddress)}`,
+        `https://maps.google.com/?q=${encodeURIComponent(address)}`,
       );
-    });
+    } else {
+      Alert.alert('No address available');
+    }
   };
 
   const handleShare = async () => {
     try {
-      const shareMessage = `${business.name}\n${business.description}\n\nContact: ${business.phone}\nEmail: ${business.email}\nWebsite: ${business.website}`;
       await Share.share({
-        message: shareMessage,
+        message: `Check out ${business.name} - ${business.description}`,
         url: business.website || '',
       });
     } catch (error) {
@@ -174,9 +184,38 @@ const BusinessDetailScreen = ({route, navigation}) => {
     }
   };
 
-  const toggleFavorite = () => {
-    setIsFavorite(!isFavorite);
-    // Here you would typically save to favorites in your storage/API
+  const toggleFavorite = async () => {
+    try {
+      const isCurrentlyFavorited = isFavorite;
+      console.log(
+        `${isCurrentlyFavorited ? 'Removing from' : 'Adding to'} favorites:`,
+        business.id,
+      );
+
+      let response;
+      if (isCurrentlyFavorited) {
+        // Remove from favorites using PUT
+        response = await Request.put(`favorites/remove/${business.id}`);
+      } else {
+        // Add to favorites using PUT
+        response = await Request.put(`favorites/add/${business.id}`);
+      }
+
+      console.log('Favorite response:', response);
+
+      if (response && response.message) {
+        setIsFavorite(!isCurrentlyFavorited);
+        Alert.alert(
+          'Success',
+          isCurrentlyFavorited
+            ? 'Removed from favorites!'
+            : 'Added to favorites!',
+        );
+      }
+    } catch (error) {
+      console.error('Error updating favorites:', error);
+      Alert.alert('Error', 'Failed to update favorites. Please try again.');
+    }
   };
 
   const renderStars = rating => {
@@ -275,8 +314,9 @@ const BusinessDetailScreen = ({route, navigation}) => {
             onPress={handleShare}>
             <Icon name="share" size={24} color={theme.colors.text} />
           </TouchableOpacity>
-
-          <TouchableOpacity
+        </View>
+      </View>
+      {/* <TouchableOpacity
             style={[
               styles.headerButton,
               {backgroundColor: theme.colors.background},
@@ -287,10 +327,7 @@ const BusinessDetailScreen = ({route, navigation}) => {
               size={24}
               color={isFavorite ? theme.colors.error : theme.colors.text}
             />
-          </TouchableOpacity>
-        </View>
-      </View>
-
+          </TouchableOpacity> */}
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}>

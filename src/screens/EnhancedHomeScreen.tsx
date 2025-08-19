@@ -42,7 +42,19 @@ const fallbackCategories = [
   {id: '8', name: 'Community', icon: 'people'},
 ];
 
-const BusinessCard = ({business, index, navigation}: {business: Business; index: number; navigation: any}) => {
+const BusinessCard = ({
+  business, 
+  index, 
+  navigation, 
+  isFavorited, 
+  onToggleFavorite
+}: {
+  business: Business; 
+  index: number; 
+  navigation: any;
+  isFavorited?: boolean;
+  onToggleFavorite?: (businessId: string) => void;
+}) => {
   const { theme } = useTheme();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
@@ -147,8 +159,14 @@ const BusinessCard = ({business, index, navigation}: {business: Business; index:
           )}
         </View>
 
-        <TouchableOpacity style={styles.favoriteButton}>
-          <Icon name="favorite-border" size={20} color={theme.colors.error} />
+        <TouchableOpacity 
+          style={styles.favoriteButton}
+          onPress={() => onToggleFavorite && onToggleFavorite(safeBusiness.id)}>
+          <Icon 
+            name={isFavorited ? 'favorite' : 'favorite-border'} 
+            size={20} 
+            color={theme.colors.error} 
+          />
         </TouchableOpacity>
 
         <View style={styles.businessInfo}>
@@ -263,6 +281,7 @@ const EnhancedHomeScreen: React.FC<EnhancedHomeScreenProps> = ({ navigation }) =
   const [isLoadingCategories, setIsLoadingCategories] = useState(true);
   const [featuredBusinessesData, setFeaturedBusinessesData] = useState<Business[]>(featuredBusinesses);
   const [recentBusinessesData, setRecentBusinessesData] = useState<Business[]>(businessListings.slice(0, 6));
+  const [favorites, setFavorites] = useState<Set<string>>(new Set());
   
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
@@ -287,6 +306,46 @@ const EnhancedHomeScreen: React.FC<EnhancedHomeScreenProps> = ({ navigation }) =
       setCategories(fallbackCategories as any);
     } finally {
       setIsLoadingCategories(false);
+    }
+  };
+
+  // Function to handle adding/removing favorites
+  const handleAddToFavorites = async (businessId: string) => {
+    try {
+      const isCurrentlyFavorited = favorites.has(businessId);
+      console.log(
+        `${isCurrentlyFavorited ? 'Removing from' : 'Adding to'} favorites:`,
+        businessId,
+      );
+
+      let response;
+      if (isCurrentlyFavorited) {
+        // Remove from favorites using PUT
+        response = await Request.put(`favorites/remove/${businessId}`);
+      } else {
+        // Add to favorites using PUT
+        response = await Request.put(`favorites/add/${businessId}`);
+      }
+
+      console.log('Favorite response:', response);
+
+      if (response && response.message) {
+        // Update local favorites state
+        setFavorites(prev => {
+          const newFavorites = new Set(prev);
+          if (isCurrentlyFavorited) {
+            newFavorites.delete(businessId);
+            Alert.alert('Success', 'Removed from favorites!');
+          } else {
+            newFavorites.add(businessId);
+            Alert.alert('Success', 'Added to favorites!');
+          }
+          return newFavorites;
+        });
+      }
+    } catch (error) {
+      console.error('Error updating favorites:', error);
+      Alert.alert('Error', 'Failed to update favorites. Please try again.');
     }
   };
 
@@ -444,6 +503,8 @@ const EnhancedHomeScreen: React.FC<EnhancedHomeScreenProps> = ({ navigation }) =
                   business={business}
                   index={index}
                   navigation={navigation}
+                  isFavorited={favorites.has(business.id)}
+                  onToggleFavorite={handleAddToFavorites}
                 />
               ))}
             </ScrollView>

@@ -261,6 +261,9 @@ export default class Request {
    */
   static post = async (endpoint, params, options = undefined) =>
     this.buildRequest(endpoint, {method: 'POST', data: params}, options);
+
+    static PATCH = async (endpoint, params, options = undefined) =>
+    this.buildRequest(endpoint, {method: 'PATCH', data: params}, options);
   /**
    *
    * @param {*} endpoint

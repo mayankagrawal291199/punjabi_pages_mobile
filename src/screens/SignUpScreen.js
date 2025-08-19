@@ -49,11 +49,11 @@ const SIZES = {
 export const SignUpScreen = ({onSignUp, onNavigateToLogin, navigation}) => {
   const {theme} = useTheme();
   const [formData, setFormData] = useState({
-    name: 'Test',
-    email: 'mayank@gmail.com',
-    phone: '+9189839434343',
-    password: 'Test@123',
-    confirmPassword: 'Test@123',
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: '',
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);

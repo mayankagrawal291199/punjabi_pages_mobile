@@ -28,7 +28,13 @@ import {
 
 const {width} = Dimensions.get('window');
 
-const BusinessCard = ({business, index, navigation}) => {
+const BusinessCard = ({
+  business,
+  index,
+  navigation,
+  isFavorited,
+  onToggleFavorite,
+}) => {
   const {theme} = useTheme();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
@@ -39,19 +45,17 @@ const BusinessCard = ({business, index, navigation}) => {
     return null;
   }
 
-  // Map API business data to the expected format
+  // Map API business data to the expected format based on the new structure
   const safeBusiness = {
     id: String(business._id || ''),
     name: String(business.businessName || 'Unknown Business'),
     subcategory: String(business.subCategory || business.category || 'Unknown'),
     address: String(business.address?.street || 'Address not provided'),
     city: String(
-      business.address?.suburb ||
+      business.address?.city ||
         business.address?.state ||
         'Location not provided',
     ),
-    rating: 0, // API doesn't provide rating yet
-    reviewCount: 0, // API doesn't provide review count yet
     price: '$',
     image: String(
       business.logoUrl || 'https://via.placeholder.com/400x300?text=No+Image',
@@ -59,6 +63,7 @@ const BusinessCard = ({business, index, navigation}) => {
     features: Array.isArray(business.services) ? business.services : [],
     isPremium: Boolean(business.status), // Using status as premium indicator
     isVerified: Boolean(business.status), // Using status as verified indicator
+    isFavorite: Boolean(business.isFavorite), // New isFavorite property from API
     // Additional API fields
     description: String(business.description || ''),
     phone: String(business.phone || ''),
@@ -82,6 +87,14 @@ const BusinessCard = ({business, index, navigation}) => {
     gallery: Array.isArray(business.gallery) ? business.gallery : [],
     introVideo: String(business.introVideo || ''),
     keywords: Array.isArray(business.keywords) ? business.keywords : [],
+    // Additional fields from the new API structure
+    abn: business.abn || null,
+    alternateContacts: business.alternateContacts || {},
+    location: business.location || {},
+    status: business.status || false,
+    isFeature: business.isFeature || false,
+    createdAt: business.createdAt || '',
+    owner: business.owner || {},
   };
 
   useEffect(() => {
@@ -117,16 +130,10 @@ const BusinessCard = ({business, index, navigation}) => {
         },
       ]}>
       <TouchableOpacity onPress={handleBusinessPress}>
-        <View style={styles.imageContainer}>
-          <Image
-            source={{uri: safeBusiness.image}}
-            style={styles.businessImage}
-          />
-          <LinearGradient
-            colors={['transparent', 'rgba(0,0,0,0.3)']}
-            style={styles.imageOverlay}
-          />
-        </View>
+        <Image
+          source={{uri: safeBusiness.image}}
+          style={styles.businessImage}
+        />
 
         <View style={styles.businessBadges}>
           {safeBusiness.isPremium && (
@@ -145,8 +152,14 @@ const BusinessCard = ({business, index, navigation}) => {
           )}
         </View>
 
-        <TouchableOpacity style={styles.favoriteButton}>
-          <Icon name="favorite-border" size={20} color={theme.colors.error} />
+        <TouchableOpacity
+          style={styles.favoriteButton}
+          onPress={() => onToggleFavorite(business._id)}>
+          <Icon
+            name={isFavorited ? 'favorite' : 'favorite-border'}
+            size={20}
+            color={theme.colors.error}
+          />
         </TouchableOpacity>
 
         <View style={styles.businessInfo}>
@@ -180,19 +193,6 @@ const BusinessCard = ({business, index, navigation}) => {
               </Text>
             </View>
           </View>
-
-          {/* Rating section - hidden for now since API doesn't provide ratings */}
-          {/* <View style={styles.ratingSection}>
-            <View style={styles.rating}>
-              <Icon name="star" size={14} color={theme.colors.warning} />
-              <Text style={[styles.ratingText, {color: theme.colors.text}]}>
-                {safeBusiness.rating.toFixed(1)}
-              </Text>
-            </View>
-            <Text style={[styles.reviewCount, {color: theme.colors.textSecondary}]}>
-              ({safeBusiness.reviewCount} reviews)
-            </Text>
-          </View> */}
 
           {/* Features */}
           {safeBusiness.features.length > 0 && (
@@ -260,6 +260,7 @@ const CategoryDetailScreen = ({route, navigation}) => {
   const [isLoading, setIsLoading] = useState(true);
   const [apiError, setApiError] = useState(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState(null); // Track selected subcategory
+  const [favorites, setFavorites] = useState(new Set()); // State to manage favorite businesses
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
@@ -320,7 +321,7 @@ const CategoryDetailScreen = ({route, navigation}) => {
           {
             id: 'featured',
             name: 'Featured',
-            count: apiBusinesses.filter(b => b.status).length,
+            count: apiBusinesses.filter(b => b.isFeature).length,
           },
           {
             id: 'verified',
@@ -337,6 +338,16 @@ const CategoryDetailScreen = ({route, navigation}) => {
         setFilterOptions(updatedFilterOptions);
         setAllBusinesses(apiBusinesses); // Store original businesses
         setBusinesses(apiBusinesses); // Set filtered businesses initially
+
+        // Update favorites based on the isFavorite property from API
+        const newFavorites = new Set();
+        apiBusinesses.forEach(business => {
+          if (business.isFavorite) {
+            newFavorites.add(business._id);
+          }
+        });
+        setFavorites(newFavorites);
+
         return apiBusinesses;
       } else {
         console.error('Invalid API response:', response);
@@ -377,6 +388,23 @@ const CategoryDetailScreen = ({route, navigation}) => {
       }),
     ]).start();
   }, []);
+
+  // Refresh data when screen comes into focus (e.g., when returning from BusinessDetailScreen)
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      // Refresh the listing when user comes to this screen
+      const categoryName = getCategoryName();
+      if (categoryName) {
+        console.log('Refreshing category data for:', categoryName);
+        // Only refresh if not already loading
+        if (!isLoading) {
+          fetchBusinessesFromAPI(categoryName);
+        }
+      }
+    });
+
+    return unsubscribe;
+  }, [navigation, isLoading]);
 
   useEffect(() => {
     filterAndSortBusinesses();
@@ -581,6 +609,66 @@ const CategoryDetailScreen = ({route, navigation}) => {
     }
 
     setBusinesses(filtered);
+  };
+
+  // Function to handle adding/removing favorites
+  const handleAddToFavorites = async businessId => {
+    try {
+      const isCurrentlyFavorited = favorites.has(businessId);
+      console.log(
+        `${isCurrentlyFavorited ? 'Removing from' : 'Adding to'} favorites:`,
+        businessId,
+      );
+
+      let response;
+      if (isCurrentlyFavorited) {
+        // Remove from favorites using PUT
+        response = await Request.put(`favorites/remove/${businessId}`);
+      } else {
+        // Add to favorites using PUT
+        response = await Request.put(`favorites/add/${businessId}`);
+      }
+
+      console.log('Favorite response:', response);
+
+      if (response && (response.success || response.message)) {
+        // Update local favorites state
+        setFavorites(prev => {
+          const newFavorites = new Set(prev);
+          if (isCurrentlyFavorited) {
+            newFavorites.delete(businessId);
+            Alert.alert('Success', 'Removed from favorites!');
+          } else {
+            newFavorites.add(businessId);
+            Alert.alert('Success', 'Added to favorites!');
+          }
+          return newFavorites;
+        });
+
+        // Update the business data to reflect the favorite status
+        setBusinesses(prevBusinesses =>
+          prevBusinesses.map(business =>
+            business._id === businessId
+              ? {...business, isFavorite: !isCurrentlyFavorited}
+              : business,
+          ),
+        );
+
+        // Also update allBusinesses to maintain consistency
+        setAllBusinesses(prevAllBusinesses =>
+          prevAllBusinesses.map(business =>
+            business._id === businessId
+              ? {...business, isFavorite: !isCurrentlyFavorited}
+              : business,
+          ),
+        );
+      } else {
+        Alert.alert('Error', 'Failed to update favorites. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error updating favorites:', error);
+      Alert.alert('Error', 'Failed to update favorites. Please try again.');
+    }
   };
 
   const renderHeader = () => (
@@ -802,7 +890,13 @@ const CategoryDetailScreen = ({route, navigation}) => {
   };
 
   const renderBusinessCard = ({item, index}) => (
-    <BusinessCard business={item} index={index} navigation={navigation} />
+    <BusinessCard
+      business={item}
+      index={index}
+      navigation={navigation}
+      isFavorited={favorites.has(item._id)}
+      onToggleFavorite={handleAddToFavorites}
+    />
   );
 
   const renderSortModal = () => (
