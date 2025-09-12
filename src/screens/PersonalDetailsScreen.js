@@ -77,9 +77,19 @@ const PersonalDetailsScreen = ({navigation}) => {
 
       const response = await Request.get(`businesses/user/${userId}`);
 
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to load user profile. Please try again.',
+        );
+        return;
+      }
+
       if (response && response.success) {
         const userData = response.data;
-console.log("userDatauserData",userData);
+        console.log('userDatauserData', userData);
 
         // Map the API response to our local state structure
         setPersonalData({
@@ -128,8 +138,8 @@ console.log("userDatauserData",userData);
         phoneNumber: personalData.phone,
         dateOfBirth: personalData.dateOfBirth, // This will be in YYYY-MM-DD format
         gender: personalData.gender,
-        profilePicture:personalData.profileImageUrl,
-        name:personalData.firstName,
+        profilePicture: personalData.profileImageUrl,
+        name: personalData.firstName,
         addressInformation: {
           line1: personalData.address,
           line2: '',
@@ -153,6 +163,16 @@ console.log("userDatauserData",userData);
       );
       console.log('responseresponse', response);
 
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to update profile. Please try again.',
+        );
+        return;
+      }
+
       if (response && response.message === 'Profile updated successfully') {
         Alert.alert('Success', 'Personal details updated successfully!');
         setIsEditing(false);
@@ -175,6 +195,16 @@ console.log("userDatauserData",userData);
       const response = await Request.get('location/cities');
       console.log('fetchCitiesresponseresponse', response);
 
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to load cities. Please try again.',
+        );
+        return;
+      }
+
       if (response && response.cities) {
         setCities(response.cities);
       }
@@ -187,6 +217,17 @@ console.log("userDatauserData",userData);
   const fetchStates = async () => {
     try {
       const response = await Request.get('location/states');
+
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to load states. Please try again.',
+        );
+        return;
+      }
+
       if (response && Array.isArray(response)) {
         setStates(response);
       }

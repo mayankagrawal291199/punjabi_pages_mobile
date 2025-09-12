@@ -257,6 +257,16 @@ const FavouritesScreen = ({navigation}) => {
       const response = await Request.get('favorites/');
       console.log('Favorites API response:', response);
 
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to load favorites. Please try again.',
+        );
+        return;
+      }
+
       if (response && response.success) {
         const favoritesData = response.data || [];
         console.log('Favorites data:', favoritesData[0]);
@@ -357,6 +367,16 @@ const FavouritesScreen = ({navigation}) => {
 
       // Call API to remove favorite
       const response = await Request.put(`favorites/remove/${businessId}`);
+
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to remove favorite. Please try again.',
+        );
+        return;
+      }
 
       if (response && (response.success || response.message)) {
         // Remove from local state

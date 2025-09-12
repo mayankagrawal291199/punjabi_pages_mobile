@@ -18,60 +18,6 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
 import {useTheme} from '../contexts/ThemeContext';
 import {SIZES} from '../constants/theme';
-import Request from '../api/Request';
-
-// URL validation function
-const validateURL = (url, type = 'general') => {
-  if (!url || url.trim() === '') return {isValid: true, message: ''};
-
-  let urlToCheck = url.trim();
-
-  // Add protocol if missing
-  if (!urlToCheck.startsWith('http://') && !urlToCheck.startsWith('https://')) {
-    urlToCheck = 'https://' + urlToCheck;
-  }
-
-  try {
-    const urlObj = new URL(urlToCheck);
-
-    // Specific validation for different platforms
-    switch (type) {
-      case 'linkedin':
-        if (!urlObj.hostname.includes('linkedin.com')) {
-          return {isValid: false, message: 'Please enter a valid LinkedIn URL'};
-        }
-        break;
-      case 'facebook':
-        if (!urlObj.hostname.includes('facebook.com')) {
-          return {isValid: false, message: 'Please enter a valid Facebook URL'};
-        }
-        break;
-      case 'instagram':
-        if (!urlObj.hostname.includes('instagram.com')) {
-          return {
-            isValid: false,
-            message: 'Please enter a valid Instagram URL',
-          };
-        }
-        break;
-      case 'website':
-        // General website validation
-        if (!urlObj.hostname.includes('.') || urlObj.hostname.length < 3) {
-          return {isValid: false, message: 'Please enter a valid website URL'};
-        }
-        break;
-      default:
-        // General URL validation
-        if (!urlObj.hostname.includes('.') || urlObj.hostname.length < 3) {
-          return {isValid: false, message: 'Please enter a valid URL'};
-        }
-    }
-
-    return {isValid: true, message: ''};
-  } catch (error) {
-    return {isValid: false, message: 'Please enter a valid URL'};
-  }
-};
 
 const EditListingScreen = ({navigation, route}) => {
   const {theme} = useTheme();
@@ -85,22 +31,17 @@ const EditListingScreen = ({navigation, route}) => {
     phone: listing.phone || '',
     email: listing.email || '',
     website: listing.website || '',
-    logoUrl: listing.logoUrl || '',
-    address:
-      typeof listing.address === 'string'
-        ? listing.address
-        : listing.address?.street || '',
-    city:
-      listing.city || listing.address?.suburb || listing.address?.city || '',
-    postalCode: listing.postalCode || listing.address?.postcode || '',
+    address: listing.address,
+    city: listing.city || '',
+    postalCode: listing.postalCode || '',
     hours: listing.hours || {
-      monday: {open: '', close: ''},
-      tuesday: {open: '', close: ''},
-      wednesday: {open: '', close: ''},
-      thursday: {open: '', close: ''},
-      friday: {open: '', close: ''},
-      saturday: {open: '', close: ''},
-      sunday: {open: '', close: ''},
+      monday: '',
+      tuesday: '',
+      wednesday: '',
+      thursday: '',
+      friday: '',
+      saturday: '',
+      sunday: '',
     },
     features: listing.features || [],
     services: listing.services || [],
@@ -112,12 +53,6 @@ const EditListingScreen = ({navigation, route}) => {
   const [tempHours, setTempHours] = useState('');
   const [showFeaturesModal, setShowFeaturesModal] = useState(false);
   const [newFeature, setNewFeature] = useState('');
-  const [urlErrors, setUrlErrors] = useState({
-    website: '',
-    facebook: '',
-    instagram: '',
-    linkedin: '',
-  });
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
@@ -167,13 +102,11 @@ const EditListingScreen = ({navigation, route}) => {
   }, []);
 
   const handleSave = async () => {
-    // Check if address is provided - handle both string and object formats
-    const addressValue =
-      typeof formData.address === 'string'
-        ? formData.address.trim()
-        : formData.address?.street || formData.address || '';
-
-    if (!formData.name.trim() || !formData.phone.trim() || !addressValue) {
+    if (
+      !formData.name.trim() ||
+      !formData.phone.trim() ||
+      !formData.address.trim()
+    ) {
       Alert.alert(
         'Missing Information',
         'Please fill in all required fields (Name, Phone, Address)',
@@ -183,125 +116,27 @@ const EditListingScreen = ({navigation, route}) => {
 
     setIsLoading(true);
 
-    try {
-      // Get the business ID - handle both id and _id formats
-      const businessId = listing.id || listing._id;
-
-      if (!businessId) {
-        throw new Error('Business ID not found');
-      }
-
-      // Format the data according to the API structure
-      const updateData = {
-        businessName: formData.name,
-        abn: listing.abn || null,
-        category: formData.category,
-        subCategory: formData.subcategory,
-        description: formData.description,
-        establishedYear: listing.establishedYear || null,
-        contactPerson: listing.contactPerson || '',
-        phone: formData.phone,
-        email: formData.email,
-        website: formData.website,
-        logoUrl: formData.logoUrl,
-        alternateContacts: listing.alternateContacts || {
-          phone: '',
-          email: '',
-        },
-        address: {
-          street:
-            typeof formData.address === 'string'
-              ? formData.address
-              : formData.address?.street || '',
-          suburb: formData.address?.suburb || formData.city || '',
-          state: formData.address?.state || '',
-          postcode: formData.address?.postcode || formData.postalCode || '',
-        },
-        location: listing.location || {
-          type: 'Point',
-          coordinates: [144.9631, -37.8136],
-        },
-        serviceAreas: listing.serviceAreas || [],
-        hours: formData.hours,
-        logoUrl: listing.logoUrl || '',
-        gallery: listing.gallery || [],
-        introVideo: listing.introVideo || '',
-        socialLinks: listing.socialLinks || {
-          facebook: '',
-          instagram: '',
-          linkedin: '',
-          others: [],
-        },
-        keywords: listing.keywords || [],
-        services: formData.services,
-        paymentMethods: listing.paymentMethods || [],
-        certifications: listing.certifications || [],
-        promotions: listing.promotions || '',
-      };
-
-      console.log('Updating business with ID:', businessId);
-      console.log('Update data:', updateData);
-
-      const response = await Request.put(
-        `businesses/${businessId}`,
-        updateData,
-      );
-
-      if (response && (response.success || response.message)) {
-        Alert.alert('Success!', 'Your listing has been updated successfully.', [
-          {text: 'OK', onPress: () => navigation.goBack()},
-        ]);
-      } else {
-        throw new Error('Failed to update listing');
-      }
-    } catch (error) {
-      console.error('Error updating listing:', error);
-      Alert.alert('Error', 'Failed to update listing. Please try again.');
-    } finally {
+    // Simulate API call
+    setTimeout(() => {
       setIsLoading(false);
-    }
+      Alert.alert('Success!', 'Your listing has been updated successfully.', [
+        {text: 'OK', onPress: () => navigation.goBack()},
+      ]);
+    }, 2000);
   };
 
   const handleHoursEdit = day => {
     setSelectedDay(day);
-    const dayHours = formData.hours[day];
-    if (
-      dayHours &&
-      typeof dayHours === 'object' &&
-      dayHours.open &&
-      dayHours.close
-    ) {
-      setTempHours(`${dayHours.open} - ${dayHours.close}`);
-    } else if (typeof dayHours === 'string') {
-      setTempHours(dayHours);
-    } else {
-      setTempHours('');
-    }
+    setTempHours(formData.hours[day]);
     setShowHoursModal(true);
   };
 
   const saveHours = () => {
-    let formattedHours;
-
-    // Check if tempHours contains a time range (e.g., "9:00 AM - 6:00 PM")
-    if (tempHours.includes(' - ')) {
-      const [open, close] = tempHours.split(' - ');
-      formattedHours = {open: open.trim(), close: close.trim()};
-    } else if (
-      tempHours.toLowerCase() === 'closed' ||
-      tempHours.trim() === ''
-    ) {
-      formattedHours = {open: '', close: ''};
-    } else {
-      // If it's a single time or other format, store as string
-      formattedHours = tempHours;
-    }
-
     setFormData(prev => ({
       ...prev,
       hours: {
         ...prev.hours,
-        [selectedDay]: formattedHours,
+        [selectedDay]: tempHours,
       },
     }));
     setShowHoursModal(false);
@@ -512,47 +347,13 @@ const EditListingScreen = ({navigation, route}) => {
             {
               backgroundColor: theme.colors.background,
               color: theme.colors.text,
-              borderColor: urlErrors.website
-                ? theme.colors.error
-                : theme.colors.border,
             },
           ]}
           value={formData.website}
-          onChangeText={text => {
-            setFormData(prev => ({...prev, website: text}));
-            const validation = validateURL(text, 'website');
-            setUrlErrors(prev => ({...prev, website: validation.message}));
-          }}
+          onChangeText={text => setFormData(prev => ({...prev, website: text}))}
           placeholder="Enter website URL"
           placeholderTextColor={theme.colors.textSecondary}
           keyboardType="url"
-          autoCapitalize="none"
-        />
-        {urlErrors.website ? (
-          <Text style={[styles.errorText, {color: theme.colors.error}]}>
-            {urlErrors.website}
-          </Text>
-        ) : null}
-      </View>
-
-      <View style={styles.inputGroup}>
-        <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
-          Logo URL (Optional)
-        </Text>
-        <TextInput
-          style={[
-            styles.input,
-            {
-              backgroundColor: theme.colors.background,
-              color: theme.colors.text,
-            },
-          ]}
-          value={formData.logoUrl}
-          onChangeText={text => setFormData(prev => ({...prev, logoUrl: text}))}
-          placeholder="https://example.com/logo.png"
-          placeholderTextColor={theme.colors.textSecondary}
-          keyboardType="url"
-          autoCapitalize="none"
         />
       </View>
     </Animated.View>
@@ -652,21 +453,7 @@ const EditListingScreen = ({navigation, route}) => {
           <View style={styles.hoursValue}>
             <Text
               style={[styles.hoursText, {color: theme.colors.textSecondary}]}>
-              {(() => {
-                const dayHours = formData.hours[day.key];
-                if (
-                  dayHours &&
-                  typeof dayHours === 'object' &&
-                  dayHours.open &&
-                  dayHours.close
-                ) {
-                  return `${dayHours.open} - ${dayHours.close}`;
-                } else if (typeof dayHours === 'string' && dayHours.trim()) {
-                  return dayHours;
-                } else {
-                  return 'Closed';
-                }
-              })()}
+              {formData.hours[day.key] || 'Closed'}
             </Text>
             <Icon name="edit" size={16} color={theme.colors.textSecondary} />
           </View>
@@ -1106,10 +893,6 @@ const styles = StyleSheet.create({
   },
   bottomPadding: {
     height: 40,
-  },
-  errorText: {
-    fontSize: 12,
-    marginTop: 4,
   },
 });
 

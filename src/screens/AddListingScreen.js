@@ -31,46 +31,495 @@ import {
   ANIMATIONS,
   TYPESIZES,
 } from '../constants/theme';
-import {
-  categories,
-  getCategoryById,
-  getSubcategoriesByCategoryId,
-} from '../constants/categories';
+import apiConfigs from '../api/apiConfig';
 
 // URL validation function
 const validateURL = (url, type = 'general') => {
   if (!url || url.trim() === '') return {isValid: true, message: ''};
 
-  const urlRegex = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/;
-  const urlToCheck = url.trim();
+  let urlToCheck = url.trim();
 
-  if (!urlRegex.test(urlToCheck)) {
+  // Add protocol if missing
+  if (!urlToCheck.startsWith('http://') && !urlToCheck.startsWith('https://')) {
+    urlToCheck = 'https://' + urlToCheck;
+  }
+
+  try {
+    const urlObj = new URL(urlToCheck);
+
+    // Specific validation for different platforms
+    switch (type) {
+      case 'linkedin':
+        if (!urlObj.hostname.includes('linkedin.com')) {
+          return {isValid: false, message: 'Please enter a valid LinkedIn URL'};
+        }
+        break;
+      case 'facebook':
+        if (!urlObj.hostname.includes('facebook.com')) {
+          return {isValid: false, message: 'Please enter a valid Facebook URL'};
+        }
+        break;
+      case 'instagram':
+        if (!urlObj.hostname.includes('instagram.com')) {
+          return {
+            isValid: false,
+            message: 'Please enter a valid Instagram URL',
+          };
+        }
+        break;
+      case 'website':
+        // General website validation
+        if (!urlObj.hostname.includes('.') || urlObj.hostname.length < 3) {
+          return {isValid: false, message: 'Please enter a valid website URL'};
+        }
+        break;
+      default:
+        // General URL validation
+        if (!urlObj.hostname.includes('.') || urlObj.hostname.length < 3) {
+          return {isValid: false, message: 'Please enter a valid URL'};
+        }
+    }
+
+    return {isValid: true, message: ''};
+  } catch (error) {
     return {isValid: false, message: 'Please enter a valid URL'};
   }
+};
 
-  // Specific validation for different platforms
-  switch (type) {
-    case 'linkedin':
-      if (!urlToCheck.toLowerCase().includes('linkedin.com')) {
-        return {isValid: false, message: 'Please enter a valid LinkedIn URL'};
-      }
-      break;
-    case 'facebook':
-      if (!urlToCheck.toLowerCase().includes('facebook.com')) {
-        return {isValid: false, message: 'Please enter a valid Facebook URL'};
-      }
-      break;
-    case 'instagram':
-      if (!urlToCheck.toLowerCase().includes('instagram.com')) {
-        return {isValid: false, message: 'Please enter a valid Instagram URL'};
-      }
-      break;
-    case 'website':
-      // Already validated by urlRegex
-      break;
-  }
+// Business validation schema
+const businessValidation = {
+  create: {
+    businessName: {
+      required: true,
+      trim: true,
+      messages: {
+        empty: 'Business name is required',
+        required: 'Business name is required',
+      },
+    },
+    abn: {
+      required: false,
+      allowNull: true,
+    },
+    category: {
+      required: true,
+      messages: {
+        empty: 'Category is required',
+        required: 'Category is required',
+      },
+    },
+    subCategory: {
+      required: false,
+    },
+    description: {
+      required: false,
+      trim: true,
+    },
+    establishedYear: {
+      required: false,
+      min: 1800,
+      max: new Date().getFullYear(),
+      messages: {
+        min: 'Established year must be after 1800',
+        max: 'Established year cannot be in the future',
+        base: 'Established year must be a valid number',
+      },
+    },
+    isFeature: {
+      required: false,
+      type: 'boolean',
+    },
+    // Contact Information
+    contactPerson: {
+      required: false,
+    },
+    phone: {
+      required: true,
+      messages: {
+        empty: 'Phone number is required',
+        required: 'Phone number is required',
+      },
+    },
+    email: {
+      required: true,
+      email: true,
+      messages: {
+        email: 'Please enter a valid email address',
+        empty: 'Email is required',
+        required: 'Email is required',
+      },
+    },
+    website: {
+      required: false,
+      uri: true,
+      allowNull: true,
+      allowEmpty: true,
+      messages: {
+        uri: 'Please enter a valid website URL',
+      },
+    },
+    alternateContacts: {
+      required: false,
+      type: 'object',
+      properties: {
+        phone: {
+          required: false,
+          allowNull: true,
+          allowEmpty: true,
+        },
+        email: {
+          required: false,
+          email: true,
+          allowNull: true,
+          allowEmpty: true,
+          messages: {
+            email: 'Please enter a valid alternate email address',
+          },
+        },
+      },
+    },
+    // Location Details
+    address: {
+      required: false,
+      type: 'object',
+      properties: {
+        street: {required: false},
+        suburb: {required: false},
+        city: {required: false},
+        state: {required: false},
+        postcode: {required: false},
+      },
+    },
+    location: {
+      required: false,
+      type: 'object',
+      properties: {
+        type: {
+          required: false,
+          valid: ['Point'],
+          default: 'Point',
+        },
+        coordinates: {
+          required: false,
+          type: 'array',
+          length: 2,
+          items: {type: 'number'},
+        },
+      },
+    },
+    serviceAreas: {
+      required: false,
+      type: 'array',
+      items: {type: 'string'},
+    },
+    // Business Hours
+    hours: {
+      required: false,
+      type: 'object',
+      properties: {
+        monday: {
+          type: 'object',
+          properties: {
+            open: {required: false, allowNull: true, allowEmpty: true},
+            close: {required: false, allowNull: true, allowEmpty: true},
+          },
+        },
+        tuesday: {
+          type: 'object',
+          properties: {
+            open: {required: false, allowNull: true, allowEmpty: true},
+            close: {required: false, allowNull: true, allowEmpty: true},
+          },
+        },
+        wednesday: {
+          type: 'object',
+          properties: {
+            open: {required: false, allowNull: true, allowEmpty: true},
+            close: {required: false, allowNull: true, allowEmpty: true},
+          },
+        },
+        thursday: {
+          type: 'object',
+          properties: {
+            open: {required: false, allowNull: true, allowEmpty: true},
+            close: {required: false, allowNull: true, allowEmpty: true},
+          },
+        },
+        friday: {
+          type: 'object',
+          properties: {
+            open: {required: false, allowNull: true, allowEmpty: true},
+            close: {required: false, allowNull: true, allowEmpty: true},
+          },
+        },
+        saturday: {
+          type: 'object',
+          properties: {
+            open: {required: false, allowNull: true, allowEmpty: true},
+            close: {required: false, allowNull: true, allowEmpty: true},
+          },
+        },
+        sunday: {
+          type: 'object',
+          properties: {
+            open: {required: false, allowNull: true, allowEmpty: true},
+            close: {required: false, allowNull: true, allowEmpty: true},
+          },
+        },
+        publicHolidayNotes: {
+          required: false,
+          allowNull: true,
+          allowEmpty: true,
+        },
+        is24x7: {
+          required: false,
+          type: 'boolean',
+          allowNull: true,
+          default: false,
+        },
+      },
+    },
+    // Media
+    logoUrl: {
+      required: false,
+      uri: true,
+      allowEmpty: true,
+      allowNull: true,
+      messages: {
+        uri: 'Please provide a valid logo URL',
+      },
+    },
+    gallery: {
+      required: false,
+      type: 'array',
+      items: {
+        uri: true,
+        allowEmpty: true,
+        allowNull: true,
+        messages: {
+          uri: 'Each gallery image must have a valid URL',
+        },
+      },
+    },
+    introVideo: {
+      required: false,
+      uri: true,
+      allowEmpty: true,
+      allowNull: true,
+      messages: {
+        uri: 'Please provide a valid intro video URL',
+      },
+    },
+    // Social Media
+    socialLinks: {
+      required: false,
+      type: 'object',
+      properties: {
+        facebook: {
+          required: false,
+          uri: true,
+          allowEmpty: true,
+          allowNull: true,
+          messages: {
+            uri: 'Please enter a valid Facebook profile link',
+          },
+        },
+        instagram: {
+          required: false,
+          uri: true,
+          allowEmpty: true,
+          allowNull: true,
+          messages: {
+            uri: 'Please enter a valid Instagram profile link',
+          },
+        },
+        linkedin: {
+          required: false,
+          uri: true,
+          allowEmpty: true,
+          allowNull: true,
+          messages: {
+            uri: 'Please enter a valid LinkedIn profile link',
+          },
+        },
+        others: {
+          required: false,
+          type: 'array',
+          items: {
+            uri: true,
+            allowEmpty: true,
+            allowNull: true,
+            messages: {
+              uri: "Each 'other' social link must be a valid URL",
+            },
+          },
+        },
+      },
+    },
+    // Extras
+    keywords: {
+      required: false,
+      type: 'array',
+      items: {
+        required: false,
+        allowEmpty: true,
+        allowNull: true,
+      },
+    },
+    services: {
+      required: false,
+      type: 'array',
+      items: {
+        required: false,
+        allowEmpty: true,
+        allowNull: true,
+      },
+    },
+    paymentMethods: {
+      required: false,
+      type: 'array',
+      items: {
+        required: false,
+        allowEmpty: true,
+        allowNull: true,
+      },
+    },
+    certifications: {
+      required: false,
+      type: 'array',
+      items: {
+        required: false,
+        allowEmpty: true,
+        allowNull: true,
+      },
+    },
+    promotions: {
+      required: false,
+      allowEmpty: true,
+      allowNull: true,
+    },
+    status: {
+      required: false,
+      type: 'boolean',
+      default: false,
+    },
+  },
+};
 
-  return {isValid: true, message: ''};
+// Validation function using the schema
+const validateBusinessData = (data, schema) => {
+  const errors = {};
+
+  const validateField = (fieldName, value, rules) => {
+    // Check if field is required
+    if (
+      rules.required &&
+      (!value || (typeof value === 'string' && value.trim() === ''))
+    ) {
+      return (
+        rules.messages?.required ||
+        rules.messages?.empty ||
+        `${fieldName} is required`
+      );
+    }
+
+    // Skip validation if value is empty and field is not required
+    if (!value || (typeof value === 'string' && value.trim() === '')) {
+      return null;
+    }
+
+    // Email validation
+    if (rules.email && typeof value === 'string') {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(value)) {
+        return rules.messages?.email || 'Please enter a valid email address';
+      }
+    }
+
+    // URI validation
+    if (rules.uri && typeof value === 'string') {
+      try {
+        new URL(value);
+      } catch {
+        return rules.messages?.uri || 'Please enter a valid URL';
+      }
+    }
+
+    // Number validation
+    if (
+      rules.type === 'number' ||
+      rules.min !== undefined ||
+      rules.max !== undefined
+    ) {
+      const numValue = Number(value);
+      if (isNaN(numValue)) {
+        return rules.messages?.base || 'Must be a valid number';
+      }
+      if (rules.min !== undefined && numValue < rules.min) {
+        return rules.messages?.min || `Value must be at least ${rules.min}`;
+      }
+      if (rules.max !== undefined && numValue > rules.max) {
+        return rules.messages?.max || `Value must be at most ${rules.max}`;
+      }
+    }
+
+    // Array validation
+    if (rules.type === 'array' && !Array.isArray(value)) {
+      return 'Must be an array';
+    }
+
+    // Object validation
+    if (rules.type === 'object' && typeof value !== 'object') {
+      return 'Must be an object';
+    }
+
+    return null;
+  };
+
+  // Validate each field in the schema
+  Object.keys(schema).forEach(fieldName => {
+    const rules = schema[fieldName];
+    const value = data[fieldName];
+
+    if (rules.properties) {
+      // Handle nested object validation
+      if (value && typeof value === 'object') {
+        Object.keys(rules.properties).forEach(subField => {
+          const subRules = rules.properties[subField];
+          const subValue = value[subField];
+          const error = validateField(subField, subValue, subRules);
+          if (error) {
+            errors[`${fieldName}.${subField}`] = error;
+          }
+        });
+      }
+    } else if (rules.items) {
+      // Handle array validation
+      if (Array.isArray(value)) {
+        value.forEach((item, index) => {
+          const error = validateField(
+            `${fieldName}[${index}]`,
+            item,
+            rules.items,
+          );
+          if (error) {
+            errors[`${fieldName}[${index}]`] = error;
+          }
+        });
+      }
+    } else {
+      // Handle simple field validation
+      const error = validateField(fieldName, value, rules);
+      if (error) {
+        errors[fieldName] = error;
+      }
+    }
+  });
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
 };
 
 const AddListingScreen = ({navigation, route}) => {
@@ -152,8 +601,12 @@ const AddListingScreen = ({navigation, route}) => {
     facebook: '',
     instagram: '',
     linkedin: '',
-    logoUrl: '',
   });
+
+  // API categories state
+  const [apiCategories, setApiCategories] = useState([]);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(false);
+  const [categoriesError, setCategoriesError] = useState(null);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
@@ -186,50 +639,6 @@ const AddListingScreen = ({navigation, route}) => {
       color: [theme.colors.textSecondary, theme.colors.textTertiary],
       badge: 'FREE',
     },
-    // {
-    //   id: 'featured',
-    //   name: 'Featured Business',
-    //   price: 39.99,
-    //   originalPrice: 49.99,
-    //   duration: 'month',
-    //   features: [
-    //     'Everything in Basic',
-    //     'Featured placement in search',
-    //     'Business photo gallery (10 photos)',
-    //     'Priority customer support',
-    //     'Social media links',
-    //     'Business website link',
-    //     'Enhanced business profile',
-    //     'Monthly analytics report',
-    //   ],
-    //   color: theme.colors.gradientPrimary,
-    //   popular: true,
-    //   badge: 'MOST POPULAR',
-    //   savings: 'Save $10/month',
-    // },
-    // {
-    //   id: 'premium',
-    //   name: 'Premium Business',
-    //   price: 69.99,
-    //   originalPrice: 99.99,
-    //   duration: 'month',
-    //   features: [
-    //     'Everything in Featured',
-    //     'Top banner placement',
-    //     'Unlimited photo gallery',
-    //     'Video content support',
-    //     'Advanced analytics dashboard',
-    //     'Custom business page design',
-    //     'Priority customer support 24/7',
-    //     'Special event promotions',
-    //     'SEO optimization',
-    //     'Social media integration',
-    //   ],
-    //   color: theme.colors.gradientSecondary,
-    //   recommended: true,
-    //   badge: 'BEST VALUE',
-    //   savings: 'Save $30/month',
-    // },
   ];
 
   useEffect(() => {
@@ -254,114 +663,17 @@ const AddListingScreen = ({navigation, route}) => {
     ]);
 
     entranceAnimation.start();
+
+    // Fetch categories from API
+    fetchCategories();
   }, []);
 
-  const validateBusinessData = () => {
-    const errors = [];
-
-    // Required fields validation
-    if (!businessData.name?.trim()) {
-      errors.push('Business Name is required');
-    }
-    if (!businessData.category?.trim()) {
-      errors.push('Category is required');
-    }
-    if (!businessData.phone?.trim()) {
-      errors.push('Phone Number is required');
-    }
-    if (!businessData.email?.trim()) {
-      errors.push('Email is required');
-    }
-    if (!businessData.address?.trim()) {
-      errors.push('Address is required');
-    }
-    if (!businessData.contactPerson?.trim()) {
-      errors.push('Contact Person is required');
-    }
-
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (businessData.email && !emailRegex.test(businessData.email)) {
-      errors.push('Please enter a valid email address');
-    }
-    if (
-      businessData.alternateContacts?.email &&
-      !emailRegex.test(businessData.alternateContacts.email)
-    ) {
-      errors.push('Please enter a valid alternate email address');
-    }
-
-    // Phone validation
-    const phoneRegex = /^[0-9+\-\s()]*$/;
-    if (businessData.phone && !phoneRegex.test(businessData.phone)) {
-      errors.push('Please enter a valid phone number');
-    }
-    if (
-      businessData.alternateContacts?.phone &&
-      !phoneRegex.test(businessData.alternateContacts.phone)
-    ) {
-      errors.push('Please enter a valid alternate phone number');
-    }
-
-    // URL validations
-    const urlRegex =
-      /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/;
-
-    if (businessData.website && !urlRegex.test(businessData.website)) {
-      errors.push('Please enter a valid website URL');
-    }
-
-    // Logo URL validation
-    if (businessData.logoUrl && !urlRegex.test(businessData.logoUrl)) {
-      errors.push('Please provide a valid logo URL');
-    }
-
-    // Social media URL validations
-    if (
-      businessData.socialLinks?.facebook &&
-      !businessData.socialLinks.facebook.includes('facebook.com')
-    ) {
-      errors.push('Please enter a valid Facebook URL');
-    }
-    if (
-      businessData.socialLinks?.instagram &&
-      !businessData.socialLinks.instagram.includes('instagram.com')
-    ) {
-      errors.push('Please enter a valid Instagram URL');
-    }
-    if (
-      businessData.socialLinks?.linkedin &&
-      !businessData.socialLinks.linkedin.includes('linkedin.com')
-    ) {
-      errors.push('Please enter a valid LinkedIn URL');
-    }
-
-    // Established year validation
-    const currentYear = new Date().getFullYear();
-    if (
-      businessData.establishedYear &&
-      (businessData.establishedYear < 1800 ||
-        businessData.establishedYear > currentYear)
-    ) {
-      errors.push(`Established year must be between 1800 and ${currentYear}`);
-    }
-
-    // ABN validation (if provided)
-    if (
-      businessData.abn &&
-      !/^\d{11}$/.test(businessData.abn.replace(/\s/g, ''))
-    ) {
-      errors.push('Please enter a valid 11-digit ABN');
-    }
-
-    return errors;
-  };
-
   const handlePayment = async () => {
-    const validationErrors = validateBusinessData();
-
-    if (validationErrors.length > 0) {
-      Alert.alert('Validation Error', validationErrors.join('\n\n'));
+    if (!businessData.name || !businessData.category || !businessData.address) {
+      Alert.alert(
+        'Missing Information',
+        'Please fill in all required fields (Name, Category, Address)',
+      );
       return;
     }
 
@@ -397,21 +709,6 @@ Thank you for joining Punjabi Pages community.`,
     try {
       setIsProcessing(true);
       console.log('Creating business with data:', businessData);
-
-      // Validate required fields
-      if (
-        !businessData.name ||
-        !businessData.category ||
-        !businessData.address
-      ) {
-        Alert.alert(
-          'Missing Information',
-          'Please fill in all required fields (Business Name, Category, Address)',
-        );
-        return;
-      }
-
-      console.log(' businessData.hours?.monday', businessData.hours?.monday);
 
       // Prepare the business data for API with proper structure
       const businessPayload = {
@@ -521,6 +818,22 @@ Thank you for joining Punjabi Pages community.`,
         promotions: businessData.promotions || '',
       };
 
+      // Validate business data using schema
+      const validation = validateBusinessData(
+        businessPayload,
+        businessValidation.create,
+      );
+
+      if (!validation.isValid) {
+        console.log('Validation errors:', validation.errors);
+
+        // Show first validation error
+        const firstError = Object.values(validation.errors)[0];
+        Alert.alert('Validation Error', firstError, [{text: 'OK'}]);
+        return;
+      }
+
+      console.log(' businessData.hours?.monday', businessData.hours?.monday);
       console.log('Submitting business data:', businessPayload);
 
       let response;
@@ -539,6 +852,23 @@ Thank you for joining Punjabi Pages community.`,
         // Creating new business
         response = await Request.post('businesses/', businessPayload);
         console.log('Create API response:', response);
+      }
+      if (response && response.error) {
+        // Handle API error response with multiple validation errors
+        let errorMessage =
+          response.message || 'Failed to process request. Please try again.';
+
+        // If there are multiple error messages from backend validation
+        if (
+          response.messages &&
+          Array.isArray(response.messages) &&
+          response.messages.length > 0
+        ) {
+          errorMessage = response.messages.join('\n');
+        }
+
+        Alert.alert('Error', errorMessage);
+        return;
       }
 
       if (
@@ -581,10 +911,11 @@ Thank you for joining Punjabi Pages community.`,
   };
 
   const handleFreeListing = () => {
-    const validationErrors = validateBusinessData();
-
-    if (validationErrors.length > 0) {
-      Alert.alert('Validation Error', validationErrors.join('\n\n'));
+    if (!businessData.name || !businessData.category || !businessData.address) {
+      Alert.alert(
+        'Missing Information',
+        'Please fill in all required fields (Name, Category, Address)',
+      );
       return;
     }
 
@@ -669,6 +1000,14 @@ Thank you for joining Punjabi Pages community.`,
       });
 
       console.log('Upload response:', response);
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Login failed. Please try again.',
+        );
+        return;
+      }
 
       if (response && response.urls && response.urls.length > 0) {
         const imageUrl = response.urls[0];
@@ -686,6 +1025,189 @@ Thank you for joining Punjabi Pages community.`,
     } finally {
       setIsProcessing(false);
     }
+  };
+
+  // Function to handle logo upload specifically
+  const handleLogoUpload = () => {
+    Alert.alert('Add Logo', 'Choose how you want to add your business logo', [
+      {text: 'Camera', onPress: () => selectLogoImage('camera')},
+      {text: 'Gallery', onPress: () => selectLogoImage('gallery')},
+      {text: 'Cancel', style: 'cancel'},
+    ]);
+  };
+
+  // Function to select logo image from camera or gallery
+  const selectLogoImage = async source => {
+    try {
+      const options = {
+        mediaType: 'photo',
+        quality: 0.8,
+        maxWidth: 512,
+        maxHeight: 512,
+        includeBase64: false,
+        allowsEditing: true,
+        aspect: [1, 1], // Square aspect ratio for logo
+      };
+
+      let result;
+      if (source === 'camera') {
+        result = await launchCamera(options);
+      } else {
+        result = await launchImageLibrary(options);
+      }
+
+      if (result.assets && result.assets.length > 0) {
+        await uploadLogoImage(result.assets[0]);
+      }
+    } catch (error) {
+      console.error('Error selecting logo image:', error);
+      Alert.alert('Error', 'Failed to select logo image. Please try again.');
+    }
+  };
+
+  // Function to upload logo image to AWS
+  const uploadLogoImage = async imageAsset => {
+    try {
+      setIsProcessing(true);
+
+      const formData = new FormData();
+      formData.append('files', {
+        uri: imageAsset.uri,
+        type: imageAsset.type || 'image/jpeg',
+        name: imageAsset.fileName || 'business_logo.jpg',
+      });
+
+      console.log('Uploading logo image to API...', formData);
+      const response = await Request.post('upload', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      console.log('Logo upload response:', response);
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Login failed. Please try again.',
+        );
+        return;
+      }
+
+      if (response && response.urls && response.urls.length > 0) {
+        const logoUrl = response.urls[0];
+        setBusinessData(prev => ({
+          ...prev,
+          logoUrl: logoUrl,
+        }));
+        Alert.alert('Success', 'Logo uploaded successfully!');
+      } else {
+        throw new Error(response?.message || 'Logo upload failed');
+      }
+    } catch (error) {
+      console.error('Error uploading logo image:', error);
+      Alert.alert('Error', 'Failed to upload logo image. Please try again.');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Function to fetch categories from API
+  const fetchCategories = async () => {
+    try {
+      setIsLoadingCategories(true);
+      setCategoriesError(null);
+      const response = await Request.get('businesses/categories');
+
+      if (
+        response &&
+        response.success &&
+        response.data &&
+        response.data.categories
+      ) {
+        // Transform API data to match the expected format
+        const transformedCategories = response.data.categories.map(
+          (cat, index) => ({
+            id: (index + 1).toString(),
+            name: cat.category,
+            icon: getCategoryIcon(cat.category),
+            color: getCategoryColor(index),
+            description: getCategoryDescription(cat.category),
+            subcategories: cat.subcategories.map((sub, subIndex) => ({
+              id: `${index + 1}-${subIndex + 1}`,
+              name: sub,
+            })),
+          }),
+        );
+
+        setApiCategories(transformedCategories);
+      } else {
+        console.error('Invalid API response format:', response);
+        setCategoriesError('Invalid response format from server');
+        setApiCategories([]);
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      setCategoriesError(
+        'Failed to load categories. Please check your internet connection.',
+      );
+      setApiCategories([]);
+    } finally {
+      setIsLoadingCategories(false);
+    }
+  };
+
+  // Helper function to get category icon based on category name
+  const getCategoryIcon = categoryName => {
+    const iconMap = {
+      'Food & Dining': 'restaurant',
+      'Home & Trades': 'home',
+      'Health & Wellness': 'local-hospital',
+      'Shops & Groceries': 'shopping-cart',
+      'Education & Coaching': 'school',
+      'Faith & Culture': 'account-balance',
+      'Media & Events': 'celebration',
+      'Auto Services': 'directions-car',
+      'Finance & Legal': 'business-center',
+      'Real Estate': 'home-work',
+    };
+    return iconMap[categoryName] || 'business';
+  };
+
+  // Helper function to get category color based on index
+  const getCategoryColor = index => {
+    const colors = [
+      COLORS.primary,
+      COLORS.secondary,
+      COLORS.primary,
+      COLORS.secondary,
+      COLORS.primary,
+      COLORS.secondary,
+      COLORS.primary,
+      COLORS.secondary,
+      COLORS.primary,
+      COLORS.secondary,
+    ];
+    return colors[index % colors.length];
+  };
+
+  // Helper function to get category description
+  const getCategoryDescription = categoryName => {
+    const descriptionMap = {
+      'Food & Dining': 'Restaurants, cafes, and food services',
+      'Home & Trades': 'Home improvement and trade services',
+      'Health & Wellness': 'Medical, dental, and wellness services',
+      'Shops & Groceries': 'Retail stores and grocery shops',
+      'Education & Coaching': 'Educational and training services',
+      'Faith & Culture': 'Religious and cultural institutions',
+      'Media & Events': 'Photography, events, and media services',
+      'Auto Services': 'Automotive and vehicle services',
+      'Finance & Legal': 'Financial and legal services',
+      'Real Estate': 'Property and real estate services',
+    };
+    return (
+      descriptionMap[categoryName] || 'Professional services and solutions'
+    );
   };
 
   const handleHoursEdit = day => {
@@ -866,7 +1388,7 @@ Thank you for joining Punjabi Pages community.`,
           </View>
 
           <FlatList
-            data={categories}
+            data={apiCategories}
             keyExtractor={item => item.id}
             renderItem={({item}) => (
               <TouchableOpacity
@@ -880,6 +1402,42 @@ Thank you for joining Punjabi Pages community.`,
                   {item.name}
                 </Text>
               </TouchableOpacity>
+            )}
+            ListEmptyComponent={() => (
+              <View style={styles.emptyStateContainer}>
+                {isLoadingCategories ? (
+                  <ActivityIndicator
+                    size="large"
+                    color={theme.colors.primary}
+                  />
+                ) : categoriesError ? (
+                  <View style={styles.errorContainer}>
+                    <Text
+                      style={[styles.errorText, {color: theme.colors.error}]}>
+                      {categoriesError}
+                    </Text>
+                    <TouchableOpacity
+                      style={[
+                        styles.retryButton,
+                        {backgroundColor: theme.colors.primary},
+                      ]}
+                      onPress={fetchCategories}>
+                      <Text
+                        style={[styles.retryButtonText, {color: '#FFFFFF'}]}>
+                        Retry
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <Text
+                    style={[
+                      styles.emptyStateText,
+                      {color: theme.colors.textSecondary},
+                    ]}>
+                    No categories available
+                  </Text>
+                )}
+              </View>
             )}
           />
         </View>
@@ -909,11 +1467,7 @@ Thank you for joining Punjabi Pages community.`,
           </View>
 
           <FlatList
-            data={
-              selectedCategory
-                ? getSubcategoriesByCategoryId(selectedCategory.id)
-                : []
-            }
+            data={selectedCategory ? selectedCategory.subcategories || [] : []}
             keyExtractor={item => item.id}
             renderItem={({item}) => (
               <TouchableOpacity
@@ -926,6 +1480,17 @@ Thank you for joining Punjabi Pages community.`,
                   {item.name}
                 </Text>
               </TouchableOpacity>
+            )}
+            ListEmptyComponent={() => (
+              <View style={styles.emptyStateContainer}>
+                <Text
+                  style={[
+                    styles.emptyStateText,
+                    {color: theme.colors.textSecondary},
+                  ]}>
+                  No subcategories available for this category
+                </Text>
+              </View>
             )}
           />
         </View>
@@ -1216,23 +1781,50 @@ Thank you for joining Punjabi Pages community.`,
                     borderColor: theme.colors.border,
                   },
                 ]}
-                onPress={() => setShowCategoryModal(true)}>
-                <Text
-                  style={[
-                    styles.selectText,
-                    {
-                      color: businessData.category
-                        ? theme.colors.text
-                        : theme.colors.textSecondary,
-                    },
-                  ]}>
-                  {businessData.category || 'Select a category'}
-                </Text>
-                <Icon
-                  name="keyboard-arrow-down"
-                  size={24}
-                  color={theme.colors.textSecondary}
-                />
+                onPress={() => setShowCategoryModal(true)}
+                disabled={isLoadingCategories || categoriesError}>
+                {isLoadingCategories ? (
+                  <View style={styles.loadingContainer}>
+                    <ActivityIndicator
+                      size="small"
+                      color={theme.colors.primary}
+                    />
+                    <Text
+                      style={[
+                        styles.loadingText,
+                        {color: theme.colors.textSecondary},
+                      ]}>
+                      Loading categories...
+                    </Text>
+                  </View>
+                ) : categoriesError ? (
+                  <View style={styles.loadingContainer}>
+                    <Icon name="error" size={20} color={theme.colors.error} />
+                    <Text
+                      style={[styles.loadingText, {color: theme.colors.error}]}>
+                      Failed to load
+                    </Text>
+                  </View>
+                ) : (
+                  <>
+                    <Text
+                      style={[
+                        styles.selectText,
+                        {
+                          color: businessData.category
+                            ? theme.colors.text
+                            : theme.colors.textSecondary,
+                        },
+                      ]}>
+                      {businessData.category || 'Select a category'}
+                    </Text>
+                    <Icon
+                      name="keyboard-arrow-down"
+                      size={24}
+                      color={theme.colors.textSecondary}
+                    />
+                  </>
+                )}
               </TouchableOpacity>
             </View>
 
@@ -1374,9 +1966,9 @@ Thank you for joining Punjabi Pages community.`,
                   {
                     backgroundColor: theme.colors.background,
                     color: theme.colors.text,
-                    borderColor: urlErrors.website
-                      ? theme.colors.error
-                      : theme.colors.border,
+                    // borderColor: urlErrors.website
+                    //   ? theme.colors.error
+                    //   : theme.colors.border,
                   },
                 ]}
                 placeholder="Enter your website URL"
@@ -1384,50 +1976,98 @@ Thank you for joining Punjabi Pages community.`,
                 value={businessData.website}
                 onChangeText={text => {
                   setBusinessData(prev => ({...prev, website: text}));
-                  const validation = validateURL(text, 'website');
-                  setUrlErrors(prev => ({
-                    ...prev,
-                    website: validation.message,
-                  }));
+                  // const validation = validateURL(text, 'website');
+                  // setUrlErrors(prev => ({
+                  //   ...prev,
+                  //   website: validation.message,
+                  // }));
                 }}
                 keyboardType="url"
                 autoCapitalize="none"
               />
-              {urlErrors.website ? (
+              {/* {urlErrors.website ? (
                 <Text style={[styles.errorText, {color: theme.colors.error}]}>
                   {urlErrors.website}
                 </Text>
-              ) : null}
+              ) : null} */}
             </View>
 
             {/* Logo URL */}
             <View style={styles.inputGroup}>
               <Text style={[styles.inputLabel, {color: theme.colors.text}]}>
-                Logo URL (Optional)
+                Logo (Optional)
               </Text>
-              <TextInput
-                style={[
-                  styles.textInput,
-                  {
-                    backgroundColor: theme.colors.background,
-                    color: theme.colors.text,
-                    borderColor: theme.colors.border,
-                  },
-                ]}
-                placeholder="https://example.com/logo.png"
-                placeholderTextColor={theme.colors.textSecondary}
-                value={businessData.logoUrl}
-                onChangeText={text => {
-                  setBusinessData(prev => ({...prev, logoUrl: text}));
-                  const validation = validateURL(text, 'website');
-                  setUrlErrors(prev => ({
-                    ...prev,
-                    logoUrl: validation.message,
-                  }));
-                }}
-                keyboardType="url"
-                autoCapitalize="none"
-              />
+
+              {/* Logo Preview */}
+              {businessData.logoUrl ? (
+                <View style={styles.logoPreviewContainer}>
+                  <Image
+                    source={{uri: businessData.logoUrl}}
+                    style={styles.logoPreview}
+                    resizeMode="contain"
+                  />
+                  <TouchableOpacity
+                    style={styles.removeLogoButton}
+                    onPress={() =>
+                      setBusinessData(prev => ({...prev, logoUrl: ''}))
+                    }>
+                    <Icon name="close" size={20} color={theme.colors.error} />
+                  </TouchableOpacity>
+                </View>
+              ) : null}
+
+              {/* Logo Upload Options */}
+              <View style={styles.logoUploadContainer}>
+                <TouchableOpacity
+                  style={[
+                    styles.logoUploadButton,
+                    {borderColor: theme.colors.border},
+                  ]}
+                  onPress={handleLogoUpload}>
+                  <Icon
+                    name="add-photo-alternate"
+                    size={24}
+                    color={theme.colors.primary}
+                  />
+                  <Text
+                    style={[
+                      styles.logoUploadText,
+                      {color: theme.colors.primary},
+                    ]}>
+                    {businessData.logoUrl ? 'Change Logo' : 'Upload Logo'}
+                  </Text>
+                </TouchableOpacity>
+
+                <Text
+                  style={[styles.orText, {color: theme.colors.textSecondary}]}>
+                  OR
+                </Text>
+
+                <TextInput
+                  style={[
+                    styles.textInput,
+                    {
+                      backgroundColor: theme.colors.background,
+                      color: theme.colors.text,
+                      borderColor: theme.colors.border,
+                    },
+                  ]}
+                  placeholder="Enter logo URL manually"
+                  placeholderTextColor={theme.colors.textSecondary}
+                  value={businessData.logoUrl}
+                  onChangeText={text => {
+                    setBusinessData(prev => ({...prev, logoUrl: text}));
+                    const validation = validateURL(text, 'website');
+                    setUrlErrors(prev => ({
+                      ...prev,
+                      logoUrl: validation.message,
+                    }));
+                  }}
+                  keyboardType="url"
+                  autoCapitalize="none"
+                />
+              </View>
+
               {urlErrors.logoUrl ? (
                 <Text style={[styles.errorText, {color: theme.colors.error}]}>
                   {urlErrors.logoUrl}
@@ -1934,21 +2574,21 @@ Thank you for joining Punjabi Pages community.`,
                         ...prev,
                         socialLinks: {...prev.socialLinks, facebook: text},
                       }));
-                      const validation = validateURL(text, 'facebook');
-                      setUrlErrors(prev => ({
-                        ...prev,
-                        facebook: validation.message,
-                      }));
+                      // const validation = validateURL(text, 'facebook');
+                      // setUrlErrors(prev => ({
+                      //   ...prev,
+                      //   facebook: validation.message,
+                      // }));
                     }}
                     keyboardType="url"
                     autoCapitalize="none"
                   />
-                  {urlErrors.facebook ? (
+                  {/* {urlErrors.facebook ? (
                     <Text
                       style={[styles.errorText, {color: theme.colors.error}]}>
                       {urlErrors.facebook}
                     </Text>
-                  ) : null}
+                  ) : null} */}
                 </View>
 
                 <View style={styles.socialLinkItem}>
@@ -1978,21 +2618,21 @@ Thank you for joining Punjabi Pages community.`,
                         ...prev,
                         socialLinks: {...prev.socialLinks, instagram: text},
                       }));
-                      const validation = validateURL(text, 'instagram');
-                      setUrlErrors(prev => ({
-                        ...prev,
-                        instagram: validation.message,
-                      }));
+                      // const validation = validateURL(text, 'instagram');
+                      // setUrlErrors(prev => ({
+                      //   ...prev,
+                      //   instagram: validation.message,
+                      // }));
                     }}
                     keyboardType="url"
                     autoCapitalize="none"
                   />
-                  {urlErrors.instagram ? (
+                  {/* {urlErrors.instagram ? (
                     <Text
                       style={[styles.errorText, {color: theme.colors.error}]}>
                       {urlErrors.instagram}
                     </Text>
-                  ) : null}
+                  ) : null} */}
                 </View>
 
                 <View style={styles.socialLinkItem}>
@@ -2022,21 +2662,21 @@ Thank you for joining Punjabi Pages community.`,
                         ...prev,
                         socialLinks: {...prev.socialLinks, linkedin: text},
                       }));
-                      const validation = validateURL(text, 'linkedin');
-                      setUrlErrors(prev => ({
-                        ...prev,
-                        linkedin: validation.message,
-                      }));
+                      // const validation = validateURL(text, 'linkedin');
+                      // setUrlErrors(prev => ({
+                      //   ...prev,
+                      //   linkedin: validation.message,
+                      // }));
                     }}
                     keyboardType="url"
                     autoCapitalize="none"
                   />
-                  {urlErrors.linkedin ? (
+                  {/* {urlErrors.linkedin ? (
                     <Text
                       style={[styles.errorText, {color: theme.colors.error}]}>
                       {urlErrors.linkedin}
                     </Text>
-                  ) : null}
+                  ) : null} */}
                 </View>
               </View>
             </View>
@@ -2288,23 +2928,8 @@ Thank you for joining Punjabi Pages community.`,
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            style={[
-              styles.submitButton,
-              {
-                backgroundColor: agreeToTerms
-                  ? theme.colors.success
-                  : theme.colors.textSecondary,
-                opacity: agreeToTerms ? 1 : 0.6,
-              },
-            ]}
-            onPress={handleFreeListing}
-            disabled={!agreeToTerms}>
-            <Text style={styles.submitButtonText}>Submit </Text>
-          </TouchableOpacity>
           {/* Submit Button */}
-          {/* <View style={styles.submitContainer}>
-            {selectedPlan === 'basic' ? (
+          <View style={styles.submitContainer}>
               <TouchableOpacity
                 style={[
                   styles.submitButton,
@@ -2317,45 +2942,10 @@ Thank you for joining Punjabi Pages community.`,
                 ]}
                 onPress={handleFreeListing}
                 disabled={!agreeToTerms}>
-                <Text style={styles.submitButtonText}>Submit Free Listing</Text>
+                <Text style={styles.submitButtonText}>Submit </Text>
               </TouchableOpacity>
-            ) : (
-              <LinearGradient
-                colors={
-                  agreeToTerms
-                    ? theme.colors.gradientPrimary
-                    : [theme.colors.textSecondary, theme.colors.textSecondary]
-                }
-                style={[
-                  styles.submitButton,
-                  {opacity: agreeToTerms ? 1 : 0.6},
-                ]}>
-                <TouchableOpacity
-                  style={styles.submitButtonContent}
-                  onPress={handlePayment}
-                  disabled={!agreeToTerms || isProcessing}>
-                  {isProcessing ? (
-                    <View style={styles.processingContainer}>
-                      <Text style={styles.submitButtonText}>Processing...</Text>
-                    </View>
-                  ) : (
-                    <>
-                      <Text style={styles.submitButtonText}>
-                        Continue to Payment
-                      </Text>
-                      <Text style={styles.submitButtonSubtext}>
-                        ${listingPlans.find(p => p.id === selectedPlan)?.price}/
-                        {
-                          listingPlans.find(p => p.id === selectedPlan)
-                            ?.duration
-                        }
-                      </Text>
-                    </>
-                  )}
-                </TouchableOpacity>
-              </LinearGradient>
-            )}
-          </View> */}
+          
+          </View>
         </ScrollView>
       </Animated.View>
 
@@ -2828,6 +3418,107 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: 14,
     marginTop: 5,
+  },
+  // Logo upload styles
+  logoPreviewContainer: {
+    position: 'relative',
+    marginBottom: 15,
+    alignItems: 'center',
+  },
+  logoPreview: {
+    width: 120,
+    height: 120,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#E0E0E0',
+  },
+  removeLogoButton: {
+    position: 'absolute',
+    top: -8,
+    right: -8,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+  logoUploadContainer: {
+    gap: 15,
+  },
+  logoUploadButton: {
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderRadius: 12,
+    padding: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 10,
+  },
+  logoUploadText: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  orText: {
+    fontSize: 14,
+    textAlign: 'center',
+    fontWeight: '500',
+  },
+  // Empty state styles
+  emptyStateContainer: {
+    padding: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyStateText: {
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  // Loading styles
+  loadingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  loadingText: {
+    fontSize: 14,
+  },
+  // Error and retry styles
+  errorContainer: {
+    alignItems: 'center',
+    gap: 15,
+  },
+  retryButton: {
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  retryButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  // Attribution footer styles
+  attributionContainer: {
+    paddingVertical: 20,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(0, 0, 0, 0.1)',
+    marginTop: 20,
+  },
+  attributionText: {
+    fontSize: 12,
+    textAlign: 'center',
+    lineHeight: 18,
+  },
+  attributionCompany: {
+    fontWeight: '600',
   },
 });
 

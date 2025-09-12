@@ -310,6 +310,16 @@ const CategoryDetailScreen = ({route, navigation}) => {
 
       console.log('API Response:', response);
 
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to load businesses. Please try again.',
+        );
+        return;
+      }
+
       if (response && response.data && response.data.businesses) {
         const apiBusinesses = response.data.businesses;
         console.log('Fetched businesses:', apiBusinesses.length);
@@ -630,6 +640,16 @@ const CategoryDetailScreen = ({route, navigation}) => {
       }
 
       console.log('Favorite response:', response);
+
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to update favorites. Please try again.',
+        );
+        return;
+      }
 
       if (response && (response.success || response.message)) {
         // Update local favorites state

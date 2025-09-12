@@ -46,10 +46,8 @@ const SIZES = {
 
 export const EmailVerificationScreen = ({route, navigation}) => {
   const {theme} = useTheme();
-  const [email, setEmail] = useState(
-    route?.params?.email || 'techteam.infolanze@gmail.com',
-  );
-  const [otp, setOtp] = useState('401667');
+  const [email, setEmail] = useState(route?.params?.email || '');
+  const [otp, setOtp] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [resendDisabled, setResendDisabled] = useState(false);
   const [countdown, setCountdown] = useState(0);
@@ -132,6 +130,16 @@ export const EmailVerificationScreen = ({route, navigation}) => {
 
       const response = await Request.post('auth/verify-email', requestData);
       console.log('Email verification response:', response);
+
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Email verification failed. Please try again.',
+        );
+        return;
+      }
 
       // Check if verification was successful
       if (response && response.message) {
@@ -279,7 +287,7 @@ export const EmailVerificationScreen = ({route, navigation}) => {
                   style={styles.inputIcon}
                 />
                 <TextInput
-                  style={[styles.textInput, {color: theme.colors.text}]}
+                  style={[styles.textInput, {color: theme.colors.textColor}]}
                   placeholder="Enter your email"
                   placeholderTextColor={COLORS.gray}
                   value={email}
@@ -304,7 +312,7 @@ export const EmailVerificationScreen = ({route, navigation}) => {
                   style={styles.inputIcon}
                 />
                 <TextInput
-                  style={[styles.textInput, {color: theme.colors.text}]}
+                  style={[styles.textInput, {color: theme.colors.textColor}]}
                   placeholder="Enter 6-digit code"
                   placeholderTextColor={COLORS.gray}
                   value={otp}

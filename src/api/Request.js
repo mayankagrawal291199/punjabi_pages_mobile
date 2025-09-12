@@ -42,8 +42,7 @@ export default class Request {
       'Content-Type': 'application/json',
       'User-Agent': 'PostmanRuntime/7.45.0',
       language: 'en',
-      refreshtoken:
-        'FKDFJSDLFJSDLFJSDLFJSDjmLVF6G9Aarypa9y5AhG3JpwQXanNRWBgaaTfU3dQY',
+      token: token || apiConfigs.default_auth_token,
     };
   };
 
@@ -111,10 +110,33 @@ export default class Request {
 
   /**action for update user auth token */
   static updateAuthToken = async (endpoint, params) => {
-    const result = await Request.post('refreshToken');
-    console.log('Reuslt-->', result);
-    await this.setToken(result.data.new_token);
-    return await this.buildRequest(endpoint, params);
+    try {
+      const refreshTokenHeaders = await this.getHeaderForRefreshToken();
+      const tokenData = await this.getToken();
+      const result = await Request.post('auth/refresh-token', {token: tokenData});
+      console.log('Refresh token result-->', result);
+
+      if (result && result.token ) {
+        await this.setToken(result.token);
+        return await this.buildRequest(endpoint, params);
+      } else {
+        console.log('No new token received from refresh token API');
+        return {
+          success: false,
+          error: true,
+          message: 'Failed to refresh authentication token',
+          status: 401,
+        };
+      }
+    } catch (error) {
+      console.log('Error refreshing token-->', error);
+      return {
+        success: false,
+        error: true,
+        message: 'Failed to refresh authentication token',
+        status: 401,
+      };
+    }
   };
 
   /**
@@ -147,8 +169,8 @@ export default class Request {
     if ((await this.checkNetInfo()) === false) {
       return false;
     }
-    const source = axios.CancelToken.source();
-    const request = {endpoint, params: params.params || params.data};
+    // const source = axios.CancelToken.source();
+    // const request = {endpoint, params: params.params || params.data};
     try {
       console.log('%c REQUEST::', 'background: #222; color: #bada55', {
         url: `${apiConfigs.LOCAL_SERVER_API_URL}/${endpoint}`,
@@ -161,7 +183,7 @@ export default class Request {
           ...params,
         }),
       );
-      console.log('response', response);
+      console.log('responseresponseresponse', response);
       const result = response.data;
       console.log('Result----->', result);
       return this.checkValidatinoResponse(response, endpoint, params);
@@ -174,6 +196,8 @@ export default class Request {
         /**
          * 111 TimeOut Error
          */
+        console.log('errorerror', error);
+
         if (error.status == apiConfigs.TIMEOUT) {
           Alert.alert('Request time out');
           clearTimeout(error.timerId);
@@ -187,11 +211,68 @@ export default class Request {
           return false;
         } else {
           /**
-           * Handle Unexpected errors
+           * Handle Axios errors with proper error message extraction
            */
-          // alert("Something went wrong")
-          // showSimpleAlert(commonText.somethingWrongText);
-          return false;
+          let errorMessage = 'Something went wrong. Please try again.';
+          let errorMessages = []; // Array to store multiple error messages
+
+          console.log(
+            'error.response.dataerror.response.data',
+            error.response?.data,
+          );
+
+          // Check for authentication error and attempt token refresh
+          if (error?.response && error?.response?.data) {
+            const errorData = error.response.data;
+            const isAuthError =
+              errorData.error === 'Please authenticate.' ||
+              errorData.message === 'Please authenticate.' ||
+              error.response.status === 401;
+
+            if (isAuthError && endpoint !== 'auth/refresh-token') {
+              console.log(
+                'Authentication error detected, attempting token refresh...',
+              );
+              return await this.updateAuthToken(endpoint, params);
+            }
+          }
+
+          // Check if it's an Axios error with response data
+          if (error.response && error.response.data) {
+            // Handle multiple validation errors (array of error objects)
+            if (
+              error.response.data.errors &&
+              Array.isArray(error.response.data.errors)
+            ) {
+              errorMessages = error.response.data.errors.map(
+                err => err.message || err,
+              );
+              errorMessage = errorMessages.join('\n'); // Join multiple errors with newlines
+            }
+            // Handle single error object
+            else if (error.response.data.error) {
+              errorMessage = error.response.data.error;
+            }
+            // Handle single message
+            else if (error.response.data.message) {
+              errorMessage = error.response.data.message;
+            }
+            // Handle string response
+            else if (typeof error.response.data === 'string') {
+              errorMessage = error.response.data;
+            }
+          } else if (error.message) {
+            errorMessage = error.message;
+          }
+
+          // Return error object with message for proper handling in screens
+          return {
+            success: false,
+            error: true,
+            message: errorMessage,
+            messages: errorMessages.length > 0 ? errorMessages : [errorMessage], // Include individual messages
+            status: error.response?.status || 500,
+          };
         }
       }
       // return this.checkValidatinoResponse(response, endpoint, params);
@@ -262,7 +343,7 @@ export default class Request {
   static post = async (endpoint, params, options = undefined) =>
     this.buildRequest(endpoint, {method: 'POST', data: params}, options);
 
-    static PATCH = async (endpoint, params, options = undefined) =>
+  static PATCH = async (endpoint, params, options = undefined) =>
     this.buildRequest(endpoint, {method: 'PATCH', data: params}, options);
   /**
    *

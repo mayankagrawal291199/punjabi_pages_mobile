@@ -231,6 +231,16 @@ export const SignUpScreen = ({onSignUp, onNavigateToLogin, navigation}) => {
       const response = await Request.post('auth/register', userData);
       console.log('SignUp response:', response);
 
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to create account. Please try again.',
+        );
+        return;
+      }
+
       // Check if registration was successful (status 201)
       if (response && response.user) {
         Alert.alert(

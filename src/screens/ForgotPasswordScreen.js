@@ -46,7 +46,7 @@ const SIZES = {
 };
 
 export const ForgotPasswordScreen = ({route, navigation}) => {
-  const [email, setEmail] = useState('techteam.infolanze@gmail.com');
+  const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -101,6 +101,16 @@ export const ForgotPasswordScreen = ({route, navigation}) => {
 
       const response = await Request.post('auth/forgot-password', requestData);
       console.log('Forgot password response:', response);
+
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to send reset link. Please try again.',
+        );
+        return;
+      }
 
       // Check if request was successful
       if (response && response.message) {

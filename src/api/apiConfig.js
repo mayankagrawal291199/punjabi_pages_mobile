@@ -32,10 +32,11 @@ const apiHeaderData = {
 /**
  * all url used in app
  */
-const apiUrl = {
-   LOCAL_SERVER_API_URL: "https://punjabipages-backend.vercel.app/api",
-}
 
+const apiUrl = {
+   LOCAL_SERVER_API_URL: "https://server.punjabipages.com.au/api",
+}
+// https://server.punjabipages.com.au/api/auth/refresh-token
 /**
  * api related configuration set
  */

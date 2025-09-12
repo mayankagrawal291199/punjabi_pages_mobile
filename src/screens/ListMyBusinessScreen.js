@@ -259,6 +259,16 @@ const ListMyBusinessScreen = () => {
       const response = await Request.get('businesses/my/businesses');
       console.log('My Businesses API response:', response);
 
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to load businesses. Please try again.',
+        );
+        return;
+      }
+
       if (response && response.data && Array.isArray(response.data)) {
         const transformedBusinesses = response.data.map(business => ({
           ...business,

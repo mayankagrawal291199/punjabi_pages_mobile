@@ -12,6 +12,7 @@ import {
   Modal,
   TextInput,
   Share,
+  Image,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
@@ -99,6 +100,17 @@ const AccountScreen = () => {
         // Call API to get user profile
         const response = await Request.get(`businesses/user/${userId}`);
         console.log('AccountScreen userData', response);
+
+        // Check if response indicates an error
+        if (response && response.error) {
+          // Handle API error response
+          Alert.alert(
+            'Error',
+            response.message ||
+              'Failed to load user profile. Please try again.',
+          );
+          return;
+        }
 
         if (response && response.success) {
           const userData = response.data;
@@ -226,6 +238,16 @@ const AccountScreen = () => {
       const response = await Request.deleteRequest('auth/delete-account', {
         password: deletePassword,
       });
+
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to delete account. Please try again.',
+        );
+        return;
+      }
 
       if (response && response.success) {
         Alert.alert(
@@ -533,6 +555,33 @@ const AccountScreen = () => {
             </View>
           </View>
 
+          {/* Attribution Footer */}
+          {/* <View style={styles.attributionContainer}>
+            <View style={styles.logoContainer}>
+              <Image
+                resizeMode="contain"
+                source={require('../assets/images/parkLogo.png')}
+                style={{height: 80, width: '100%'}}
+              />
+             
+            </View>
+
+            <Text
+              style={[
+                styles.attributionText,
+                {color: theme.colors.textSecondary},
+              ]}>
+              Designed and developed by{' '}
+              <Text
+                style={[
+                  styles.attributionCompany,
+                  {color: theme.colors.primary},
+                ]}>
+                PARK Management Consultants Pvt Ltd
+              </Text>
+            </Text>
+          </View> */}
+
           <View style={styles.bottomPadding} />
         </ScrollView>
       </Animated.View>
@@ -701,6 +750,55 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     paddingHorizontal: 5,
+  },
+  // Attribution styles
+  attributionContainer: {
+    alignItems: 'center',
+    paddingVertical: 20,
+    paddingHorizontal: 20,
+    marginTop: 10,
+  },
+  // Logo styles
+  logoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 15,
+    backgroundColor: 'white',
+    height: 80,
+    width: 100,
+    alignSelf: 'center',
+  },
+  logoCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#E53E3E', // Red color for the P circle
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 8,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+  logoLetter: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  logoText: {
+    color: '#E53E3E', // Red color for ARK text
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+  attributionText: {
+    fontSize: 14,
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+  attributionCompany: {
+    fontWeight: '600',
   },
 });
 

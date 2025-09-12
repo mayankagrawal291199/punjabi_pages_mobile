@@ -203,6 +203,16 @@ const BusinessDetailScreen = ({route, navigation}) => {
 
       console.log('Favorite response:', response);
 
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to update favorites. Please try again.',
+        );
+        return;
+      }
+
       if (response && response.message) {
         setIsFavorite(!isCurrentlyFavorited);
         Alert.alert(
@@ -341,22 +351,32 @@ const BusinessDetailScreen = ({route, navigation}) => {
 
           {/* Image Indicators */}
           {business.gallery.length > 1 && (
-            <View style={styles.imageIndicators}>
-              {business.gallery.map((_, index) => (
-                <TouchableOpacity
-                  key={index}
-                  style={[
-                    styles.indicator,
-                    {
-                      backgroundColor:
-                        index === selectedImageIndex
-                          ? theme.colors.primary
-                          : theme.colors.textTertiary,
-                    },
-                  ]}
-                  onPress={() => setSelectedImageIndex(index)}
-                />
-              ))}
+            <View style={styles.imageIndicatorsContainer}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.imageIndicators}
+                style={styles.imageIndicatorsScrollView}
+                bounces={false}
+                decelerationRate="fast"
+                scrollEventThrottle={16}>
+                {business.gallery.map((_, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    style={[
+                      styles.indicator,
+                      {
+                        backgroundColor:
+                          index === selectedImageIndex
+                            ? theme.colors.primary || '#FF6B35'
+                            : theme.colors.textTertiary ||
+                              'rgba(255, 255, 255, 0.5)',
+                      },
+                    ]}
+                    onPress={() => setSelectedImageIndex(index)}
+                  />
+                ))}
+              </ScrollView>
             </View>
           )}
 
@@ -779,19 +799,30 @@ const styles = StyleSheet.create({
     width: width,
     height: height * 0.3,
   },
-  imageIndicators: {
+  imageIndicatorsContainer: {
     position: 'absolute',
     bottom: SIZES.medium,
     left: 0,
     right: 0,
+    alignItems: 'center',
+  },
+  imageIndicatorsScrollView: {
+    width: width,
+    height: 20,
+  },
+  imageIndicators: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    gap: SIZES.xs,
+    alignItems: 'center',
+    paddingHorizontal: SIZES.medium,
+    minWidth: width,
   },
   indicator: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    marginHorizontal: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
   },
   businessBadges: {
     position: 'absolute',
@@ -914,6 +945,7 @@ const styles = StyleSheet.create({
   promotionText: {
     fontSize: SIZES.body1,
     fontWeight: 'bold',
+    width: 300,
   },
   socialSection: {
     marginTop: TYPESIZES.extraLarge,

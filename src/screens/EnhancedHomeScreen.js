@@ -183,7 +183,7 @@ const BusinessCard = ({
             {safeBusiness.category} - {safeBusiness.subcategory}
           </Text>
           <Text
-            style={[styles.businessDescription, {color:  theme.colors.text}]}
+            style={[styles.businessDescription, {color: theme.colors.text}]}
             numberOfLines={2}>
             {safeBusiness.description}
           </Text>
@@ -191,7 +191,7 @@ const BusinessCard = ({
           <View style={styles.locationContainer}>
             <Icon name="location-on" size={14} color="#CCCCCC" />
             <Text
-              style={[styles.locationText, {color:  theme.colors.text}]}
+              style={[styles.locationText, {color: theme.colors.text}]}
               numberOfLines={1}>
               {safeBusiness.city}
             </Text>
@@ -303,6 +303,16 @@ const EnhancedHomeScreen = ({navigation}) => {
       const response = await Request.get('businesses/categories');
       console.log('Categories response:', response);
 
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to load categories. Please try again.',
+        );
+        return;
+      }
+
       if (
         response &&
         response.success &&
@@ -330,6 +340,17 @@ const EnhancedHomeScreen = ({navigation}) => {
     try {
       const response = await Request.get('businesses/feature');
       console.log('Featured businesses response:', response);
+
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message ||
+            'Failed to load featured businesses. Please try again.',
+        );
+        return;
+      }
 
       if (response && response.data) {
         // Transform API data to match our business card structure
@@ -459,6 +480,16 @@ const EnhancedHomeScreen = ({navigation}) => {
       }
 
       console.log('Favorite response:', response);
+
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to update favorites. Please try again.',
+        );
+        return;
+      }
 
       if (response && response.success) {
         // Update local favorites state
@@ -751,9 +782,9 @@ const styles = StyleSheet.create({
     // width: '20%',
     height: '100%',
     width: 220,
-    borderWidth:StyleSheet.hairlineWidth,
+    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 16,
-    borderColor:"gray",
+    borderColor: 'gray',
     marginBottom: 20,
     overflow: 'hidden',
     elevation: 4,

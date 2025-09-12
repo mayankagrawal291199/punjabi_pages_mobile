@@ -169,6 +169,16 @@ const BusinessListingScreen = ({navigation}) => {
       const response = await Request.get('businesses/categories');
       console.log('Categories response:', response);
 
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Failed to load categories. Please try again.',
+        );
+        return;
+      }
+
       if (
         response &&
         response.success &&

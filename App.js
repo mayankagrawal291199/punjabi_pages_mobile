@@ -9,6 +9,7 @@ import React from 'react';
 import {ThemeProvider} from './src/contexts/ThemeContext';
 import Route from './src/navigation/Route';
 import {SafeAreaView} from 'react-native-safe-area-context';
+// import TrendingDealsDemo from './src/components/TrendingDealsDemo';
 
 // Enable debugging in development
 // if (__DEV__) {
@@ -20,6 +21,7 @@ const App = () => {
   return (
     <SafeAreaView style={{flex: 1}}>
       <ThemeProvider>
+        {/* <TrendingDealsDemo/> */}
         <Route />
       </ThemeProvider>
     </SafeAreaView>

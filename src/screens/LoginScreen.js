@@ -52,8 +52,8 @@ const SIZES = {
 
 export const LoginScreen = ({route, navigation}) => {
   const {theme} = useTheme();
-  const [email, setEmail] = useState('techteam.infolanze@gmail.com');
-  const [password, setPassword] = useState('Admin@123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -147,36 +147,48 @@ export const LoginScreen = ({route, navigation}) => {
     try {
       let params = {
         email: email,
-        password: password
+        password: password,
       };
-      
+
       const response = await Request.post('auth/login', params);
-      console.log("responseresponse", response);
-      
+      console.log('responseresponse', response);
+
+      // Check if response indicates an error
+      if (response && response.error) {
+        // Handle API error response
+        Alert.alert(
+          'Error',
+          response.message || 'Login failed. Please try again.',
+        );
+        return;
+      }
+
       // Check if login was successful
-      if (response && response.message === "Login successful" && response.token) {
+      if (
+        response &&
+        response.message === 'Login successful' &&
+        response.token
+      ) {
         // Store authentication token and user data securely
         await storeAuthData(response.token, response.user);
-        
+
         // Show success message
-        Alert.alert(
-          'Success', 
-          'Login successful! Welcome back.',
-          [
-            {
-              text: 'OK',
-              onPress: () => {
-                // Navigate to main app
-                navigation.replace('MainApp');
-              }
-            }
-          ]
-        );
+        Alert.alert('Success', 'Login successful! Welcome back.', [
+          {
+            text: 'OK',
+            onPress: () => {
+              // Navigate to main app
+              navigation.replace('MainApp');
+            },
+          },
+        ]);
       } else {
         // Handle unsuccessful login
-        Alert.alert('Error', response?.message || 'Login failed. Please try again.');
+        Alert.alert(
+          'Error',
+          response?.message || 'Login failed. Please try again.',
+        );
       }
-      
     } catch (error) {
       console.error('Login error:', error);
       Alert.alert('Error', error.message || 'Login failed. Please try again.');
